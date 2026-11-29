@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
     "format": "prettier --write src/",
-    "check:ui": "node scripts/check-ui-tokens.mjs"
+    "check:ui": "node scripts/check-ui-tokens.mjs",
+    "check:consoles": "node scripts/check-console-registry.mjs && node scripts/check-console-entry.mjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",

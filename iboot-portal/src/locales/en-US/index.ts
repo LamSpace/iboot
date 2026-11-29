@@ -39,6 +39,7 @@ import monitorNotificationDelivery from "./monitor/notification-delivery.json";
 import monitorBackup from "./monitor/backup.json";
 import monitorNacos from "./monitor/nacos.json";
 import monitorSentinel from "./monitor/sentinel.json";
+import monitorConsole from "./monitor/console.json";
 
 // Message module
 import messageNotice from "./message/notice.json";
@@ -98,6 +99,7 @@ export default {
     backup: monitorBackup,
     nacos: monitorNacos,
     sentinel: monitorSentinel,
+    console: monitorConsole,
   },
   message: {
     notice: messageNotice,

@@ -1,7 +1,6 @@
 {
   "title": "Silo Object Storage Monitor",
   "silo": "Silo",
-  "open_in_new": "Open Silo Console in new window",
   "refresh": "Refresh monitoring data",
   "loading_text": "Loading monitoring data...",
   "status": {

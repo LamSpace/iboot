@@ -60,7 +60,7 @@ class SchemaMigratorTest {
         MysqlDataSource dataSource = dataSource();
 
         MigrateResult first = migrateWithRetry(dataSource);
-        assertThat(first.migrationsExecuted).isEqualTo(15);
+        assertThat(first.migrationsExecuted).isEqualTo(18);
         assertThat(countTables(dataSource)).isEqualTo(82);
 
         MigrateResult second = migrateWithRetry(dataSource);
@@ -92,7 +92,7 @@ class SchemaMigratorTest {
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE config_name = 'Silo服务端点'")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
-                + "WHERE config_name LIKE '%Silo%'")).isEqualTo(6);
+                + "WHERE config_name LIKE '%Silo%'")).isEqualTo(8);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE config_name LIKE '%MinIO%' OR remark LIKE '%MinIO%'")).isZero();
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_menu "
@@ -122,14 +122,26 @@ class SchemaMigratorTest {
                 + "WHERE role_id = 1 AND menu_id IN (9600, 9601, 9602)")).isEqualTo(3);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE config_key = 'sys.nacos.console.url' "
-                + "AND config_value = '/nacos-console/'")).isEqualTo(1);
+                + "AND config_value = 'https://localhost:8849/next/'")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
-                + "WHERE config_key = 'sys.nacos.console.embed' AND config_value = 'true'")).isEqualTo(1);
+                + "WHERE config_key = 'sys.nacos.console.embed'")).isZero();
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE config_key = 'sys.sentinel.dashboard.url' "
-                + "AND config_value = 'http://localhost:8858'")).isEqualTo(1);
+                + "AND config_value = 'https://localhost:8858'")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
-                + "WHERE config_key = 'sys.sentinel.dashboard.embed' AND config_value = 'true'")).isEqualTo(1);
+                + "WHERE config_key = 'sys.sentinel.dashboard.embed'")).isZero();
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
+                + "WHERE config_key = 'sys.console.credentials.mode' "
+                + "AND config_value = 'hint'")).isEqualTo(1);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
+                + "WHERE config_key = 'sys.druid.monitor.url' "
+                + "AND config_value = '/druid/index.html'")).isEqualTo(1);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
+                + "WHERE config_key = 'sys.swagger.ui.url' "
+                + "AND config_value = '/swagger-ui/index.html'")).isEqualTo(1);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
+                + "WHERE config_key = 'sys.silo.console.url' "
+                + "AND config_value = 'https://localhost:9001'")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.columns "
                 + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_config' "
                 + "AND column_name = 'config_group'")).isEqualTo(1);
@@ -146,7 +158,7 @@ class SchemaMigratorTest {
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE deleted = 0 AND config_group = 'monitor'")).isEqualTo(13);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
-                + "WHERE deleted = 0 AND config_group = 'console'")).isEqualTo(15);
+                + "WHERE deleted = 0 AND config_group = 'console'")).isEqualTo(29);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE deleted = 0 AND config_group = 'other'")).isZero();
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "

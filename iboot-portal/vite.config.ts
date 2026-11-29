@@ -15,6 +15,7 @@ const certDir = process.env.IBOOT_TLS_CERT_DIR
 const internalTls = (process.env.IBOOT_INTERNAL_TLS_ENABLED ?? 'true') !== 'false'
 const gateway = `${internalTls ? 'https' : 'http'}://localhost:8088`
 const ops = `${internalTls ? 'https' : 'http'}://localhost:8089`
+const system = `${internalTls ? 'https' : 'http'}://localhost:8080`
 
 export default defineConfig(({ command }) => {
   // 服务间 mTLS：Vite 代理到网关/运维控制台时出示门户客户端证书。
@@ -29,8 +30,10 @@ export default defineConfig(({ command }) => {
   // http-proxy 从 target 对象读取客户端证书，而不是代理项的顶层选项。
   const gatewayTarget = new URL(gateway)
   const opsTarget = new URL(ops)
+  const systemTarget = new URL(system)
   Object.assign(gatewayTarget, proxyClientTls)
   Object.assign(opsTarget, proxyClientTls)
+  Object.assign(systemTarget, proxyClientTls)
 
   return {
   plugins: [
@@ -89,21 +92,35 @@ export default defineConfig(({ command }) => {
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/iboot\/ai/, '/api/ai'),
       },
-      // Nacos 控制台只在本地开发内嵌：代理到控制台 SPA 与 /v3 API，
-      // 并删除 X-Frame-Options（Nacos 的 GET 文档响应带 DENY）。
-      '/nacos-console': {
-        target: 'https://localhost:8849',
-        changeOrigin: true,
+      // 受 mTLS 保护的系统服务控制台：新标签页经门户同源代理打开，代理出示客户端证书。
+      '/druid': {
+        target: systemTarget,
+        changeOrigin: false,
         ws: true,
-        rewrite: (path) =>
-          path
-            .replace(/^\/nacos-console\/v3/, '/v3')
-            .replace(/^\/nacos-console/, '/next'),
-        configure: (proxy) => {
-          proxy.on('proxyRes', (proxyRes) => {
-            delete proxyRes.headers['x-frame-options']
-          })
-        },
+      },
+      '/swagger-ui.html': {
+        target: systemTarget,
+        changeOrigin: false,
+      },
+      '/swagger-ui': {
+        target: systemTarget,
+        changeOrigin: false,
+      },
+      '/v3/api-docs': {
+        target: systemTarget,
+        changeOrigin: false,
+      },
+      '/swagger-resources': {
+        target: systemTarget,
+        changeOrigin: false,
+      },
+      '/webjars': {
+        target: systemTarget,
+        changeOrigin: false,
+      },
+      '/doc.html': {
+        target: systemTarget,
+        changeOrigin: false,
       },
       '/sba': {
         target: opsTarget, // 运维控制台（Spring Boot Admin）

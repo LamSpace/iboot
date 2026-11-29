@@ -64,7 +64,7 @@ The portal SHALL render every authenticated page inside one application shell pr
 
 ### Requirement: Consistent page archetypes and feedback states
 
-List, form, dashboard, authentication, and embedded-monitor pages SHALL share defined page archetypes, and every data-driven page SHALL expose loading, empty, error, and confirmation feedback states.
+List, form, dashboard, authentication, and console-entry pages SHALL share defined page archetypes, and every data-driven page SHALL expose loading, empty, error, and confirmation feedback states.
 
 #### Scenario: Empty list
 
@@ -73,8 +73,9 @@ List, form, dashboard, authentication, and embedded-monitor pages SHALL share de
 
 #### Scenario: Embedded monitor failure
 
-- **WHEN** an embedded monitor page cannot load its target
-- **THEN** it displays a visible error or fallback state inside the shared page wrapper
+- **WHEN** a console-entry page cannot load its configured address or credential mode
+- **THEN** it displays the documented fallback entry inside the shared page wrapper
+- **AND** it does not render an iframe or a blank region
 
 ### Requirement: Responsive behavior
 
@@ -173,15 +174,6 @@ Body text, secondary text, interactive controls, focus indicators, and semantic 
 - **WHEN** the contrast audit runs against the dark palette
 - **THEN** the checked foreground/background pairs meet the WCAG AA threshold
 
-### Requirement: Embedded monitor boundary
-
-Embedded monitor pages SHALL render inside the shared dark wrapper, while third-party iframe internals remain outside the portal's theming scope.
-
-#### Scenario: Dark monitor wrapper
-
-- **WHEN** a monitor page is opened in dark mode
-- **THEN** its page wrapper and failure state use the dark palette and the iframe content is not modified by the portal
-
 ### Requirement: Dark-mode quality gates
 
 The responsive/i18n audit and the build, lint, type-check, and token audits SHALL pass in dark mode, and key pages SHALL have dark-mode visual baselines.
@@ -195,3 +187,19 @@ The responsive/i18n audit and the build, lint, type-check, and token audits SHAL
 
 - **WHEN** the key pages are captured in dark mode
 - **THEN** a baseline set exists for regression comparison
+
+### Requirement: Console entry page
+
+Console entry pages SHALL use the shared page wrapper and present the console name, purpose, address, credential hint, and a primary new-tab action; they MUST NOT render third-party content inside an iframe.
+
+#### Scenario: Console entry in dark mode
+
+- **WHEN** a console entry page is opened in dark mode
+- **THEN** its wrapper and cards use the dark palette
+- **AND** no third-party iframe content is rendered by the portal
+
+#### Scenario: Narrow viewport
+
+- **WHEN** a console entry page is rendered at 768px width
+- **THEN** the address and credential rows wrap without horizontal page overflow
+- **AND** the primary action remains visible

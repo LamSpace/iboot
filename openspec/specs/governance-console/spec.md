@@ -22,56 +22,39 @@
 - **THEN** 菜单中不显示该入口
 - **AND** 直接访问其路由不会渲染控制台页面
 
-### Requirement: 开发环境内嵌模式
-
-当控制台未启用登录且页面配置为内嵌时，门户 SHALL 使用 iframe 直接渲染控制台，并 MUST 复用统一嵌入面板的加载、失败和重试状态。
-
-- 内嵌 MUST 通过门户同源入口访问；该入口 MUST NOT 返回禁止嵌入的响应头，且 MUST NOT 在生产环境提供。
-- iframe 加载失败或超时 MUST 显示明确错误与重试按钮，MUST NOT 留下空白区域。
-
-#### Scenario: Nacos 开发环境内嵌
-
-- **WHEN** 本地开发环境关闭 Nacos 控制台登录，且 `sys.nacos.console.embed` 为 `true`
-- **THEN** 门户通过同源入口加载 Nacos 控制台，不出现 `X-Frame-Options` 拒绝
-- **AND** 用户不需要在 iframe 内再次登录
-
-#### Scenario: Sentinel 开发环境内嵌
-
-- **WHEN** 本地开发环境关闭 Sentinel 控制台登录，且 `sys.sentinel.dashboard.embed` 为 `true`
-- **THEN** 门户在“Sentinel 控制台”页面直接渲染 Sentinel Dashboard
-- **AND** 工具栏的新窗口打开与刷新按钮可用
-
-#### Scenario: 内嵌加载失败
-
-- **WHEN** iframe 在超时时间内未完成加载
-- **THEN** 页面显示加载失败提示和重试按钮
-- **AND** 重试会重新加载 iframe
-
 ### Requirement: 生产环境跳转模式
 
-当控制台启用登录或页面配置为不内嵌时，门户 MUST 只显示说明性提示和“在新窗口打开”入口，MUST NOT 内嵌、代理或代填控制台凭据。
+门户 MUST 对所有环境使用链接式控制台入口：页面只展示说明、访问地址与凭据提示，MUST NOT 内嵌控制台。开发调试期 MAY 展示明文凭据，生产环境 MUST 只展示账号与凭据来源；门户 MUST NOT 自动提交控制台凭据或保存控制台登录态。
+
+#### Scenario: 开发调试期链接入口
+
+- **WHEN** 本地开发环境打开 Nacos 或 Sentinel 入口
+- **THEN** 页面展示入口卡、访问地址和明文凭据提示
+- **AND** 用户在新标签页中登录控制台
 
 #### Scenario: 生产环境 Nacos 只跳转
 
-- **WHEN** 非本地环境将 `sys.nacos.console.embed` 设为 `false`
-- **THEN** “Nacos 控制台”页面显示说明性提示和“在新窗口打开”按钮
-- **AND** 门户不渲染 Nacos iframe
+- **WHEN** 非本地环境打开 Nacos 入口
+- **THEN** 页面展示入口卡、账号与凭据来源
+- **AND** 页面不展示明文密码
+- **AND** 门户不渲染 iframe、不代填凭据
 
 #### Scenario: 生产环境 Sentinel 只跳转
 
-- **WHEN** 非本地环境将 `sys.sentinel.dashboard.embed` 设为 `false`
-- **THEN** “Sentinel 控制台”页面显示说明性提示和“在新窗口打开”按钮
-- **AND** 门户不渲染 Sentinel iframe
+- **WHEN** 非本地环境打开 Sentinel 入口
+- **THEN** 页面展示入口卡、账号与凭据来源
+- **AND** 页面不展示明文密码
+- **AND** 门户不渲染 iframe、不代填凭据
 
 #### Scenario: 门户不保存控制台凭据
 
 - **WHEN** 用户通过门户打开控制台
-- **THEN** 门户不读取、不保存、不代填任何控制台账号或密码
-- **AND** 控制台登录只能由用户在控制台自己的页面完成
+- **THEN** 控制台登录只能由用户在控制台自己的页面完成
+- **AND** 门户不保存控制台会话、不代填凭据
 
 ### Requirement: 控制台地址可配置
 
-门户 SHALL 从系统配置读取两个控制台的访问地址与内嵌开关；配置缺失或读取失败时 MUST 使用开发默认地址并保持页面可用。
+门户 SHALL 从系统配置读取 Nacos 与 Sentinel 的访问地址；配置缺失或读取失败时 MUST 使用开发默认地址并保持页面可用。
 
 #### Scenario: 配置覆盖默认地址
 
@@ -87,32 +70,32 @@
 
 ### Requirement: 控制台鉴权边界
 
-本地开发环境 MAY 关闭控制台登录以支持内嵌；非本地环境 MUST 保持控制台鉴权开启，门户 MUST NOT 通过关闭鉴权来换取内嵌能力。
+本地开发环境 MAY 按既有编排关闭 Nacos 控制台登录；非本地环境 MUST 保持控制台鉴权开启，门户 MUST NOT 通过关闭鉴权来换取入口可用性。
 
 #### Scenario: 开发环境关闭 Nacos 控制台鉴权
 
 - **WHEN** 本地开发编排启动 Nacos
-- **THEN** Nacos 控制台鉴权关闭，控制台不需要登录即可访问
+- **THEN** Nacos 控制台按既有配置运行
 - **AND** Nacos 客户端与管理端鉴权仍按既有配置运行
 
 #### Scenario: 生产环境保持鉴权
 
 - **WHEN** 以非本地环境部署 Nacos 或 Sentinel
 - **THEN** 控制台登录保持开启，账号密码由环境变量或密钥管理注入
-- **AND** 门户只提供跳转入口，不内嵌控制台
+- **AND** 门户只提供链接入口，不内嵌控制台
 
 ### Requirement: 控制台不可用不影响门户
 
-控制台停机或不可达时，门户 MUST 保持可用，并在对应页面给出明确的不可用状态；控制台恢复后 MUST 可通过刷新重新加载。
+控制台停机或不可达时，门户 MUST 保持可用；入口页 MUST NOT 因控制台不可达而白屏、持续转圈或阻止跳转。控制台恢复后用户可通过新标签页直接访问。
 
 #### Scenario: 控制台停机
 
 - **WHEN** Nacos 或 Sentinel 控制台停止运行
 - **THEN** 门户其他页面正常可用
-- **AND** 对应控制台页面显示不可用提示而不是持续空白
+- **AND** 对应入口页仍展示地址与打开按钮
 
 #### Scenario: 控制台恢复
 
-- **WHEN** 控制台恢复运行后用户点击刷新
-- **THEN** 页面重新加载控制台内容
-- **AND** 不需要重启门户
+- **WHEN** 控制台恢复运行
+- **THEN** 用户在新标签页打开入口即可访问
+- **AND** 不需要重启门户或刷新入口配置

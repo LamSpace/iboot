@@ -423,6 +423,40 @@ export function getConfigByKey(
   return request({ url: `/config/key/${configKey}`, method: "get" });
 }
 
+/** 控制台凭据展示模式。 */
+export type ConsoleCredentialMode = "full" | "hint" | "none";
+
+/** 控制台登录凭据展示数据。 */
+export interface ConsoleCredential {
+  /** 控制台 id。 */
+  consoleId: string;
+  /** 展示模式：开发调试 full、生产 hint、无需登录 none。 */
+  mode: ConsoleCredentialMode;
+  /** 登录账号。 */
+  username?: string;
+  /** 账号来源（环境变量名）。 */
+  usernameSource?: string;
+  /** 登录密码；仅 full 模式返回。 */
+  password?: string;
+  /** 密码来源（环境变量名）。 */
+  passwordSource?: string;
+}
+
+/**
+ * 查询控制台凭据展示数据。
+ *
+ * @param consoleId 控制台 id
+ * @returns 按当前凭据模式裁剪后的数据
+ */
+export function getConsoleCredentials(
+  consoleId: string,
+): Promise<ApiResponse<ConsoleCredential>> {
+  return request({
+    url: `/system/consoles/${consoleId}/credentials`,
+    method: "get",
+  });
+}
+
 export function addConfig(data: Config): Promise<ApiResponse<Config>> {
   return request({ url: "/config", method: "post", data });
 }

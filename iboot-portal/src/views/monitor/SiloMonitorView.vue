@@ -9,14 +9,6 @@
         }}</el-tag>
       </div>
       <div class="toolbar-right">
-        <el-tooltip :content="t('monitor.silo.open_in_new')" placement="top">
-          <el-button
-            :icon="TopRight"
-            circle
-            size="small"
-            @click="openConsole"
-          />
-        </el-tooltip>
         <el-tooltip :content="t('monitor.silo.refresh')" placement="top">
           <el-button
             :icon="Refresh"
@@ -186,12 +178,10 @@
         </el-col>
       </el-row>
 
-      <!-- 操作按钮 -->
+      <!-- 控制台入口与配置 -->
       <el-card shadow="hover" class="action-card">
+        <ConsoleLanding console-id="silo" compact />
         <div class="action-buttons">
-          <el-button type="primary" :icon="Link" @click="openConsole">
-            {{ t("monitor.silo.actions.open_console") }}
-          </el-button>
           <el-button :icon="Setting" @click="openConfig">
             {{ t("monitor.silo.actions.config") }}
           </el-button>
@@ -218,17 +208,14 @@ import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import {
   Box,
-  TopRight,
   Refresh,
-  Files,
   Cpu,
-  DataLine,
-  Link,
   Setting,
 } from "@element-plus/icons-vue";
 import { getSiloStatus, type SiloStatus } from "@/api/system";
 import { ElMessage } from "element-plus";
 import { useRouter } from "vue-router";
+import ConsoleLanding from "@/components/ConsoleLanding.vue";
 
 const { t } = useI18n();
 const router = useRouter();
@@ -237,7 +224,7 @@ const siloStatus = ref<SiloStatus>({
   monitorEnabled: true,
   storageType: "local",
   siloEnabled: false,
-  consoleUrl: "http://localhost:9001",
+  consoleUrl: "https://localhost:9001",
   endpoint: "",
   bucketName: "",
   status: "offline",
@@ -407,6 +394,11 @@ onMounted(() => {
 
 .action-card {
   flex-shrink: 0;
+}
+
+.action-card :deep(.console-card) {
+  border: none;
+  box-shadow: none;
 }
 
 .action-buttons {
