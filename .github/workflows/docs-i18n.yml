@@ -1,0 +1,25 @@
+name: docs-i18n
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+    paths:
+      - 'docs/**'
+      - 'docker/README*.md'
+      - 'scripts/README*.md'
+      - 'scripts/check-docs-i18n.sh'
+      - 'scripts/check_docs_i18n.py'
+      - 'scripts/tests/**'
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 检查器单元测试
+        run: python3 -m unittest discover -s scripts/tests -v
+      - name: 文档双语检查
+        run: bash scripts/check-docs-i18n.sh
