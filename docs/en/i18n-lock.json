@@ -2,293 +2,293 @@
   "version": 1,
   "pairs": [
     {
-      "source": "docs/01-项目概述.md",
+      "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "b1555bd5a28788e3222686edb64553a7a01ac4edde7e801f7c9fd5914114e7b2",
-      "enSha256": "deaaf4c440a6864350c78ff8e5399c12f3db0c0f55e56f533b0eb49bdeb339b3"
+      "sourceSha256": "69c1c383c6325b36415631f6af257f31cf1f9a50fb8ad5e6af630f3127c46086",
+      "enSha256": "a70e5dbae049f957c5cd0c9c48c98d091c6ee64949bb4eb5b3c267f3cf06cc85"
     },
     {
-      "source": "docs/05-快速开始.md",
+      "source": "docs/zh/05-快速开始.md",
       "en": "docs/en/05-quick-start.md",
-      "sourceSha256": "e84f0351f839deaec388eeb8857dd913c5877cef8316787f5ee7b94d8c90f8f7",
-      "enSha256": "e2f4af52b73829e0eb9a37adf2fdfd1041042fda8899e77833d67c966014ee46"
+      "sourceSha256": "3ef1700607b2a35600235a3f54ad221eeaa4e9b86c0743ac2ee39794b5201b25",
+      "enSha256": "e5756891c5238438a51f44fe1b9f544aa078998b57ffdda29aff917953dd142d"
     },
     {
-      "source": "docs/README.md",
+      "source": "docs/zh/README.md",
       "en": "docs/en/README.md",
-      "sourceSha256": "16ee15f6e60604a2d125c65ed45f36f927eacdde847cbd5149cbb41c9ce5b52e",
-      "enSha256": "5be3392340facc9d1921efeb2facf3ca1c3149c793d131229b8aebcb8ac8c51f"
+      "sourceSha256": "7de781dbef6e51b677109737a74f8446264d1b501f56f2c20e450cf966692be5",
+      "enSha256": "c71af4a0e8f97d57c1a7301ed2702df152204fbd9ae0337b9b53e55afbb8be7a"
     },
     {
-      "source": "docs/02-技术栈.md",
+      "source": "docs/zh/02-技术栈.md",
       "en": "docs/en/02-tech-stack.md",
-      "sourceSha256": "b9a942b50453d2262c2ce68b84ee5426223ca4e95a62682b620af6787b217da3",
-      "enSha256": "35a3fb924e7cdd33757e73c9bedf8cc502ab5cd211069167f842903d98fa7911"
+      "sourceSha256": "3212b798f4ff1693c710ca9225e4d3852c75c9167edda621e73ddee4d7d65983",
+      "enSha256": "bc5d704993aac071c4371857b111c415f64ec1326069e40a12630212124172a8"
     },
     {
-      "source": "docs/03-架构设计.md",
+      "source": "docs/zh/03-架构设计.md",
       "en": "docs/en/03-architecture.md",
-      "sourceSha256": "af35245933ef2b7cf0d962b1483bbe11a23f30008ec0dfed99b984e69bbc6854",
-      "enSha256": "0fec20e0968854051c7c1e4c63406c1d187efffeac939ee64b41e66629ebe9ba"
+      "sourceSha256": "d1477da33ad1bcc00ed65abbea1924e95a9e6d6fb2bbcba8b3aefecbee69dbc5",
+      "enSha256": "74eab4d6e4388e484fc9acc74af8373a3fa4280da3ec80c57e69cd8ba2df5b06"
     },
     {
-      "source": "docs/04-功能模块.md",
+      "source": "docs/zh/04-功能模块.md",
       "en": "docs/en/04-feature-modules.md",
-      "sourceSha256": "0382c8520b75db363d77fb82b87217a323b9e0430bdb21a2bfbfb01f15e586ff",
-      "enSha256": "dec21c9a1dfb4d26f4d04d51d82dd737e5da031ffa7470a3fa059151525f8f6b"
+      "sourceSha256": "c48651019a9b303a63fd55d8f478a2cff0949ea6e3f7299bc1018cc4ed28c6e5",
+      "enSha256": "f3f9a0017d4dca22050f896b785fef59ae5627337e98251adb3c43b137d8445b"
     },
     {
-      "source": "docs/06-API 集成.md",
+      "source": "docs/zh/06-API 集成.md",
       "en": "docs/en/06-api-integration.md",
-      "sourceSha256": "054de823e30b0793833f940e82c4aa30668a5b0e4d8b9ab10abed3bf3300ede0",
-      "enSha256": "150673f076c5137557b16cd36e96aaac07f9e01e715a46174ad1e3a587b214e4"
+      "sourceSha256": "0aca59c2648bc650ec46a200936918e4d9377a21ac2c9fdc4c96be019b8f9360",
+      "enSha256": "dacaa4c22ab17b2b2e28ef530a146ea6ce6809616db9b722b12cb399561ba58e"
     },
     {
-      "source": "docs/07-数据库设计.md",
+      "source": "docs/zh/07-数据库设计.md",
       "en": "docs/en/07-database-design.md",
-      "sourceSha256": "ca7bcbdb80a411ea4946fd1013257a56671f6f36635120f26b99ae88c8f9c37e",
-      "enSha256": "ef6e28aabb1c977c2b0c2c03e5525f4c6ccd0c0e40d1740816d749b3a809f0a9"
+      "sourceSha256": "08afeb5286e137352ab41957a37b08d3d02884d6f9613530642bf10e223ff329",
+      "enSha256": "1d31c0dc468011e3419cabba68d383aa1efad6fa6760158f03d5c82e6fce97ff"
     },
     {
-      "source": "docs/09-后端技术架构详解.md",
+      "source": "docs/zh/09-后端技术架构详解.md",
       "en": "docs/en/09-backend-architecture.md",
-      "sourceSha256": "8bfaea68cbb51703839da757263728bd0106759d6e753db09ac9b4309ba59866",
-      "enSha256": "7aa36bce4551cfdca78cb7b876eeed85985da2ddbdf664cf97d71acc903be507"
+      "sourceSha256": "98ca7ae8230d417d7374bee2ce57344ef91f7097c958b6ea8d50e0f6c7df1df5",
+      "enSha256": "d499412ee4c8a5a2d35161fef4d4e4960db6bdeb1373c735e4d597436f0c66e0"
     },
     {
-      "source": "docs/10-后端配置详解.md",
+      "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "833fef71f0ea05c52e59f61c4b79841a78938e999f262d9e5eb55230f5430f29",
-      "enSha256": "6ff36b67a9670f784680d9d836a0eba30b73247e44d23995c3baeafac36b0b4f"
+      "sourceSha256": "c293357f7fb5f9c3b994a7e79ef21873e1f80794f6d7857e81f6f5770051fac0",
+      "enSha256": "48b33257630cf3e0df881cf24fd350efa0d65a6f546c02887022283f66bd8beb"
     },
     {
-      "source": "docs/08-部署指南.md",
+      "source": "docs/zh/08-部署指南.md",
       "en": "docs/en/08-deployment.md",
-      "sourceSha256": "8024715f0df59b7ccc05212ff5741d879ef94e4c06c508bcee9fdf2898c7008f",
-      "enSha256": "37929c2d9bd4434a28a34c235c37ffe9c750628a2d5bfc84b3c546e3094781a1"
+      "sourceSha256": "8186f186e67045c4a4a1b72076ab71fe7bb8f8676090ca72fa0cd21c644cab2f",
+      "enSha256": "756de4d3e9a4f97eda31250a08e48f3bb92b4f6c01e96cacdfb6892ae2a4e838"
     },
     {
-      "source": "docs/12-二级缓存设计.md",
+      "source": "docs/zh/12-二级缓存设计.md",
       "en": "docs/en/12-two-level-cache.md",
-      "sourceSha256": "8649ea6c1a9b26f440abaeb9f9c85e264250d87d54724679e066765d6881bc7e",
-      "enSha256": "63457313d0e25f1f3c6f495caabd7946d5ba007605af8cbb603f7db9818d788e"
+      "sourceSha256": "e5056355376a2f2b9fa90ac81098752fdd73b4b63fedd2729ba63005fd2ed4ad",
+      "enSha256": "d2c03591b0f99e6c8ba7c15424db3007d4d649e359e64154bada966506d7ae94"
     },
     {
-      "source": "docs/13-CloudEvents 集成.md",
+      "source": "docs/zh/13-CloudEvents 集成.md",
       "en": "docs/en/13-cloudevents.md",
-      "sourceSha256": "1e518ee660750712cabf0d8c6445d545d890ec56d7ba3fd3b950c3bdb85fb712",
-      "enSha256": "86aaf5b644feddec9af9ea365a50d85bfe45557e2bfff18df0bcad3ce83eaf63"
+      "sourceSha256": "efa1abafa6891e203652df805b17ef9a8b960c732c213597c6b58b5f686151e8",
+      "enSha256": "171879a8af7c6d72ed9b73c3e0285cb908da1935a1c06cac1cecc5e0c1fa20c6"
     },
     {
-      "source": "docs/14-MapStruct 集成.md",
+      "source": "docs/zh/14-MapStruct 集成.md",
       "en": "docs/en/14-mapstruct.md",
-      "sourceSha256": "744c7003eb750c5a09cadd9dff113dc441ae70e858d4b1851565d170b9f5c1f4",
-      "enSha256": "5d2d4f0a0dfe4c31bda85017b9eca39bf29bee21734ea2bc4fac91dce7777efd"
+      "sourceSha256": "724ab5693b1423d6dbf76c55b5ea549e47689c0aee30538b1916c48de1fc722a",
+      "enSha256": "e52b536d1aff67ba4b110a715e37130a4ccabe7d5d57ebaf9de7fe70ad28c5b9"
     },
     {
-      "source": "docs/15-SSE 推送集成.md",
+      "source": "docs/zh/15-SSE 推送集成.md",
       "en": "docs/en/15-sse-push.md",
-      "sourceSha256": "b1b53f6f783de6c4324ccc031e3d07ce049656652257cb97731f9ac1d5dd81e7",
-      "enSha256": "9d0adebe068440cace858eab120b6935f31eb89f784f08c0ce7a8b94ea55448d"
+      "sourceSha256": "2c0e82d45be729dadb32b3bc5a67a364bfc54d79fd5b6b6dbf9a90e222a0b6d6",
+      "enSha256": "f4a16405629df5d0ea0b020b37df76fb336c87b5c3199b3b59883f7460c53b0d"
     },
     {
-      "source": "docs/16-虚拟线程指南.md",
+      "source": "docs/zh/16-虚拟线程指南.md",
       "en": "docs/en/16-virtual-threads.md",
-      "sourceSha256": "6ee59e133c9dc8c6db9190d58676f3fa1cfb840d6fa0040c3f6563d400a42ac6",
-      "enSha256": "7b5cedff47e7c09142a71f6df59a93a485c2c7aa7557f3f5d46bd4c1b652e945"
+      "sourceSha256": "2698c5a7c1f944ea1f6fbe15410e087ba6e3a093b21a03a04e9c93a029c56efa",
+      "enSha256": "3717595273029261c33da58ba907a3a013c8b1ed2d82a3f6fcf01022def9b981"
     },
     {
-      "source": "docs/17-国际化设计.md",
+      "source": "docs/zh/17-国际化设计.md",
       "en": "docs/en/17-i18n-design.md",
-      "sourceSha256": "8006d9d0ace9c03ea0928c7c0e72a04a8d6a4515c1024965c083724e1d715743",
-      "enSha256": "505ae1f0b133a3c71593ca3b4a6ff5801f7616430cb3ad90bda213375c72226e"
+      "sourceSha256": "e4e5afb6e13704dc04a3f1d6160671a3a3bcd7814fa44c60a2fcfd1a68b65622",
+      "enSha256": "e85eb2adcaaf45123e481696ded2aa30ed600c62a98b8e377edad7f9555ecf28"
     },
     {
-      "source": "docs/18-国际化开发指南.md",
+      "source": "docs/zh/18-国际化开发指南.md",
       "en": "docs/en/18-i18n-development-guide.md",
-      "sourceSha256": "d95b035846dfcf888e2544a52543872b18c9626ae8192cacf2c1ff3d05121e49",
-      "enSha256": "817d2b5b1cf6319aa4ba8c0c26dd2a383990acb55bcfa16b18e600ed2a539bfb"
+      "sourceSha256": "01224286b4ccdbf379182cc32b1af4eae34cf5103ab35b52f0c55c28b89ebf0d",
+      "enSha256": "6f492a74c85b7a25dc4de08748941a26e599bae47f512ad8a2ddde672f1a70b1"
     },
     {
-      "source": "docs/19-JavaDoc 规范.md",
+      "source": "docs/zh/19-JavaDoc 规范.md",
       "en": "docs/en/19-javadoc-guide.md",
-      "sourceSha256": "e0eca237b45d702bd97ac434d3de1898d974eb0bec62b1edc4ce56493e7f90f8",
-      "enSha256": "fba4ad058cfa6c55ba7dd0eebe7dd9364474fdcc4c3f69b696691e5552f73e74"
+      "sourceSha256": "2e5f2d51d57152173c4978a2a083da6e82bd6b9cbda4f456ede8f5388d1cc46e",
+      "enSha256": "b90d3d00ce1fac1221185e62bd3101719e303fcb6747fc982a2d2656b482b9a2"
     },
     {
-      "source": "docs/11-可观测性设计.md",
+      "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "ad40fdfc3664f23318e19eb752ea16b5b524f1a9fc6d0ab48c9df1ed54fee9ea",
-      "enSha256": "f77d56fcd25b587200c7315a67df8bf6895cffff09155a4d02eae01debd9b021"
+      "sourceSha256": "8dc7fd4fbf3b403d4afe071724d1761a9c2eafd90230c53c04c570df4e8c2b63",
+      "enSha256": "d47e630f887e9936de6a366d222fc3c08d6ca64ee99eeea434efcd48a4ed9056"
     },
     {
-      "source": "docs/20-多渠道通知操作指南.md",
+      "source": "docs/zh/20-多渠道通知操作指南.md",
       "en": "docs/en/20-notification-guide.md",
-      "sourceSha256": "70e505ef5a54534d8ff5ae8a3bc5d7be7addb5fb12c11e38928f09b01c6ceefb",
-      "enSha256": "3a8b9f42413ded3fee5b08e0b33a4c4c5a7cdf028fb70f2381c73ab1c2d14033"
+      "sourceSha256": "7464aa983ef8bfbd612d5813834f31828818396a8c36187c675b085d92b79091",
+      "enSha256": "e9aa778ce89f92815d3f2884d5fd44b5674dd5df0143d4c8778bc0221e74a5aa"
     },
     {
-      "source": "docs/21-数据备份与恢复操作指南.md",
+      "source": "docs/zh/21-数据备份与恢复操作指南.md",
       "en": "docs/en/21-backup-restore-guide.md",
-      "sourceSha256": "793b269afb255be8c89874ec54950f646a136e3371e2bde17d06211beaeedb0a",
-      "enSha256": "3773d9bacf0aca13ddb2fc3b89ba7867fc6edc772efd490d21c4bc33306821a9"
+      "sourceSha256": "fa8af111a2cf2de643496a6557639cd602cf824b80bb7db96ce205d89a667867",
+      "enSha256": "e5d53f50d2880dabc4369ceb269d3b7e75b0e3b51de195d59252fca0cb78642a"
     },
     {
-      "source": "docs/22-AI 工作台操作指南.md",
+      "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "4a0e2d17a632cd8ce2316e7c2c501bfdbcd053f33f9631726ad72e61fe3d0c8f",
-      "enSha256": "992cc4aa12943392f21a619495261ebe80d15433e610dd47702ac5b63db890a9"
+      "sourceSha256": "d5e400d3e863af82c1581936684310b2f8a7498d26abda91a74c9c99175d7186",
+      "enSha256": "d677bbe05b0cc62e7b13cea2513b2d5fb8e76adb9407403086f2b72a2515bed5"
     },
     {
-      "source": "docs/24-SkyWalking 与 Tempo 对比实验.md",
+      "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",
       "en": "docs/en/24-skywalking-tempo-comparison.md",
-      "sourceSha256": "7cf48a308df107707781a5393c720cffe9a7147b8076c929c84249e5d0838b94",
-      "enSha256": "d068a9067a2db3992f0a9bb027cb20cd0ac0355b6caa268c54c314c69111a7fe"
+      "sourceSha256": "beb07c52b6e0b0392d3368fefdcd0e39ed9ddea759d7f83feb6d2c3255238778",
+      "enSha256": "56e3aceb5fcf78ec6dd234e99fccdd94a3e4a1caefb36e3ee10ee388ab01626e"
     },
     {
-      "source": "docs/25-开发者 CLI 操作指南.md",
+      "source": "docs/zh/25-开发者 CLI 操作指南.md",
       "en": "docs/en/25-developer-cli-guide.md",
-      "sourceSha256": "14d04cd42a1595310e60b9041c5820a5094c0a2739c0e09dfacb497bd83dce8e",
-      "enSha256": "7f9e37c1d773996006790ade7a259d255034a403f1525ce4a7ec6d3c19e9b4eb"
+      "sourceSha256": "8f000510011a4cd4f712b8faa885cca6e6916c17da3e4ddadd36f42943fd7860",
+      "enSha256": "8bcc7bea210d937ee2bed42df9e1d43492868f9a648ef8b404ad02e94b95eee2"
     },
     {
-      "source": "docs/26-CI 与个人访问令牌.md",
+      "source": "docs/zh/26-CI 与个人访问令牌.md",
       "en": "docs/en/26-ci-and-pat.md",
-      "sourceSha256": "adaca174a0333b4e72a481ff7c79d814598bf692f38afb56316b81361d136f7b",
-      "enSha256": "d986cbcf14c2026787283d00e869c1aaf1e4865050ba89a23f3a663ea5eae2b2"
+      "sourceSha256": "fbbb5ab3795d5b83d8a761b49f9781659bc2009f4f6b828a35b3a85ee9c99e3a",
+      "enSha256": "702680576a765dd378a54086fe660a5dd4aca080152043de343dc26b9890688a"
     },
     {
-      "source": "docs/28-TLS 与零信任当前基线与例外.md",
+      "source": "docs/zh/28-TLS 与零信任当前基线与例外.md",
       "en": "docs/en/28-tls-zero-trust-baseline.md",
-      "sourceSha256": "5dd7f91301a3d63de7d4a3ebb5fc519d51219113dddb24ea1e7d215c0a0bbb24",
-      "enSha256": "14d24a1d659eeb70b6721b85ee8fca89a12136d437798c4b37d0ae55c928df04"
+      "sourceSha256": "7452cad5b49533e5fa0678691e7093f27db2739fd5ede4b499cb0e6e5e208a82",
+      "enSha256": "166e090642f99972ae53071c5d730f9191a9b5a591a352adc3daca5543398c4f"
     },
     {
-      "source": "docs/23-微服务底座操作指南.md",
+      "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "ac2b9b452cb85231d0d5e83edc88c1688694925ac54205ab0e7adf23b918c875",
-      "enSha256": "512fa9681af2c72dac69f2e582dc27d5ca0bd0cf7ad971ec15c3e18263523ea5"
+      "sourceSha256": "956898fdfc7c748ba9574737880ef1b8a33fb3ddd2c3720df5d09f19f02802df",
+      "enSha256": "668b26078dd94b621efd1a26bb3e54e00b767bb0b514356e1ed5a4ac331210e4"
     },
     {
-      "source": "docs/27-TLS 与零信任操作指南.md",
+      "source": "docs/zh/27-TLS 与零信任操作指南.md",
       "en": "docs/en/27-tls-zero-trust-guide.md",
-      "sourceSha256": "1986c32a9ac148bb7d6efdabd96c9f57843ee69029855713627b52aa1900076b",
-      "enSha256": "4f785d90638deb236ccb1bc0db2bfd051cc4a3683743ba85306f1b20549a4f36"
+      "sourceSha256": "e25a27cc8339af200e4c779181b1d5918ddcd2d4373a6db7392108ad39a1a233",
+      "enSha256": "34c68444af3aa5ef37f1caee786954f508d7f0e1e71a7a0d0bd9685589caa6da"
     },
     {
-      "source": "docs/spike/README.md",
+      "source": "docs/zh/spike/README.md",
       "en": "docs/en/spike/README.md",
-      "sourceSha256": "93be30481428307cf341c48b21c70edce567f93cd3590b8ecfbd2a79de24d841",
-      "enSha256": "91163bc0fb329f9f36d4276dde934ac3e3fcea621e4ef479be2fb9e55c14d826"
+      "sourceSha256": "8b14788cc66898a3737cf49fb1edb632051338c7be3a023f7262128e5651a7af",
+      "enSha256": "400fb1f3c94badc4bcf244f2e9d5bb8c74f69c23d573568a5f02573ad0690f9e"
     },
     {
-      "source": "docs/spike/graph-1.4-report.md",
+      "source": "docs/zh/spike/graph-1.4-report.md",
       "en": "docs/en/spike/graph-1.4-report.md",
-      "sourceSha256": "7dc3d0f3acfc69b1eb7eefae7262a5327ff253ba4888bc2706e05d59b4527828",
-      "enSha256": "51f25668f4838837bb223a6877f8417c45979ae80aa974d35d32b0400b098a84"
+      "sourceSha256": "ce6f82b4eebb5f89af7685cbde7636d6c676d1aac346f0ee937a2b68d5599ce9",
+      "enSha256": "10c338d9b588675e66762e455e5895f346b796f48cb96d8d952b14125624e67c"
     },
     {
-      "source": "docs/spike/seata-2.5-spike-report.md",
+      "source": "docs/zh/spike/seata-2.5-spike-report.md",
       "en": "docs/en/spike/seata-2.5-spike-report.md",
-      "sourceSha256": "cc92b7971757f3324404cdc9353cebe1d807e47bec59f35e52ed287bb06a0f59",
-      "enSha256": "6c9076722c02fe12d9b5ee771a973c57359f331a1afaacfd03ef74d166590515"
+      "sourceSha256": "ed613eab048313bcd00468b483a0bacbc4fc4bce495d65b2bced17889dc3888c",
+      "enSha256": "4525613b44052fe21c77083ab3e03eb003d489bb0c578e9f73e804388033b88d"
     },
     {
-      "source": "docs/spike/seata-tcc-spike-report.md",
+      "source": "docs/zh/spike/seata-tcc-spike-report.md",
       "en": "docs/en/spike/seata-tcc-spike-report.md",
-      "sourceSha256": "1b62f6d528fa902e89f6f98ad087b17855191b52cc38f0a2b0b6e4ea79b1a512",
-      "enSha256": "c98693644c61d18f9d0b6fad87e0ae1cf187d52d87f3748944ff16c751cf344f"
+      "sourceSha256": "cba4c3c8026d81d14b6373ac2cad8a955e56b7957fc2b8e57f8c4fc67cd08b28",
+      "enSha256": "69a7358febcb6cfd478b753c6b331e62e4cea0a8a1a75a8e92ad5081c32a32bd"
     },
     {
-      "source": "docs/spike/flowable-8-spike-report.md",
+      "source": "docs/zh/spike/flowable-8-spike-report.md",
       "en": "docs/en/spike/flowable-8-spike-report.md",
-      "sourceSha256": "16d8e71ae032139126bac354342c914a89884edd33767b3607957d7488c019b5",
-      "enSha256": "62a88f615a63d27741526dd69813e5b8574fc21238607f070fbb705084d15023"
+      "sourceSha256": "1249bdf1df43b02d9ffa44c9b4a3504f917d5291ddfbb172e9043b8894667f31",
+      "enSha256": "bf2e362d18a73b056a15a577315f5c31be511ea2cbfc2a3c73e66509affc02a4"
     },
     {
-      "source": "docs/spike/microservice-2-0-spike-report.md",
+      "source": "docs/zh/spike/microservice-2-0-spike-report.md",
       "en": "docs/en/spike/microservice-2-0-spike-report.md",
-      "sourceSha256": "a413183e0f745b41e146dc69c579120db66f2de40b8606c70d6870f877e2126f",
-      "enSha256": "3ba9d76a757ce5081dbf9f39b1b6d5b3dc5fc992078f3b491b601a3a497f00d6"
+      "sourceSha256": "317f1fdbdd302cebfb64604a04835f61ea7fdfb09541c985131d069b3b32f278",
+      "enSha256": "e41e0cc8e5107e5e5e155cd2b9f9c7709d82e764bd41f4d96307028957178fc0"
     },
     {
-      "source": "docs/spike/log-search-tls-spike-report.md",
+      "source": "docs/zh/spike/log-search-tls-spike-report.md",
       "en": "docs/en/spike/log-search-tls-spike-report.md",
-      "sourceSha256": "b388861b1d345f70a4bf2b083c62dd316e8cd14c43ada5b5bf8b2d2f99baec40",
-      "enSha256": "3840108d1ef03b7f6fbfdf1e6e397d1c05dc652c48ffda4009419cc8eac70728"
+      "sourceSha256": "79189010862f3199c28ae7d6b499ffd083c35feb521e70a9b818efa777b09ea8",
+      "enSha256": "0dc48c9aa8a5d59fe9cbce9a4b4ee1ab0a67fc4578ea07a98fa9f94355df223f"
     },
     {
-      "source": "docs/spike/ai-1.1-spike-report.md",
+      "source": "docs/zh/spike/ai-1.1-spike-report.md",
       "en": "docs/en/spike/ai-1.1-spike-report.md",
-      "sourceSha256": "bc0ddd0f6747ef5014859699dad6e6da7c7ac696d31cdc81fd79283a65152b12",
-      "enSha256": "a0cd6f243ec610b9a906a782e60176ce8677418cd2190eb62bb851c5c6376ad9"
+      "sourceSha256": "c3fef9b4c42bda0eed9f1a475f694546c20e550063fdfd2c3a488a55b89f27c5",
+      "enSha256": "5bfe87fa93d066a027c6b67d554f9d9a2f324cab2b6f02e783f13e948c58696f"
     },
     {
-      "source": "docs/spike/ai-1.3-spike-report.md",
+      "source": "docs/zh/spike/ai-1.3-spike-report.md",
       "en": "docs/en/spike/ai-1.3-spike-report.md",
-      "sourceSha256": "b81d7abf97b7cc0ed51a809dab1579f4b64055f3c8cf5bd7260a753381e15143",
-      "enSha256": "e88225ae7f7926749de6f0d6954b5f6f7158dea0309e289a923c92af6365eb38"
+      "sourceSha256": "b21d5cfd6431fbf7c5d0b000b96e7cd6a1ed7d1cbcbfab5f301fd7cd60af791e",
+      "enSha256": "486fdc88ef55d99ce1b4448dce8a5270579d31e2edc55c86dc38117a2bb77c8b"
     },
     {
-      "source": "docs/spike/tls-zero-trust-spike-report.md",
+      "source": "docs/zh/spike/tls-zero-trust-spike-report.md",
       "en": "docs/en/spike/tls-zero-trust-spike-report.md",
-      "sourceSha256": "b95a4b5f7d5fedbbd57895b96624c07d57d210a2e72dd931d08a1918208b3d06",
-      "enSha256": "df9ae8b3282ef94427364c3d5357acc5403af28a414c07f6a19be40dd77bd439"
+      "sourceSha256": "e1698a66ae5fe57c8478368f887ff89215fb152ef47520dabbad419cd16cb6be",
+      "enSha256": "34e691758952d00dfbeda23269b8939b1fcb19be9798f7f91784f6cac32520d9"
     },
     {
       "source": "docker/README.md",
       "en": "docker/README.en.md",
-      "sourceSha256": "96a43d26573bd31fce4b32c6ffa64e32e7185e3eaf31b6ac33edef5c5c78bfdf",
+      "sourceSha256": "debb310a6ffae284249f4778a9b129ac4c8e968509aeb8156e4ea5aac9e05a2e",
       "enSha256": "4570258aa7c46fb5c4a01c09dc3aad37a97b7fff1a2552a298705e02f405121a"
     },
     {
       "source": "scripts/README.md",
       "en": "scripts/README.en.md",
-      "sourceSha256": "bed72ffb35272aa8a44ffab979c6bdb16d194569bfd668e4eec53480ad3b013a",
-      "enSha256": "f789cb07c1d395d08822ebef68aa50b164888b91889946b0b6a0461fa17697f6"
+      "sourceSha256": "189440ff347853f1951067232860ae9836fa761eb6ea2a595669fbb257943a1b",
+      "enSha256": "59e6d75b5b05000f6c81743b36e9e8121c09e6622ae15dfecf568aa1eb6c4555"
     }
   ],
   "pending": [],
   "planned": {
-    "docs/01-项目概述.md": "docs/en/01-project-overview.md",
-    "docs/02-技术栈.md": "docs/en/02-tech-stack.md",
-    "docs/03-架构设计.md": "docs/en/03-architecture.md",
-    "docs/04-功能模块.md": "docs/en/04-feature-modules.md",
-    "docs/05-快速开始.md": "docs/en/05-quick-start.md",
-    "docs/06-API 集成.md": "docs/en/06-api-integration.md",
-    "docs/07-数据库设计.md": "docs/en/07-database-design.md",
-    "docs/08-部署指南.md": "docs/en/08-deployment.md",
-    "docs/09-后端技术架构详解.md": "docs/en/09-backend-architecture.md",
-    "docs/10-后端配置详解.md": "docs/en/10-backend-configuration.md",
-    "docs/11-可观测性设计.md": "docs/en/11-observability.md",
-    "docs/12-二级缓存设计.md": "docs/en/12-two-level-cache.md",
-    "docs/13-CloudEvents 集成.md": "docs/en/13-cloudevents.md",
-    "docs/14-MapStruct 集成.md": "docs/en/14-mapstruct.md",
-    "docs/15-SSE 推送集成.md": "docs/en/15-sse-push.md",
-    "docs/16-虚拟线程指南.md": "docs/en/16-virtual-threads.md",
-    "docs/17-国际化设计.md": "docs/en/17-i18n-design.md",
-    "docs/18-国际化开发指南.md": "docs/en/18-i18n-development-guide.md",
-    "docs/19-JavaDoc 规范.md": "docs/en/19-javadoc-guide.md",
-    "docs/20-多渠道通知操作指南.md": "docs/en/20-notification-guide.md",
-    "docs/21-数据备份与恢复操作指南.md": "docs/en/21-backup-restore-guide.md",
-    "docs/22-AI 工作台操作指南.md": "docs/en/22-ai-workbench-guide.md",
-    "docs/23-微服务底座操作指南.md": "docs/en/23-microservice-foundation-guide.md",
-    "docs/24-SkyWalking 与 Tempo 对比实验.md": "docs/en/24-skywalking-tempo-comparison.md",
-    "docs/25-开发者 CLI 操作指南.md": "docs/en/25-developer-cli-guide.md",
-    "docs/26-CI 与个人访问令牌.md": "docs/en/26-ci-and-pat.md",
-    "docs/27-TLS 与零信任操作指南.md": "docs/en/27-tls-zero-trust-guide.md",
-    "docs/28-TLS 与零信任当前基线与例外.md": "docs/en/28-tls-zero-trust-baseline.md",
-    "docs/README.md": "docs/en/README.md",
-    "docs/spike/README.md": "docs/en/spike/README.md",
-    "docs/spike/ai-1.1-spike-report.md": "docs/en/spike/ai-1.1-spike-report.md",
-    "docs/spike/ai-1.3-spike-report.md": "docs/en/spike/ai-1.3-spike-report.md",
-    "docs/spike/flowable-8-spike-report.md": "docs/en/spike/flowable-8-spike-report.md",
-    "docs/spike/graph-1.4-report.md": "docs/en/spike/graph-1.4-report.md",
-    "docs/spike/log-search-tls-spike-report.md": "docs/en/spike/log-search-tls-spike-report.md",
-    "docs/spike/microservice-2-0-spike-report.md": "docs/en/spike/microservice-2-0-spike-report.md",
-    "docs/spike/seata-2.5-spike-report.md": "docs/en/spike/seata-2.5-spike-report.md",
-    "docs/spike/seata-tcc-spike-report.md": "docs/en/spike/seata-tcc-spike-report.md",
-    "docs/spike/tls-zero-trust-spike-report.md": "docs/en/spike/tls-zero-trust-spike-report.md",
+    "docs/zh/01-项目概述.md": "docs/en/01-project-overview.md",
+    "docs/zh/02-技术栈.md": "docs/en/02-tech-stack.md",
+    "docs/zh/03-架构设计.md": "docs/en/03-architecture.md",
+    "docs/zh/04-功能模块.md": "docs/en/04-feature-modules.md",
+    "docs/zh/05-快速开始.md": "docs/en/05-quick-start.md",
+    "docs/zh/06-API 集成.md": "docs/en/06-api-integration.md",
+    "docs/zh/07-数据库设计.md": "docs/en/07-database-design.md",
+    "docs/zh/08-部署指南.md": "docs/en/08-deployment.md",
+    "docs/zh/09-后端技术架构详解.md": "docs/en/09-backend-architecture.md",
+    "docs/zh/10-后端配置详解.md": "docs/en/10-backend-configuration.md",
+    "docs/zh/11-可观测性设计.md": "docs/en/11-observability.md",
+    "docs/zh/12-二级缓存设计.md": "docs/en/12-two-level-cache.md",
+    "docs/zh/13-CloudEvents 集成.md": "docs/en/13-cloudevents.md",
+    "docs/zh/14-MapStruct 集成.md": "docs/en/14-mapstruct.md",
+    "docs/zh/15-SSE 推送集成.md": "docs/en/15-sse-push.md",
+    "docs/zh/16-虚拟线程指南.md": "docs/en/16-virtual-threads.md",
+    "docs/zh/17-国际化设计.md": "docs/en/17-i18n-design.md",
+    "docs/zh/18-国际化开发指南.md": "docs/en/18-i18n-development-guide.md",
+    "docs/zh/19-JavaDoc 规范.md": "docs/en/19-javadoc-guide.md",
+    "docs/zh/20-多渠道通知操作指南.md": "docs/en/20-notification-guide.md",
+    "docs/zh/21-数据备份与恢复操作指南.md": "docs/en/21-backup-restore-guide.md",
+    "docs/zh/22-AI 工作台操作指南.md": "docs/en/22-ai-workbench-guide.md",
+    "docs/zh/23-微服务底座操作指南.md": "docs/en/23-microservice-foundation-guide.md",
+    "docs/zh/24-SkyWalking 与 Tempo 对比实验.md": "docs/en/24-skywalking-tempo-comparison.md",
+    "docs/zh/25-开发者 CLI 操作指南.md": "docs/en/25-developer-cli-guide.md",
+    "docs/zh/26-CI 与个人访问令牌.md": "docs/en/26-ci-and-pat.md",
+    "docs/zh/27-TLS 与零信任操作指南.md": "docs/en/27-tls-zero-trust-guide.md",
+    "docs/zh/28-TLS 与零信任当前基线与例外.md": "docs/en/28-tls-zero-trust-baseline.md",
+    "docs/zh/README.md": "docs/en/README.md",
+    "docs/zh/spike/README.md": "docs/en/spike/README.md",
+    "docs/zh/spike/ai-1.1-spike-report.md": "docs/en/spike/ai-1.1-spike-report.md",
+    "docs/zh/spike/ai-1.3-spike-report.md": "docs/en/spike/ai-1.3-spike-report.md",
+    "docs/zh/spike/flowable-8-spike-report.md": "docs/en/spike/flowable-8-spike-report.md",
+    "docs/zh/spike/graph-1.4-report.md": "docs/en/spike/graph-1.4-report.md",
+    "docs/zh/spike/log-search-tls-spike-report.md": "docs/en/spike/log-search-tls-spike-report.md",
+    "docs/zh/spike/microservice-2-0-spike-report.md": "docs/en/spike/microservice-2-0-spike-report.md",
+    "docs/zh/spike/seata-2.5-spike-report.md": "docs/en/spike/seata-2.5-spike-report.md",
+    "docs/zh/spike/seata-tcc-spike-report.md": "docs/en/spike/seata-tcc-spike-report.md",
+    "docs/zh/spike/tls-zero-trust-spike-report.md": "docs/en/spike/tls-zero-trust-spike-report.md",
     "docker/README.md": "docker/README.en.md",
     "scripts/README.md": "scripts/README.en.md"
   }

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote
 
-NAVIGATION_SOURCES = {"docs/README.md", "docs/spike/README.md"}
+NAVIGATION_SOURCES = {"docs/zh/README.md", "docs/zh/spike/README.md"}
 CJK = re.compile(r"[一-鿿]")
 FENCE = re.compile(r"```([^\n`]*)\n(.*?)```", re.S)
 LANGUAGE_LINE = re.compile(r"^>\s*(语言：|Language:)\s*", re.M)
@@ -41,10 +41,10 @@ def discover_sources(root: Path) -> list[str]:
     """Return every Chinese document covered by the bilingual lock."""
     root = Path(root)
     candidates: list[Path] = []
-    docs = root / "docs"
+    docs = root / "docs" / "zh"
     if docs.is_dir():
         candidates.extend(path for path in docs.glob("[0-9][0-9]-*.md") if path.is_file())
-    for relative in ("docs/README.md", "docker/README.md", "scripts/README.md"):
+    for relative in ("docs/zh/README.md", "docker/README.md", "scripts/README.md"):
         path = root / relative
         if path.is_file():
             candidates.append(path)

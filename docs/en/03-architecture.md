@@ -1,6 +1,6 @@
 # 03 Architecture
 
-> Language: [English](./03-architecture.md) · [中文](../03-架构设计.md)
+> Language: [English](./03-architecture.md) · [中文](../zh/03-架构设计.md)
 
 ## Table of Contents
 
@@ -1270,7 +1270,7 @@ The topology and ports of the 16 Maven modules, plus three external components:
 SPIRE Server/Agent is provided by the `spire` profile; `dev-init.sh` and `docker-deploy.sh` start it by
 default and issue SVIDs to the ten services (in full Compose mode, per-service sidecars write to named
 volumes). `IBOOT_SVID_ENABLED=false` falls back to mkcert. SVIDs are refreshed before expiry by
-`scripts/svid-refresh-schedule.sh`; monitoring is in `docs/27` §28.
+`scripts/svid-refresh-schedule.sh`; monitoring is in `docs/zh/27` §28.
 
 The portal's "Microservice Governance" menu provides entries to the Nacos and Sentinel consoles: entry
 cards open in a new tab, showing credentials during development and only the account and password source

@@ -1,6 +1,6 @@
 # Knowledge Graph (1.4) Verification Report
 
-> Language: [English](./graph-1.4-report.md) · [中文](../../spike/graph-1.4-report.md)
+> Language: [English](./graph-1.4-report.md) · [中文](../../zh/spike/graph-1.4-report.md)
 
 > Recorded: 2026-10-28
 > Goal: confirm that the Neo4j version is compatible with the `iboot-ai` stack and provide reproducible local verification evidence.

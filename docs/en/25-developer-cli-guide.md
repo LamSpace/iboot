@@ -1,6 +1,6 @@
 # 25 Developer CLI Guide
 
-> Language: [English](./25-developer-cli-guide.md) · [中文](../25-开发者 CLI 操作指南.md)
+> Language: [English](./25-developer-cli-guide.md) · [中文](../zh/25-开发者 CLI 操作指南.md)
 
 > Applies to: iBoot 1.0.0 release. The CLI is the independent `iboot-cli` module; it calls existing APIs only
 > through the portal's public entry `/api/**` (the portal reverse-proxies to the gateway), never connects
@@ -57,7 +57,7 @@ uses a separate context:
 
 A non-loopback `http://` base URL is rejected; only loopback addresses may use HTTP, for
 `IBOOT_TLS_ENABLED=false` troubleshooting. Certificate generation, trust distribution and rotation are in
-[docs/27](<./27-tls-zero-trust-guide.md>).
+[docs/zh/27](<./27-tls-zero-trust-guide.md>).
 
 `login` starts a loopback callback on `127.0.0.1:8765` and opens the system browser; the password is
 entered only on the auth service login page and never passes through the CLI. For headless environments:

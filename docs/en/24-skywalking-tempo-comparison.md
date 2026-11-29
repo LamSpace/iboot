@@ -1,10 +1,10 @@
 # 24 SkyWalking vs. Tempo Comparison Experiment
 
-> Language: [English](./24-skywalking-tempo-comparison.md) · [中文](../24-SkyWalking 与 Tempo 对比实验.md)
+> Language: [English](./24-skywalking-tempo-comparison.md) · [中文](../zh/24-SkyWalking 与 Tempo 对比实验.md)
 
 > An auxiliary experiment at the end of phase 2; it does not replace Tempo or change any existing tracing
-> contract. Operational entry: [docs/11 §11.13 SkyWalking auxiliary comparison stack](<./11-observability.md>);
-> troubleshooting: [docs/23 §9.7](<./23-microservice-foundation-guide.md>).
+> contract. Operational entry: [docs/zh/11 §11.13 SkyWalking auxiliary comparison stack](<./11-observability.md>);
+> troubleshooting: [docs/zh/23 §9.7](<./23-microservice-foundation-guide.md>).
 
 ## 24.1 Experiment Goals
 

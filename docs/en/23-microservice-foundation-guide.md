@@ -1,6 +1,6 @@
 # 23 - Microservice Foundation Guide
 
-> Language: [English](./23-microservice-foundation-guide.md) · [中文](../23-微服务底座操作指南.md)
+> Language: [English](./23-microservice-foundation-guide.md) · [中文](../zh/23-微服务底座操作指南.md)
 
 > Applies to: iBoot 1.0.0 release.
 >
@@ -259,14 +259,14 @@ Since B6, host development retrieves SPIRE SVIDs through `dev-init.sh` by defaul
 HTTP mTLS certificates (DNS SANs include the service name, `localhost` and `host.docker.internal`); full
 Compose mode retrieves SVIDs through a per-service sidecar into a named volume; `IBOOT_SVID_ENABLED=false`
 falls back to mkcert. SVIDs are refreshed before expiry by `scripts/svid-refresh-schedule.sh`; monitoring
-is in `docs/27` §28.
+is in `docs/zh/27` §28.
 Since B5.4, service-to-service requests are path-authorized by certificate CN: `/internal/**` allows only
 workflow, and `/api/**` allows only the gateway on business services and only the portal on the gateway;
-the matrix and switches are in `docs/27` §20.
+the matrix and switches are in `docs/zh/27` §20.
 Since B5.5, MySQL, Redis and Nacos use per-service accounts `iboot_<service>`, with credentials for the
 three component classes injected from `MYSQL_*`, `REDIS_*` and `NACOS_*` respectively and never reused;
 Silo uses the three bucket-level accounts `iboot_file`/`iboot_job`/`iboot_ai`; the shared `iboot_app` has
-been deleted; see `docs/27` §21.
+been deleted; see `docs/zh/27` §21.
 MySQL/Redis also require business clients to present workload certificates (MySQL `REQUIRE SUBJECT`,
 Redis `tls-auth-clients yes`); Silo enables `MINIO_IDENTITY_TLS_ENABLE=on`, and the file/AI services use
 their per-service certificates to call `AssumeRoleWithCertificate` for short-lived credentials; Nacos HTTP
@@ -632,8 +632,8 @@ header does not contain `X-Trace-Id`.
 ### 9.7 SkyWalking Auxiliary Stack Troubleshooting (Phase-2 Wrap-Up Experiment)
 
 The auxiliary stack's positioning, startup and acceptance are in
-[docs/11 §11.13 SkyWalking auxiliary comparison stack](<./11-observability.md>) and
-[docs/24](<./24-skywalking-tempo-comparison.md>). Only three common symptoms are listed here.
+[docs/zh/11 §11.13 SkyWalking auxiliary comparison stack](<./11-observability.md>) and
+[docs/zh/24](<./24-skywalking-tempo-comparison.md>). Only three common symptoms are listed here.
 
 **1. Auxiliary stack not ready**
 
@@ -817,7 +817,7 @@ The steps below come from the real `iboot-file` split; their order is the depend
 | 8 | Gateway route: static address in `local`, `lb://` in `nacos`, with order before the admin fallback | `iboot-gateway/.../application-*.yml` |
 | 9 | Add a line to `scripts/regress/routes.txt` | Regression scripts |
 | 10 | Register one entry each in contract snapshot, smoke and permission matrix | `scripts/regress/` |
-| 11 | Add a section to this guide with temporary state and exit conditions | `docs/23` |
+| 11 | Add a section to this guide with temporary state and exit conditions | `docs/zh/23` |
 
 ### 11.2 Five Implicit Contracts That Do Not Error but Silently Misbehave
 
@@ -1562,7 +1562,7 @@ The notification path now uses outbox + RocketMQ; the drill is in §14.5 of this
 
 Metric acceptance: Prometheus jobs are `iboot-gateway` and `iboot-notify`; after triggering rate limiting,
 `sum by (resource) (rate(sentinel_block_total[1m]))` should be non-empty. The responsibility boundary
-between Dashboard and Prometheus is in `docs/11` §11.7.2 of that document.
+between Dashboard and Prometheus is in `docs/zh/11` §11.7.2 of that document.
 
 ## 14. RocketMQ Reliable Event Delivery
 
@@ -2062,5 +2062,5 @@ handled by SBA. The backend `/api/monitor/server` remains for the home page's "s
 ## 19. OPA and SPIRE (B5.14)
 
 - **OPA**: the `opa` service runs two replicas on the `app` network, and `opa-lb` (nginx) publishes host `127.0.0.1:8181`; when `IBOOT_SERVICE_AUTHORIZATION_OPA_URL` is non-empty, service-to-service authorization is decided by `POST /v1/data/iboot/authz/allow` and fails closed. Clients retry connection failures/timeouts within bounds and optionally cache explicit decisions for 5s with bounded capacity (disabled by default). Policy file: `docker/opa/policies/service_authz.rego`. Clearing the variable falls back to local rules.
-- **SPIRE**: the `spire` profile provides Server/Agent/demo and verifies the SVID for `spiffe://iboot.local/service/iboot-demo`; `dev-init.sh` and `docker-deploy.sh` enable it by default and issue SVIDs to the ten services, with `IBOOT_SVID_ENABLED=false` falling back to mkcert. Expiry refresh is scheduled by `scripts/svid-refresh-schedule.sh`; monitoring and alerting are in `docs/27` §28; start/stop: `scripts/spire-up.sh` / `scripts/spire-down.sh`; regression: `scripts/regress/spire-svid.sh`, `scripts/regress/spire-svid-services.sh`.
+- **SPIRE**: the `spire` profile provides Server/Agent/demo and verifies the SVID for `spiffe://iboot.local/service/iboot-demo`; `dev-init.sh` and `docker-deploy.sh` enable it by default and issue SVIDs to the ten services, with `IBOOT_SVID_ENABLED=false` falling back to mkcert. Expiry refresh is scheduled by `scripts/svid-refresh-schedule.sh`; monitoring and alerting are in `docs/zh/27` §28; start/stop: `scripts/spire-up.sh` / `scripts/spire-down.sh`; regression: `scripts/regress/spire-svid.sh`, `scripts/regress/spire-svid-services.sh`.
 - Regression: `scripts/regress/opa-authz.sh` covers OPA allow/deny/fail-closed; `service-authz.sh` verifies the actual path when OPA is enabled.

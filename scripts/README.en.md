@@ -40,7 +40,7 @@ repository root and read private configuration from the root `.env` (template in
 ## Regression
 
 Regression scripts require the eight business services, gateway, operations console and middleware to be
-running; detailed usage is in `docs/23-微服务底座操作指南.md` (Chinese).
+running; detailed usage is in `docs/zh/23-微服务底座操作指南.md` (Chinese).
 
 In TLS environments regression goes through the host HTTPS portal (`https://localhost:5173`) by default, so
 host development must first run `dev-init.sh --frontend` to start the portal dev server; full Docker

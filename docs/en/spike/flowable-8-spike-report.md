@@ -1,6 +1,6 @@
 # Flowable 8 Spike Report
 
-> Language: [English](./flowable-8-spike-report.md) · [中文](../../spike/flowable-8-spike-report.md)
+> Language: [English](./flowable-8-spike-report.md) · [中文](../../zh/spike/flowable-8-spike-report.md)
 
 > Related change: `openspec/changes/flowable-workflow-spike`
 > Execution date: 2026-10-21

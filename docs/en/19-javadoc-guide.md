@@ -1,6 +1,6 @@
 # JavaDoc Standard
 
-> Language: [English](./19-javadoc-guide.md) · [中文](../19-JavaDoc 规范.md)
+> Language: [English](./19-javadoc-guide.md) · [中文](../zh/19-JavaDoc 规范.md)
 
 This document is the comment standard for iBoot backend Java code. `CLAUDE.md` keeps only a summary of
 the hard rules; for the detailed guidance, good/bad examples and review checklist, this document is authoritative.

@@ -1,6 +1,6 @@
 # 01 Project Overview
 
-> Language: [English](./01-project-overview.md) · [中文](../01-项目概述.md)
+> Language: [English](./01-project-overview.md) · [中文](../zh/01-项目概述.md)
 
 > This document answers "what the project is, why it is built this way, and where it stands now".
 > Full capabilities are in [04 Feature Modules](./04-feature-modules.md), architecture details are in

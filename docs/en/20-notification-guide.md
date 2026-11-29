@@ -1,6 +1,6 @@
 # 20 Multi-Channel Notification Guide
 
-> Language: [English](./20-notification-guide.md) · [中文](../20-多渠道通知操作指南.md)
+> Language: [English](./20-notification-guide.md) · [中文](../zh/20-多渠道通知操作指南.md)
 
 > Related capability: messages and notifications; reliable approval → notification delivery is in
 > [23 Microservice Foundation Guide §14](./23-microservice-foundation-guide.md).
@@ -10,7 +10,7 @@
 >
 > **Service ownership (phase 2)**: notification capabilities moved to the independent `iboot-notify`
 > service (8084), which exposes `/api/notification/**` and `/api/message/**` through the gateway.
-> Migration and rollback steps are in §11.7 of `docs/23`.
+> Migration and rollback steps are in §11.7 of `docs/zh/23`.
 
 ---
 

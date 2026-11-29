@@ -1,6 +1,6 @@
 # 14 MapStruct Integration
 
-> Language: [English](./14-mapstruct.md) · [中文](../14-MapStruct 集成.md)
+> Language: [English](./14-mapstruct.md) · [中文](../zh/14-MapStruct 集成.md)
 
 ## Table of Contents
 

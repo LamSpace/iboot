@@ -84,13 +84,13 @@
 | 能力 | 一句话 | 归属服务 | 工程归属 | 文档 |
 |---|---|---|---|---|
 | 系统与组织 | 用户、角色、菜单、字典、参数，以及部门树、岗位与组织架构图 | `iboot-system` | Micro Service Native（业务负载） | — |
-| 消息与推送 | 站内消息、公告、模板、多渠道投递，SSE 单播/组播/广播与集群广播 | `iboot-notify` | Micro Service Native + SRE Native | [docs/20](<./docs/20-多渠道通知操作指南.md>)、[docs/15](<./docs/15-SSE 推送集成.md>) |
+| 消息与推送 | 站内消息、公告、模板、多渠道投递，SSE 单播/组播/广播与集群广播 | `iboot-notify` | Micro Service Native + SRE Native | [docs/zh/20](<./docs/zh/20-多渠道通知操作指南.md>)、[docs/zh/15](<./docs/zh/15-SSE 推送集成.md>) |
 | 文件管理 | 上传、下载、预览、分类，Silo / 本地 / OSS 存储抽象 | `iboot-file` | Micro Service Native | — |
 | 定时任务 | Quartz 集群任务 CRUD、启停与执行日志 | `iboot-job` | Micro Service Native | — |
-| 数据备份 | 全量逻辑备份、AES-256-GCM 加密、独立演练库恢复校验 | `iboot-job` | SRE Native | [docs/21](<./docs/21-数据备份与恢复操作指南.md>) |
+| 数据备份 | 全量逻辑备份、AES-256-GCM 加密、独立演练库恢复校验 | `iboot-job` | SRE Native | [docs/zh/21](<./docs/zh/21-数据备份与恢复操作指南.md>) |
 | 审批工作流 | Flowable 8 请假流程、审批中心与通知登记 | `iboot-workflow` | Micro Service Native | — |
 | 统计分析 | 仪表板、趋势统计与 Excel 导出 | `iboot-system` | Micro Service Native | — |
-| 国际化 | 前端 vue-i18n + 后端 MessageSource 中英文语言包 | `iboot-portal` + 各服务 | 跨线基线 | [docs/17](<./docs/17-国际化设计.md>) |
+| 国际化 | 前端 vue-i18n + 后端 MessageSource 中英文语言包 | `iboot-portal` + 各服务 | 跨线基线 | [docs/zh/17](<./docs/zh/17-国际化设计.md>) |
 
 ---
 
@@ -112,10 +112,10 @@
 
 | 能力 | 一句话 | 归属服务 | 文档 |
 |---|---|---|---|
-| AI 对话 | 多轮流式对话、Redis 会话记忆、每日配额与 token 观测 | `iboot-ai` | [docs/22](<./docs/22-AI 工作台操作指南.md>) |
-| 知识库 RAG | PDF/DOCX/TXT 解析、分块、Embedding、BM25 + kNN + RRF、引用溯源 | `iboot-ai` | [docs/22](<./docs/22-AI 工作台操作指南.md>) |
-| 智能体编排 | 受控工具调用、写操作二次确认、运行审计与确定性回放 | `iboot-ai` | [docs/22](<./docs/22-AI 工作台操作指南.md>) |
-| 知识图谱 | 组织与 RBAC 入图、多跳查询与名称解析 | `iboot-ai` | [docs/22](<./docs/22-AI 工作台操作指南.md>) |
+| AI 对话 | 多轮流式对话、Redis 会话记忆、每日配额与 token 观测 | `iboot-ai` | [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>) |
+| 知识库 RAG | PDF/DOCX/TXT 解析、分块、Embedding、BM25 + kNN + RRF、引用溯源 | `iboot-ai` | [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>) |
+| 智能体编排 | 受控工具调用、写操作二次确认、运行审计与确定性回放 | `iboot-ai` | [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>) |
+| 知识图谱 | 组织与 RBAC 入图、多跳查询与名称解析 | `iboot-ai` | [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>) |
 
 ### 4.3 未完成路线
 
@@ -137,7 +137,7 @@ A6 来自 2026-11-28 对 LLM Wiki 的评估：定位为 RAG 之上的编译层�
 - 技能标识与快照：skillId 带来源前缀（`builtin.*` / `global.*` / `user.<ownerId>.*`），不同来源不互相遮蔽；运行开始固定技能快照，中途编辑不影响进行中的运行。
 - 评测：上线前用现有云端评测基线跑「带 / 不带用户技能」两份对照，避免工具选择准确率被用户技能扰动。
 - MCP 并发：开工前验证 `McpClientWrapper` 在虚拟线程 + 每请求新 Toolkit 下的并发安全性。
-- 授权刷新：授权后需重新登录，会话中的权限才会刷新（docs/22 §12.2）。
+- 授权刷新：授权后需重新登录，会话中的权限才会刷新（docs/zh/22 §12.2）。
 - 评测先行：没有可量化的跨文档综合基线不立项；判据同时约束「综合类提升」与「单事实不退化」。
 - 编译异步：页面生成走后台批处理，不阻塞文档上传主流程；冲突或矛盾页面进入人工复核，不做无审阅的全自动改写。
 - 与 RAG 的关系：wiki 是编译层，不是第二套检索栈；检索入口、权限过滤与引用契约保持单一。
@@ -221,10 +221,10 @@ A6 来自 2026-11-28 对 LLM Wiki 的评估：定位为 RAG 之上的编译层�
 
 | 能力 | 一句话 | 归属服务 | 文档 |
 |---|---|---|---|
-| 认证与授权 | OAuth2 / OIDC 授权码 + PKCE、JWK 验签、RBAC 与五级数据权限 | `iboot-auth`、`iboot-kernel`、`iboot-system` | [docs/23](<./docs/23-微服务底座操作指南.md>) |
-| 本地 TLS 与零信任基线 | 全链路 HTTPS/mTLS、每服务证书与 SPIFFE 身份、路径级授权、证书轮换、表/键级最小权限、OPA 与 SPIRE 演示 | 全部服务与中间件 | [docs/27](<./docs/27-TLS 与零信任操作指南.md>)、[docs/23 §19](<./docs/23-微服务底座操作指南.md>) |
-| 开发者 CLI 与 PAT | 登录、只读/写命令、PAT、scope、`authType`、审计认证方式 | `iboot-cli`、`iboot-auth` | [docs/25](<./docs/25-开发者 CLI 操作指南.md>)、[docs/26](<./docs/26-CI 与个人访问令牌.md>) |
-| 审计与在线会话 | 操作/登录/运行日志、在线会话 | `iboot-monitor` | [docs/11](<./docs/11-可观测性设计.md>) |
+| 认证与授权 | OAuth2 / OIDC 授权码 + PKCE、JWK 验签、RBAC 与五级数据权限 | `iboot-auth`、`iboot-kernel`、`iboot-system` | [docs/zh/23](<./docs/zh/23-微服务底座操作指南.md>) |
+| 本地 TLS 与零信任基线 | 全链路 HTTPS/mTLS、每服务证书与 SPIFFE 身份、路径级授权、证书轮换、表/键级最小权限、OPA 与 SPIRE 演示 | 全部服务与中间件 | [docs/zh/27](<./docs/zh/27-TLS 与零信任操作指南.md>)、[docs/zh/23 §19](<./docs/zh/23-微服务底座操作指南.md>) |
+| 开发者 CLI 与 PAT | 登录、只读/写命令、PAT、scope、`authType`、审计认证方式 | `iboot-cli`、`iboot-auth` | [docs/zh/25](<./docs/zh/25-开发者 CLI 操作指南.md>)、[docs/zh/26](<./docs/zh/26-CI 与个人访问令牌.md>) |
+| 审计与在线会话 | 操作/登录/运行日志、在线会话 | `iboot-monitor` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
 
 #### 6.2.1 开发者入口（CLI）
 
@@ -254,8 +254,8 @@ PAT 通过 `token revoke` 或用户停用/删除撤销。当前阶段保留该�
 #### 6.2.2 本地 TLS 与零信任基线（B0–B6）
 
 本地传输层加密按批次推进，不新开阶段；操作指南与证书细节只维护在
-[docs/27](<./docs/27-TLS 与零信任操作指南.md>)，B0 实测结论见
-[docs/spike/tls-zero-trust-spike-report.md](./docs/spike/tls-zero-trust-spike-report.md)。
+[docs/zh/27](<./docs/zh/27-TLS 与零信任操作指南.md>)，B0 实测结论见
+[docs/zh/spike/tls-zero-trust-spike-report.md](./docs/zh/spike/tls-zero-trust-spike-report.md)。
 
 | 批次 | 内容 | 状态 / 判据 |
 |---|---|---|
@@ -264,8 +264,8 @@ PAT 通过 `token revoke` 或用户停用/删除撤销。当前阶段保留该�
 | B2 | 门户→网关、服务间、JWKS、MySQL/Redis/Silo/Neo4j | 已完成：`openspec/changes/archive/2026-11-20-add-internal-tls/`；Nacos/ES/Kafka/RocketMQ/Seata 不在本批 |
 | B3 | ES/Kafka/Logstash 日志与检索面；RocketMQ 仅作为加密通道 | 已完成：`openspec/changes/archive/2026-11-21-add-log-search-tls/` |
 | B4 | 入口收敛、中间件认证、网络分段、每服务 DB 账号 | 已完成：Nacos TLS（`openspec/changes/archive/2026-11-21-add-nacos-tls/`）、入口收敛、中间件认证、网络分段与每服务账号 |
-| B5 | 服务间 mTLS、工作负载身份、中间件身份收尾 | 已完成：B5.1–B5.14：每服务证书、服务间 mTLS、RocketMQ TLS-only 与 ACL、路径级授权、中间件每服务身份、exporter mTLS、证书轮换与 SPIFFE 身份、证书轮换自动调度、宿主机进程回环绑定、Sentinel Dashboard TLS 与登录、RocketMQ 服务端证书校验、表级/键级最小权限、OPA 集中决策与 SPIRE Workload API；Kubernetes 服务网格不在本项目范围，Compose 以 SPIFFE+OPA+mTLS 为 L3 平面；残余边界清单见 docs/27 §29 |
-| B6 | 凭据与决策面收尾 | 已完成：MySQL 迁移/管理账号边界、MySQL/Redis/Nacos 组件独立凭据、Nacos 每服务工作负载客户端证书与配置命名空间隔离、MySQL/Redis/Silo 客户端证书 mTLS、宿主机开发与 Compose 全量模式十个服务切换 SPIRE SVID（含 sidecar、刷新脚本与到期调度）、OPA 有界重试/可选短 TTL 缓存/双副本 nginx LB、三阶段 CA 轮换与 Docker 滚动重启、容器化轮换调度；Nacos HTTP 保留例外；详见 docs/27 §13/§18/§23/§28/§29 与 docs/28 基线 |
+| B5 | 服务间 mTLS、工作负载身份、中间件身份收尾 | 已完成：B5.1–B5.14：每服务证书、服务间 mTLS、RocketMQ TLS-only 与 ACL、路径级授权、中间件每服务身份、exporter mTLS、证书轮换与 SPIFFE 身份、证书轮换自动调度、宿主机进程回环绑定、Sentinel Dashboard TLS 与登录、RocketMQ 服务端证书校验、表级/键级最小权限、OPA 集中决策与 SPIRE Workload API；Kubernetes 服务网格不在本项目范围，Compose 以 SPIFFE+OPA+mTLS 为 L3 平面；残余边界清单见 docs/zh/27 §29 |
+| B6 | 凭据与决策面收尾 | 已完成：MySQL 迁移/管理账号边界、MySQL/Redis/Nacos 组件独立凭据、Nacos 每服务工作负载客户端证书与配置命名空间隔离、MySQL/Redis/Silo 客户端证书 mTLS、宿主机开发与 Compose 全量模式十个服务切换 SPIRE SVID（含 sidecar、刷新脚本与到期调度）、OPA 有界重试/可选短 TTL 缓存/双副本 nginx LB、三阶段 CA 轮换与 Docker 滚动重启、容器化轮换调度；Nacos HTTP 保留例外；详见 docs/zh/27 §13/§18/§23/§28/§29 与 docs/zh/28 基线 |
 
 边界：B1 只加密公开入口；B2 加密门户→网关、服务间与核心数据面，网关 `8088` 改为 HTTPS 但仍是内部地址；
 Nacos 的 TLS 在 B4 完成。不在本地手搓服务网格，L3 留给 Cloud Native 之后的 ASM/Istio。
@@ -319,11 +319,11 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 
 | 能力 | 一句话 | 归属服务 | 文档 |
 |---|---|---|---|
-| 微服务拆分 | 八个业务服务 + 网关 + 内核；独立启停与发布 | 全部服务 | [docs/23](<./docs/23-微服务底座操作指南.md>) |
-| 服务治理 | 网关路由级限流、跨服务熔断降级、Nacos 规则源、Sentinel Dashboard 与门户「微服务治理」控制台入口 | `iboot-gateway`、`iboot-workflow`、`iboot-notify` | [docs/23 §13](<./docs/23-微服务底座操作指南.md>) |
-| 分布式事务 | Seata AT：审批通过与请假额度扣减的跨服务原子提交与回滚；Seata TCC：管理员额度划转的冻结/确认/取消 | `iboot-workflow`、`iboot-system` | [docs/23 §16/§17](<./docs/23-微服务底座操作指南.md>) |
-| 可靠事件投递 | 审批待办事件经本地 outbox 与 RocketMQ 可靠投递，消费幂等、失败重试与死信可查 | `iboot-workflow`、`iboot-notify` | [docs/23 §14](<./docs/23-微服务底座操作指南.md>) |
-| 服务发现与契约 | Nacos 注册发现；CloudEvents 响应信封；API 版本头 | 全部服务 | [docs/13](<./docs/13-CloudEvents 集成.md>)、[docs/23](<./docs/23-微服务底座操作指南.md>) |
+| 微服务拆分 | 八个业务服务 + 网关 + 内核；独立启停与发布 | 全部服务 | [docs/zh/23](<./docs/zh/23-微服务底座操作指南.md>) |
+| 服务治理 | 网关路由级限流、跨服务熔断降级、Nacos 规则源、Sentinel Dashboard 与门户「微服务治理」控制台入口 | `iboot-gateway`、`iboot-workflow`、`iboot-notify` | [docs/zh/23 §13](<./docs/zh/23-微服务底座操作指南.md>) |
+| 分布式事务 | Seata AT：审批通过与请假额度扣减的跨服务原子提交与回滚；Seata TCC：管理员额度划转的冻结/确认/取消 | `iboot-workflow`、`iboot-system` | [docs/zh/23 §16/§17](<./docs/zh/23-微服务底座操作指南.md>) |
+| 可靠事件投递 | 审批待办事件经本地 outbox 与 RocketMQ 可靠投递，消费幂等、失败重试与死信可查 | `iboot-workflow`、`iboot-notify` | [docs/zh/23 §14](<./docs/zh/23-微服务底座操作指南.md>) |
+| 服务发现与契约 | Nacos 注册发现；CloudEvents 响应信封；API 版本头 | 全部服务 | [docs/zh/13](<./docs/zh/13-CloudEvents 集成.md>)、[docs/zh/23](<./docs/zh/23-微服务底座操作指南.md>) |
 
 ### 7.3 未完成路线
 
@@ -364,12 +364,12 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 
 | 能力 | 一句话 | 归属服务 | 文档 |
 |---|---|---|---|
-| 可观测性 | Actuator + Micrometer + Prometheus/Grafana + ELK + Tempo 链路追踪 | 全部服务 | [docs/11](<./docs/11-可观测性设计.md>) |
-| SLI/SLO 基线 | gateway 与 system 的可用性/延迟 SLI、28 天 SLO、错误预算、低流量标注与 SLO 看板 | `iboot-gateway`、`iboot-system` | [docs/11 §11.23–11.26](<./docs/11-可观测性设计.md#slo-基线>) |
-| 可靠日志管道 | 服务日志经 Kafka 缓冲（24h）后由 Logstash 写入 ES，索引与字段不变 | 全部服务 | [docs/11 §11.11.1](<./docs/11-可观测性设计.md>)、[docs/23 §15](<./docs/23-微服务底座操作指南.md>) |
-| 运维控制台 | 独立 SBA 控制台，经 Nacos 发现全部实例，支持单实例巡检与运行期日志级别调整 | `iboot-ops` | [docs/11](<./docs/11-可观测性设计.md>) |
-| 日志与监控 | 操作/登录/运行日志、在线会话、服务与中间件资源检查 | `iboot-monitor` | [docs/11](<./docs/11-可观测性设计.md>) |
-| SkyWalking 对比实验 | OAP/Horizon/BanyanDB + agent，作为可选、可整体摘除的对比栈，不转正 | 辅助实验 | [docs/24](<./docs/24-SkyWalking 与 Tempo 对比实验.md>) |
+| 可观测性 | Actuator + Micrometer + Prometheus/Grafana + ELK + Tempo 链路追踪 | 全部服务 | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
+| SLI/SLO 基线 | gateway 与 system 的可用性/延迟 SLI、28 天 SLO、错误预算、低流量标注与 SLO 看板 | `iboot-gateway`、`iboot-system` | [docs/zh/11 §11.23–11.26](<./docs/zh/11-可观测性设计.md#slo-基线>) |
+| 可靠日志管道 | 服务日志经 Kafka 缓冲（24h）后由 Logstash 写入 ES，索引与字段不变 | 全部服务 | [docs/zh/11 §11.11.1](<./docs/zh/11-可观测性设计.md>)、[docs/zh/23 §15](<./docs/zh/23-微服务底座操作指南.md>) |
+| 运维控制台 | 独立 SBA 控制台，经 Nacos 发现全部实例，支持单实例巡检与运行期日志级别调整 | `iboot-ops` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
+| 日志与监控 | 操作/登录/运行日志、在线会话、服务与中间件资源检查 | `iboot-monitor` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
+| SkyWalking 对比实验 | OAP/Horizon/BanyanDB + agent，作为可选、可整体摘除的对比栈，不转正 | 辅助实验 | [docs/zh/24](<./docs/zh/24-SkyWalking 与 Tempo 对比实验.md>) |
 
 业务侧的数据备份入口见 §3；SRE Native 只负责备份成功与恢复演练的可观测性。
 
@@ -421,7 +421,7 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 | Apache Dubbo | **阻塞** | 无 Boot 4 支持 |
 | GraalVM（若做 native） | 工具链必须 **25** | Boot 4 native 构建要求 |
 
-数据边界：所有服务共用数据库 `iboot`；每张表只有一个所有者，其余服务只读登记的表与列。该只读关系是**长期接受**模式，不是待还的债；消费清单与写入例外见 [docs/23](<./docs/23-微服务底座操作指南.md>) §11.12。
+数据边界：所有服务共用数据库 `iboot`；每张表只有一个所有者，其余服务只读登记的表与列。该只读关系是**长期接受**模式，不是待还的债；消费清单与写入例外见 [docs/zh/23](<./docs/zh/23-微服务底座操作指南.md>) §11.12。
 
 新增项在开工前先验证版本，未验证前不写入上表：
 
@@ -444,14 +444,14 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 | ID | 风险 | 影响范围 | 处置 |
 |---|---|---|---|
 | R2 | Dubbo 不支持 Boot 4 | Micro Service Native | 服务间 HTTP 先行；延后至出现 Boot 4 兼容版本后重评 |
-| R4 | 本机内存：N×JVM + 28 个常驻中间件容器（含 Sentinel Dashboard、RocketMQ 三组件、Kafka、Seata Server 与 OPA；SkyWalking 实验再 +3 共 31 个），且单服务挂 Agent 后 RSS +约 470MB | 全线 | 按需 profiles 只跑改动服务；`IBOOT_OPS_ENABLED=false` 可跳过运维控制台；Sentinel Dashboard 堆上限 256MB 且不参与业务启动依赖；RocketMQ Broker 堆 512MB、Proxy/NameServer 256MB，且不参与业务启动依赖；Seata Server 堆上限 512MB、直接内存 256MB；SkyWalking 实验按需启停（OAP 堆上限 1GB），实验数据见 docs/24；Neo4j 置于 `graph` profile 且堆/页缓存显式限制；mock 依赖服务；native 列为 C8 缓解手段 |
+| R4 | 本机内存：N×JVM + 28 个常驻中间件容器（含 Sentinel Dashboard、RocketMQ 三组件、Kafka、Seata Server 与 OPA；SkyWalking 实验再 +3 共 31 个），且单服务挂 Agent 后 RSS +约 470MB | 全线 | 按需 profiles 只跑改动服务；`IBOOT_OPS_ENABLED=false` 可跳过运维控制台；Sentinel Dashboard 堆上限 256MB 且不参与业务启动依赖；RocketMQ Broker 堆 512MB、Proxy/NameServer 256MB，且不参与业务启动依赖；Seata Server 堆上限 512MB、直接内存 256MB；SkyWalking 实验按需启停（OAP 堆上限 1GB），实验数据见 docs/zh/24；Neo4j 置于 `graph` profile 且堆/页缓存显式限制；mock 依赖服务；native 列为 C8 缓解手段 |
 | R6 | LLM token 与云账单失控 | Agent Native / Cloud Native / SRE Native | 配额 + 用量看板 + Alertmanager 告警 |
 | R12 | 存量文档与实现漂移 | 全线 | 新增或修改能力时文档与代码同 PR |
 | R13 | 对话与 Embedding 同属百炼，单一供应商故障 | Agent Native | base-url 与模型配置化；对话可切 DeepSeek，Embedding 暂无等价兜底 |
 | R14 | Seata TC 成为审批路径的强依赖；TC 不可用时审批 fail-closed | Micro Service Native | 保持 fail-closed，不提供静默降级；seata-server 常驻并设健康检查；审批 5xx 与 TC 存活告警 |
-| R15 | AT 与 TCC 在同一代理数据源混用会产生双分支与双倍补偿 | Micro Service Native | 现有 TCC 使用非代理数据源（`TccDruidDataSource` 按类名排除）并独占全局事务；新增 TCC 动作沿用该约束，见 docs/23 §16.7/§17 |
-| R16 | 数据库监控（Druid）仍只能展示 `iboot-system` 的连接池，Druid 没有跨模块聚合视图；入口已改为门户同源代理新标签页，原 iframe 跨源问题已解决 | SRE Native / Micro Service Native | 保留单模块入口；后续用指标聚合方案替代，见 docs/23「已知限制」 |
-| R17 | Swagger UI 仍只聚合单模块接口：多模块拆分后无法在一个页面看到全部服务的 API；入口已改为门户同源代理新标签页 | SRE Native / Micro Service Native | 保留单模块入口；后续用 springdoc 聚合（gateway 或独立文档服务）解决，见 docs/23「已知限制」 |
+| R15 | AT 与 TCC 在同一代理数据源混用会产生双分支与双倍补偿 | Micro Service Native | 现有 TCC 使用非代理数据源（`TccDruidDataSource` 按类名排除）并独占全局事务；新增 TCC 动作沿用该约束，见 docs/zh/23 §16.7/§17 |
+| R16 | 数据库监控（Druid）仍只能展示 `iboot-system` 的连接池，Druid 没有跨模块聚合视图；入口已改为门户同源代理新标签页，原 iframe 跨源问题已解决 | SRE Native / Micro Service Native | 保留单模块入口；后续用指标聚合方案替代，见 docs/zh/23「已知限制」 |
+| R17 | Swagger UI 仍只聚合单模块接口：多模块拆分后无法在一个页面看到全部服务的 API；入口已改为门户同源代理新标签页 | SRE Native / Micro Service Native | 保留单模块入口；后续用 springdoc 聚合（gateway 或独立文档服务）解决，见 docs/zh/23「已知限制」 |
 | R18 | MCP 出站带来 SSRF/数据外泄，工具 schema 挤占 token | Agent Native / Security Native | 只开 HTTP/SSE、地址白名单、默认按写操作、工具 schema 预算、并入 R6 配额 |
 | R19 | 微信小程序备案/认证/审核周期不可控 | Security Native | 代码与材料并行准备；C3/C4 提供公网 HTTPS 后再进 v1 |
 | R20 | 低流量下 SLI 噪声导致 SLO 误判 | SRE Native | 先选高流量服务；标注数据可信度；不把 SLO 当唯一告警源 |
@@ -530,7 +530,7 @@ Spring Authorization Server 对「公共客户端 + 授权码」不签发刷新�
 <a id="77-为什么允许一个与-tempo-职责重叠的-skywalking"></a>
 ### 12.7 为什么允许一个与 Tempo 职责重叠的 SkyWalking
 
-SkyWalking 与既有 Tempo 都做链路追踪，按 §1 原则 2 本应剔除。保留它，是因为练习项目的目标包含技术栈的横向对比，而「装过」不产生认知：agent 字节码增强的零侵入自动埋点与现有 SDK 埋点，在启动开销、常驻内存、虚拟线程下的表现、拓扑发现能力上的差异，只有在同一批服务、同一批流量上并行观测才能看清。因此它被定义为**阶段 2 收尾的辅助对比实验**：有独立验收标准，不替代 Seata / Kafka 任何一项判据，也不替换 Tempo。实验已完成，结论是 **Tempo 保持主链路，SkyWalking 保留为可选、可整体摘除的对比栈，不转正**，数据与边界见 [docs/24](<./docs/24-SkyWalking 与 Tempo 对比实验.md>)。11.x 还能直接接收 OTLP 并把 OAP 作为 Grafana Tempo 的数据源，这为后续「agent vs OTLP」的第二种对比留了口子，但不作为本次实验的前置。
+SkyWalking 与既有 Tempo 都做链路追踪，按 §1 原则 2 本应剔除。保留它，是因为练习项目的目标包含技术栈的横向对比，而「装过」不产生认知：agent 字节码增强的零侵入自动埋点与现有 SDK 埋点，在启动开销、常驻内存、虚拟线程下的表现、拓扑发现能力上的差异，只有在同一批服务、同一批流量上并行观测才能看清。因此它被定义为**阶段 2 收尾的辅助对比实验**：有独立验收标准，不替代 Seata / Kafka 任何一项判据，也不替换 Tempo。实验已完成，结论是 **Tempo 保持主链路，SkyWalking 保留为可选、可整体摘除的对比栈，不转正**，数据与边界见 [docs/zh/24](<./docs/zh/24-SkyWalking 与 Tempo 对比实验.md>)。11.x 还能直接接收 OTLP 并把 OAP 作为 Grafana Tempo 的数据源，这为后续「agent vs OTLP」的第二种对比留了口子，但不作为本次实验的前置。
 
 ### 12.8 为什么日志走 Kafka，业务事件仍走 RocketMQ
 
@@ -556,7 +556,7 @@ SkyWalking 与既有 Tempo 都做链路追踪，按 §1 原则 2 本应剔除。
 | 需要资源预占或长时间持有 | 业务 TCC / 预占 + 确认 | Try/Confirm/Cancel 的语义比 AT 更贴合 |
 | 旁路通知、审计、事件 | 本地 outbox + MQ | 最终一致即可，失败不应阻断主流程 |
 
-**AT 与 TCC 不能共享同一个被代理的数据源**：Seata 2.5.0 的 `ConnectionProxy.register()` 只在连接上有 undo log（DML）或 lock key 时登记 AT 分支；TCC 的 Try 如果走同一代理数据源并写库，就会同时产生 AT 分支，回滚时 TCC Cancel 与 AT undo 可能双倍补偿。因此额度划转使用 `TccDruidDataSource`（按类名排除 AT 自动代理）并独占全局事务，TM 不写本地库；这也是把 TCC 放到独立变更、不叠在审批路径上的原因。实现与验收见 [docs/23 §17](<./docs/23-微服务底座操作指南.md>)。
+**AT 与 TCC 不能共享同一个被代理的数据源**：Seata 2.5.0 的 `ConnectionProxy.register()` 只在连接上有 undo log（DML）或 lock key 时登记 AT 分支；TCC 的 Try 如果走同一代理数据源并写库，就会同时产生 AT 分支，回滚时 TCC Cancel 与 AT undo 可能双倍补偿。因此额度划转使用 `TccDruidDataSource`（按类名排除 AT 自动代理）并独占全局事务，TM 不写本地库；这也是把 TCC 放到独立变更、不叠在审批路径上的原因。实现与验收见 [docs/zh/23 §17](<./docs/zh/23-微服务底座操作指南.md>)。
 
 ### 12.12 为什么按五条 Native 重组
 

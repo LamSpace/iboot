@@ -1,6 +1,6 @@
 # 11 Observability Design
 
-> Language: [English](./11-observability.md) · [中文](../11-可观测性设计.md)
+> Language: [English](./11-observability.md) · [中文](../zh/11-可观测性设计.md)
 
 ## Table of Contents
 
@@ -940,7 +940,7 @@ TraceQL and the service graph are all presented by Grafana Explore.
 
 > This is an auxiliary comparison experiment, not the main path: Tempo remains the only official tracing
 > backend, and SkyWalking is only for comparing agent instrumentation with SDK instrumentation; the whole
-> stack can be removed after the experiment. Selection conclusions and raw data are in [docs/24](<./24-skywalking-tempo-comparison.md>).
+> stack can be removed after the experiment. Selection conclusions and raw data are in [docs/zh/24](<./24-skywalking-tempo-comparison.md>).
 
 **Components and ports (`apm` profile):**
 

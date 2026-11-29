@@ -1220,7 +1220,7 @@
           "showLineNumbers": false,
           "showMiniMap": false
         },
-        "content": "### SLI 口径\n\n- **可用性** = 非 5xx 请求数 / 总请求数；4xx 计为好请求。\n- **延迟** = 耗时 ≤ 1s 的请求数 / 总请求数。\n- **排除** `uri=~\".*actuator.*\"` 的自监控抓取，避免 Prometheus 抓取稀释业务信号。\n- **指标**：`http_server_requests_seconds_count`、`http_server_requests_seconds_bucket{le=\"1\"}`。\n\n### SLO 与窗口\n\n- 可用性 99.9%，延迟 99%（p99 ≤ 1s），滚动 28 天。\n- 28 天面板查询 Thanos 原始序列（保留 30 天）；1h/6h/1d 由 Prometheus 录制规则 `slo:*` 提供。\n- 新环境不足 28 天时，覆盖天数会小于 28，看板标注「窗口未满」，不伪造满窗结论。\n\n### 可信度\n\n- 低流量阈值：10,000 请求 / 28 天；低于阈值时 SLO 与燃烧率仅供参考。\n- 延迟 1s 为初始校准值，28 天后按真实 p99 分布另起变更评估。\n\n详见 [docs/11-可观测性设计.md](https://github.com/LamSpace/iboot/blob/master/docs/11-可观测性设计.md#slo-基线) 的「SLO 基线」章节。",
+        "content": "### SLI 口径\n\n- **可用性** = 非 5xx 请求数 / 总请求数；4xx 计为好请求。\n- **延迟** = 耗时 ≤ 1s 的请求数 / 总请求数。\n- **排除** `uri=~\".*actuator.*\"` 的自监控抓取，避免 Prometheus 抓取稀释业务信号。\n- **指标**：`http_server_requests_seconds_count`、`http_server_requests_seconds_bucket{le=\"1\"}`。\n\n### SLO 与窗口\n\n- 可用性 99.9%，延迟 99%（p99 ≤ 1s），滚动 28 天。\n- 28 天面板查询 Thanos 原始序列（保留 30 天）；1h/6h/1d 由 Prometheus 录制规则 `slo:*` 提供。\n- 新环境不足 28 天时，覆盖天数会小于 28，看板标注「窗口未满」，不伪造满窗结论。\n\n### 可信度\n\n- 低流量阈值：10,000 请求 / 28 天；低于阈值时 SLO 与燃烧率仅供参考。\n- 延迟 1s 为初始校准值，28 天后按真实 p99 分布另起变更评估。\n\n详见 [docs/11-可观测性设计.md](https://github.com/LamSpace/iboot/blob/master/docs/zh/11-可观测性设计.md#slo-基线) 的「SLO 基线」章节。",
         "mode": "markdown"
       },
       "title": "SLO 口径与限制",

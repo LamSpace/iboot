@@ -1,6 +1,6 @@
 # 18 Internationalization Development Guide
 
-> Language: [English](./18-i18n-development-guide.md) · [中文](../18-国际化开发指南.md)
+> Language: [English](./18-i18n-development-guide.md) · [中文](../zh/18-国际化开发指南.md)
 
 ## 1. Overview
 

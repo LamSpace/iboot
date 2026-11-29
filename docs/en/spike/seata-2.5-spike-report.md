@@ -1,6 +1,6 @@
 # Seata 2.5.0 Compatibility Spike Report
 
-> Language: [English](./seata-2.5-spike-report.md) · [中文](../../spike/seata-2.5-spike-report.md)
+> Language: [English](./seata-2.5-spike-report.md) · [中文](../../zh/spike/seata-2.5-spike-report.md)
 
 > Date: 2026-11-09
 > Scope: spike gate for phase-2 wrap-up of `add-seata-at-leave-quota`

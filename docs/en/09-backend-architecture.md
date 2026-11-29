@@ -1,6 +1,6 @@
 # 09 Backend Architecture
 
-> Language: [English](./09-backend-architecture.md) · [中文](../09-后端技术架构详解.md)
+> Language: [English](./09-backend-architecture.md) · [中文](../zh/09-后端技术架构详解.md)
 
 ## Table of Contents
 
@@ -689,7 +689,7 @@ spring:
 
 Redis accepts only TLS and ACL authentication; credentials are injected per service and per component
 from `MYSQL_*`/`REDIS_*`/`NACOS_*`. The full account matrix is in
-[docs/27 §13](./27-tls-zero-trust-guide.md).
+[docs/zh/27 §13](./27-tls-zero-trust-guide.md).
 
 ## SSE Push Architecture
 
@@ -1260,7 +1260,7 @@ elasticsearch:
 
 Runtime logs are written by the Elasticsearch Java client to the `iboot-logs-*` index pattern (rolling
 daily), not through Spring Data ES annotations. Field mappings, index templates and query methods are in
-[docs/11 §11.11](./11-observability.md).
+[docs/zh/11 §11.11](./11-observability.md).
 
 ## Related Documentation
 

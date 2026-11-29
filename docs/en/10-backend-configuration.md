@@ -1,6 +1,6 @@
 # 10 Backend Configuration
 
-> Language: [English](./10-backend-configuration.md) · [中文](../10-后端配置详解.md)
+> Language: [English](./10-backend-configuration.md) · [中文](../zh/10-后端配置详解.md)
 
 ## Table of Contents
 
@@ -1072,7 +1072,7 @@ iboot:
 - The eight Servlet services register the highest-priority filter through `iboot-kernel`; the gateway registers a WebFlux filter; ops registers a Servlet filter.
 - A matching rule with a caller outside the allow-list returns 403 `调用方无权访问`; unmatched paths keep JWT/allow-list semantics.
 - When `opa-url` is non-empty, the filter POSTs the path and certificate identity to OPA `/v1/data/iboot/authz/allow` for a centralized decision; request failures or timeouts are treated as denial (fail-closed). When empty, local rules apply, matching behavior before OPA.
-- Disabled by default to protect unit tests; Docker and `dev-init.sh` enable it explicitly. The full matrix and policies are in `docs/27` §20/§27.
+- Disabled by default to protect unit tests; Docker and `dev-init.sh` enable it explicitly. The full matrix and policies are in `docs/zh/27` §20/§27.
 
 ### 10.27 Seata Distributed Transaction Configuration
 

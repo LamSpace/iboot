@@ -1,6 +1,6 @@
 # TLS and Zero Trust Spike Report (B0)
 
-> Language: [English](./tls-zero-trust-spike-report.md) · [中文](../../spike/tls-zero-trust-spike-report.md)
+> Language: [English](./tls-zero-trust-spike-report.md) · [中文](../../zh/spike/tls-zero-trust-spike-report.md)
 
 > **Date**: 2026-11-20
 > **Positioning**: B0 preliminary verification for TLS and zero-trust delivery. It answers only "can it be done, and where are the traps"; it produces no production code.

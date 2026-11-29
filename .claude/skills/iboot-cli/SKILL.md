@@ -82,5 +82,5 @@ Docker 全量部署默认关闭备份，会返回“备份功能未启用”。
 
 ## References
 
-- `docs/25-开发者 CLI 操作指南.md`
-- `docs/26-CI 与个人访问令牌.md`
+- `docs/zh/25-开发者 CLI 操作指南.md`
+- `docs/zh/26-CI 与个人访问令牌.md`
