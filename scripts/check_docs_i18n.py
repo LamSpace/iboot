@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from collections import Counter
@@ -20,6 +21,8 @@ VERSION = re.compile(r"(?<![0-9.])\d+\.\d+(?:\.\d+)*(?![0-9.])")
 NUMBER = re.compile(r"(?<![0-9.])\d{3,}(?![0-9.])")
 URL = re.compile(r"https?://[^\s)>\]]+")
 INLINE_CODE = re.compile(r"`([^`\n]+)`")
+LINK = re.compile(r"\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+\"[^\"]*\")?\)")
+ALLOWED_ENGLISH_TARGETS = {"ROADMAP.md", "README.md", "docker/README.en.md", "scripts/README.en.md"}
 
 
 @dataclass(frozen=True)
@@ -193,6 +196,62 @@ def check_tokens(root: Path, source: str, english: str) -> list[Issue]:
     return issues
 
 
+def _slugify(title: str) -> str:
+    slug = title.strip().lower()
+    slug = re.sub(r"[^\w\s-]", "", slug)
+    return re.sub(r"\s+", "-", slug)
+
+
+def _anchors(text: str) -> set[str]:
+    seen: dict[str, int] = {}
+    anchors: set[str] = set()
+    for _, title in re.findall(r"^(#{1,6})\s+(.+?)\s*$", _strip_fences(text), re.M):
+        base = _slugify(title)
+        count = seen.get(base, 0)
+        seen[base] = count + 1
+        anchors.add(base if count == 0 else f"{base}-{count}")
+    return anchors
+
+
+def check_links(root: Path, source: str, english: str) -> list[Issue]:
+    """Check relative link targets and English-side language and anchor rules."""
+    root = Path(root)
+    issues: list[Issue] = []
+    for document in (source, english):
+        document_path = root / document
+        if not document_path.is_file():
+            continue
+        text = document_path.read_text(encoding="utf-8")
+        for lineno, line in enumerate(text.splitlines(), 1):
+            exempt = bool(LANGUAGE_LINE.match(line))
+            for match in LINK.finditer(line):
+                target = match.group(1).strip()
+                if target.startswith("<") and target.endswith(">"):
+                    target = target[1:-1]
+                if re.match(r"^(https?://|mailto:|#)", target):
+                    continue
+                path_part, _, anchor = target.partition("#")
+                if not path_part:
+                    continue
+                full = Path(os.path.normpath(str(document_path.parent / path_part)))
+                if not full.exists():
+                    issues.append(Issue("link-missing", f"{document}:{lineno}", f"target {target} does not exist"))
+                    continue
+                try:
+                    relative = full.relative_to(root).as_posix()
+                except ValueError:
+                    relative = None
+                if document == english and not exempt:
+                    in_english = relative is not None and (relative == "docs/en" or relative.startswith("docs/en/"))
+                    if not in_english and relative not in ALLOWED_ENGLISH_TARGETS:
+                        issues.append(Issue("link-foreign-language", f"{document}:{lineno}", f"English document links non-English target {target}"))
+                        continue
+                if anchor and document == english and full.suffix == ".md" and full.name != "ROADMAP.md":
+                    if anchor not in _anchors(full.read_text(encoding="utf-8")):
+                        issues.append(Issue("link-anchor", f"{document}:{lineno}", f"anchor #{anchor} not found in {path_part}"))
+    return issues
+
+
 def run(root: Path, final: bool = False) -> list[Issue]:
     """Run all enabled checks for the repository."""
     root = Path(root)
@@ -209,24 +268,45 @@ def run(root: Path, final: bool = False) -> list[Issue]:
         else:
             issues.extend(check_structure(root, source, english))
         issues.extend(check_tokens(root, source, english))
+        issues.extend(check_links(root, source, english))
     if final:
         for source in lock.get("pending", []):
             issues.append(Issue("pending-not-empty", source, "pending document is not translated yet"))
     return issues
 
 
+def update_hashes(root: Path) -> None:
+    """Rewrite pair hashes from the current files, preserving membership."""
+    root = Path(root)
+    lock = load_lock(root)
+    for pair in lock.get("pairs", []):
+        pair["sourceSha256"] = sha256_file(root / pair["source"])
+        pair["enSha256"] = sha256_file(root / pair["en"])
+    (root / "docs/en/i18n-lock.json").write_text(
+        json.dumps(lock, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     parser = argparse.ArgumentParser(description="Check bilingual documentation consistency.")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
+    parser.add_argument("--report", action="store_true", help="print findings but exit 0")
+    parser.add_argument("--final", action="store_true", help="require an empty pending list")
+    parser.add_argument("--update-hashes", action="store_true", help="rewrite pair hashes from current files")
     args = parser.parse_args(argv)
     try:
-        issues = run(Path(args.root), final=False)
+        if args.update_hashes:
+            update_hashes(Path(args.root))
+            return 0
+        issues = run(Path(args.root), final=args.final)
     except (OSError, json.JSONDecodeError) as exc:
         print(f"[lock-invalid] docs/en/i18n-lock.json: {exc}", file=sys.stderr)
         return 2
     for issue in issues:
         print(f"[{issue.code}] {issue.path}: {issue.message}")
+    if args.report:
+        return 0
     return 1 if issues else 0
 
 

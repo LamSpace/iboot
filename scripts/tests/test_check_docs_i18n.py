@@ -168,3 +168,87 @@ class TokenTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = StructureTests().make(tmp, zh=ZH + "\n命令 `mvn clean`\n", en=EN + "\nCommand `mvn package`\n")
             self.assertIn("token-inline-code", [i.code for i in mod.check_tokens(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")])
+
+
+class LinkTests(unittest.TestCase):
+    def make(self, tmp):
+        root = StructureTests().make(tmp)
+        (root / "docs/en/02-tech-stack.md").write_text(
+            "# Tech\n\n> Language: [English](./02-tech-stack.md) · [中文](../02-技术栈.md)\n\n## Section\n",
+            encoding="utf-8")
+        (root / "ROADMAP.md").write_text("# Roadmap\n\n## Cloud Native\n", encoding="utf-8")
+        (root / "README.md").write_text("# Root\n", encoding="utf-8")
+        (root / "docker").mkdir()
+        (root / "docker/README.en.md").write_text("# Docker\n", encoding="utf-8")
+        (root / "scripts").mkdir()
+        (root / "scripts/README.en.md").write_text("# Scripts\n", encoding="utf-8")
+        return root
+
+    def test_missing_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp)
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[missing](./99-nope.md)\n", encoding="utf-8")
+            self.assertIn("link-missing", [i.code for i in mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")])
+
+    def test_english_to_chinese_outside_language_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp)
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[中文](../01-项目概述.md)\n", encoding="utf-8")
+            self.assertIn("link-foreign-language", [i.code for i in mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")])
+
+    def test_language_line_is_exempt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp)
+            self.assertNotIn("link-foreign-language", [i.code for i in mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")])
+
+    def test_allowed_non_english_targets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp)
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[roadmap](../../ROADMAP.md) [root](../../README.md) [docker](../../docker/README.en.md) [scripts](../../scripts/README.en.md)\n",
+                encoding="utf-8")
+            self.assertEqual(mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md"), [])
+
+    def test_missing_anchor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp)
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[x](./02-tech-stack.md#nope)\n", encoding="utf-8")
+            self.assertIn("link-anchor", [i.code for i in mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")])
+
+    def test_roadmap_anchor_is_skipped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp)
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[roadmap](../../ROADMAP.md#nope)\n", encoding="utf-8")
+            self.assertEqual(mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md"), [])
+
+
+class CliTests(unittest.TestCase):
+    def test_final_rejects_pending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(tmp)
+            (root / "docs/en/i18n-lock.json").write_text(
+                json.dumps({"version": 1, "pairs": [], "pending": ["docs/01-项目概述.md"]}), encoding="utf-8")
+            self.assertEqual(mod.main(["--root", str(root), "--final"]), 1)
+
+    def test_report_exits_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(tmp)
+            (root / "docs/en/i18n-lock.json").write_text(
+                json.dumps({"version": 1, "pairs": [], "pending": ["docs/01-项目概述.md"]}), encoding="utf-8")
+            self.assertEqual(mod.main(["--root", str(root), "--report"]), 0)
+
+    def test_update_hashes_preserves_membership(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(tmp)
+            pair = {"source": "docs/01-项目概述.md", "en": "docs/en/01-project-overview.md",
+                    "sourceSha256": "0" * 64, "enSha256": "0" * 64}
+            (root / "docs/en/i18n-lock.json").write_text(
+                json.dumps({"version": 1, "pairs": [pair], "pending": []}), encoding="utf-8")
+            self.assertEqual(mod.main(["--root", str(root), "--update-hashes"]), 0)
+            lock = json.loads((root / "docs/en/i18n-lock.json").read_text(encoding="utf-8"))
+            self.assertEqual(lock["pairs"][0]["sourceSha256"], mod.sha256_file(root / "docs/01-项目概述.md"))
+            self.assertEqual(lock["pairs"][0]["enSha256"], mod.sha256_file(root / "docs/en/01-project-overview.md"))
