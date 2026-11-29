@@ -1,6 +1,6 @@
 # AI 1.3 Spike Report (AgentScope Java 2.0.1)
 
-> Language: [English](./ai-1.3-spike-report.md) · [中文](../../spike/ai-1.3-spike-report.md)
+> Language: [English](./ai-1.3-spike-report.md) · [中文](../../zh/spike/ai-1.3-spike-report.md)
 
 > Related change: `openspec/changes/add-agent-orchestration`
 > Execution date: 2026-10-28

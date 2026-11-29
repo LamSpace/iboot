@@ -1,6 +1,6 @@
 # 26 CI and Personal Access Tokens
 
-> Language: [English](./26-ci-and-pat.md) · [中文](../26-CI 与个人访问令牌.md)
+> Language: [English](./26-ci-and-pat.md) · [中文](../zh/26-CI 与个人访问令牌.md)
 
 > Applies to: iBoot 1.0.0 release. PATs are issued by the auth service and verified offline by resource services;
 > CI calls existing APIs only through the public entry `/api` (the portal reverse-proxies to the gateway)

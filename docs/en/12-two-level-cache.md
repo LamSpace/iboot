@@ -1,6 +1,6 @@
 # 12 Two-Level Cache Design
 
-> Language: [English](./12-two-level-cache.md) · [中文](../12-二级缓存设计.md)
+> Language: [English](./12-two-level-cache.md) · [中文](../zh/12-二级缓存设计.md)
 
 ## Table of Contents
 

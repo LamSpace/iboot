@@ -1,6 +1,6 @@
 # 08 Deployment Guide
 
-> Language: [English](./08-deployment.md) · [中文](../08-部署指南.md)
+> Language: [English](./08-deployment.md) · [中文](../zh/08-部署指南.md)
 
 ## Table of Contents
 
@@ -233,7 +233,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'https://localhost:8088',  // Requires a client certificate; see docs/05
+        target: 'https://localhost:8088',  // Requires a client certificate; see docs/zh/05
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '/api')
       }
@@ -337,7 +337,7 @@ mvn -pl iboot-system spring-boot:run
 `dev-init.sh` handles multi-service dependencies and health checks; when starting only the system
 service, downstream services such as auth and notify being unavailable is expected. The centralized log
 pipeline (Kafka → Logstash → Elasticsearch) is started separately on demand; see
-[docs/11 §11.11.1](./11-observability.md). The container inventory and ports are defined by
+[docs/zh/11 §11.11.1](./11-observability.md). The container inventory and ports are defined by
 [docker/README](../../docker/README.en.md).
 
 ### 8.7.1 AI Service Startup

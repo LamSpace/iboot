@@ -1,10 +1,10 @@
 # Spike Report Index
 
-> Language: [English](./README.md) · [中文](../../spike/README.md)
+> Language: [English](./README.md) · [中文](../../zh/spike/README.md)
 
 This directory keeps Spike reports from archived changes. They are historical evidence for selection and
 gate decisions, not current operating guides. Current versions and configuration are defined by
-`docs/02-技术栈.md` and `docs/23-微服务底座操作指南.md` (Chinese).
+`docs/zh/02-技术栈.md` and `docs/zh/23-微服务底座操作指南.md` (Chinese).
 
 The 2026-11-06 cleanup deleted the executable Spike projects (`spike/`, temporary test classes and
 verification branches) and kept only the reports. To reproduce, first locate the historical commit with

@@ -1,6 +1,6 @@
 # AI Workbench Guide
 
-> Language: [English](./22-ai-workbench-guide.md) · [中文](../22-AI 工作台操作指南.md)
+> Language: [English](./22-ai-workbench-guide.md) · [中文](../zh/22-AI 工作台操作指南.md)
 
 > Related capability: ROADMAP §4 Agent Native
 > Related changes: `openspec/changes/archive/2026-10-25-add-ai-chat-foundation`

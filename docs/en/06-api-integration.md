@@ -1,6 +1,6 @@
 # 06 API Integration
 
-> Language: [English](./06-api-integration.md) · [中文](../06-API 集成.md)
+> Language: [English](./06-api-integration.md) · [中文](../zh/06-API 集成.md)
 
 ## Table of Contents
 
@@ -148,7 +148,7 @@ public class UserController {
 
 **Request example:**
 ```bash
-# Service ports only provide HTTPS and require client certificates; the example omits --cacert/--cert/--key (see docs/27 §4)
+# Service ports only provide HTTPS and require client certificates; the example omits --cacert/--cert/--key (see docs/zh/27 §4)
 # Request v1
 curl --cacert docker/certs/ca/rootCA.pem \
      --cert docker/certs/services/system.pem --key docker/certs/services/system-key.pem \
@@ -456,7 +456,7 @@ complete paths are defined by each service's OpenAPI.
 
 > Login uses OAuth2 authorization code + PKCE; `/api/auth/login` has been removed. Use each service's
 > `/v3/api-docs` or Swagger UI for the complete endpoint list; services and ports are in
-> [docs/23 §8.1](<./23-microservice-foundation-guide.md>).
+> [docs/zh/23 §8.1](<./23-microservice-foundation-guide.md>).
 
 #### Console Credentials Endpoint
 

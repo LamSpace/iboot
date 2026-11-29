@@ -1,6 +1,6 @@
 # 27 TLS and Zero Trust Guide
 
-> Language: [English](./27-tls-zero-trust-guide.md) · [中文](../27-TLS 与零信任操作指南.md)
+> Language: [English](./27-tls-zero-trust-guide.md) · [中文](../zh/27-TLS 与零信任操作指南.md)
 
 > Applies to: iBoot 1.0.0 release. This document is the single operational authority for local TLS:
 > certificate generation, public origins, client trust, acceptance, troubleshooting and rollback. B0
@@ -932,7 +932,7 @@ Identity-matrix cases cover:
 - B5.13 completed table-level/key-level authorization: MySQL write privileges are granted per table, and Redis is restricted by prefix; monitor key-space browsing is an explicit exception.
 - Each service uses independent passwords on MySQL/Redis/Nacos (`MYSQL_*`, `REDIS_*`, `NACOS_*`) and can rotate per component; regression asserts the three password classes differ, and using the same password across components fails authentication.
 - Kafka log accounts remain separated by purpose (production/consumption/operations); Neo4j Community remains single-account.
-- The shared-database table-level read-only contract is unchanged, see [docs/23](<./23-microservice-foundation-guide.md>) §11.12 of that guide.
+- The shared-database table-level read-only contract is unchanged, see [docs/zh/23](<./23-microservice-foundation-guide.md>) §11.12 of that guide.
 
 ## 22. RocketMQ ACL (B5.6)
 
@@ -1314,7 +1314,7 @@ scripts/docker-svid-refresh.sh --no-restart # Only refresh the SVIDs in the volu
 ## 29. Zero Trust Residual Boundary Inventory
 
 The **single inventory** for the current phase is in
-[docs/28 Current Baseline and Exceptions](./28-tls-zero-trust-baseline.md): there are currently no incomplete
+[docs/zh/28 Current Baseline and Exceptions](./28-tls-zero-trust-baseline.md): there are currently no incomplete
 action items; the rest are accepted risks, upstream limitations or phase items and are not counted again
 as outstanding work.
 

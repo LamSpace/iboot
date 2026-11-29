@@ -1,6 +1,6 @@
 # Phase 2.0 Gate Spike Report
 
-> Language: [English](./microservice-2-0-spike-report.md) · [中文](../../spike/microservice-2-0-spike-report.md)
+> Language: [English](./microservice-2-0-spike-report.md) · [中文](../../zh/spike/microservice-2-0-spike-report.md)
 
 > Related change: `openspec/changes/add-microservice-foundation`, task group 2 (2.0-A) and task group 3 (2.0-B)
 >
@@ -109,7 +109,7 @@ verified on this machine, and the version matrix holds.
 2. Use the `RestClient` auto-configured by `spring-boot-starter-restclient` for outbound HTTP; do not hand-write `RestClient.builder()`, otherwise context is not propagated.
 3. The OTLP endpoint property is `management.opentelemetry.tracing.export.otlp.endpoint`.
 4. Persisting Sentinel rules to Nacos was not verified here and is in 2.4 scope.
-   > 2026-11-08 update: verified and delivered by `add-sentinel-governance`; rules load through the Nacos Datasource, and the gateway uses standard `flow` rules (reason in that change's design D3); operation is in `docs/23` §13.
+   > 2026-11-08 update: verified and delivered by `add-sentinel-governance`; rules load through the Nacos Datasource, and the gateway uses standard `flow` rules (reason in that change's design D3); operation is in `docs/zh/23` §13.
 
 ## 7. Reproduction Steps
 

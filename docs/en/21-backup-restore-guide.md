@@ -1,6 +1,6 @@
 # Data Backup and Restore Guide
 
-> Language: [English](./21-backup-restore-guide.md) · [中文](../21-数据备份与恢复操作指南.md)
+> Language: [English](./21-backup-restore-guide.md) · [中文](../zh/21-数据备份与恢复操作指南.md)
 
 > Applies to: iBoot 1.0.0 (schema starts from the V1 baseline in `iboot-db-init`; current migrations V1–V17)
 >

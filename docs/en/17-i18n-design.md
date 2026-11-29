@@ -1,6 +1,6 @@
 # 17 Internationalization Design
 
-> Language: [English](./17-i18n-design.md) · [中文](../17-国际化设计.md)
+> Language: [English](./17-i18n-design.md) · [中文](../zh/17-国际化设计.md)
 
 ## 1. Overview
 

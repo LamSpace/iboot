@@ -268,7 +268,7 @@ services:
     networks:
       - data
 
-  # OPA 集中服务间授权决策；失败关闭，见 docs/27 §27。
+  # OPA 集中服务间授权决策；失败关闭，见 docs/zh/27 §27。
   opa:
     image: openpolicyagent/opa:1.8.0
     command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=info", "/policies"]

@@ -1,6 +1,6 @@
 # Seata TCC Spike Report
 
-> Language: [English](./seata-tcc-spike-report.md) · [中文](../../spike/seata-tcc-spike-report.md)
+> Language: [English](./seata-tcc-spike-report.md) · [中文](../../zh/spike/seata-tcc-spike-report.md)
 
 Date: 2026-11-10
 

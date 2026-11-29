@@ -1,6 +1,6 @@
 # 16 Virtual Threads Guide
 
-> Language: [English](./16-virtual-threads.md) · [中文](../16-虚拟线程指南.md)
+> Language: [English](./16-virtual-threads.md) · [中文](../zh/16-虚拟线程指南.md)
 
 ## Table of Contents
 

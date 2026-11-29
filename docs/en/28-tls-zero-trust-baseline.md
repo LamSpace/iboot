@@ -1,6 +1,6 @@
 # 28 TLS and Zero Trust Current Baseline and Exceptions
 
-> Language: [English](./28-tls-zero-trust-baseline.md) · [中文](../28-TLS 与零信任当前基线与例外.md)
+> Language: [English](./28-tls-zero-trust-baseline.md) · [中文](../zh/28-TLS 与零信任当前基线与例外.md)
 
 > Baseline date: 2026-11-24 | Review date: 2027-02-28 | Owner: iBoot Team
 >
@@ -56,11 +56,11 @@ the rules in §4 first.
 
 1. Current action items are 0; E1–E11 are no longer repeatedly inventoried as outstanding work.
 2. New items must first be classified as an "action item" or a "registered exception", with Owner, trigger condition and review date.
-3. Completed action items are removed from this table, with verification results recorded in the corresponding section of `docs/27`.
+3. Completed action items are removed from this table, with verification results recorded in the corresponding section of `docs/zh/27`.
 4. When the phase scope changes (for example, a K8s migration), re-baseline this page.
 
 ## 5. Related Documentation
 
-- Operations and troubleshooting: [docs/27 TLS and Zero Trust Guide](./27-tls-zero-trust-guide.md)
+- Operations and troubleshooting: [docs/zh/27 TLS and Zero Trust Guide](./27-tls-zero-trust-guide.md)
 - Regression scripts: `scripts/regress/regress.sh` 7a, 12c–12k
 - OpenSpec archive: `openspec/changes/archive/`

@@ -1,6 +1,6 @@
 # 13 CloudEvents Integration
 
-> Language: [English](./13-cloudevents.md) · [中文](../13-CloudEvents 集成.md)
+> Language: [English](./13-cloudevents.md) · [中文](../zh/13-CloudEvents 集成.md)
 
 ## Table of Contents
 
@@ -663,7 +663,7 @@ CloudEvents response wrapping covers each service's `/api/**` controllers, excep
 download endpoints. Currently system / file / auth / notify / job / workflow / monitor each maintain
 their own `CloudEventTypes`, `CloudEventBody` and `CloudEventResponseBodyAdvice`; there is no
 cross-service manual endpoint list. Complete paths are defined by each service's OpenAPI and
-[docs/23 §8.1](<./23-microservice-foundation-guide.md>).
+[docs/zh/23 §8.1](<./23-microservice-foundation-guide.md>).
 
 ### Event Types
 

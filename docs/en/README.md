@@ -1,11 +1,11 @@
 # iBoot Documentation
 
-> Language: [English](./README.md) · [中文](../README.md)
+> Language: [English](./README.md) · [中文](../zh/README.md)
 
 The Chinese version is the source of truth. English documents are kept in sync by
 `scripts/check-docs-i18n.sh` and the `docs-i18n` CI check.
 
-This directory is the single entry point for project documentation. The root README keeps the project
+This directory is the entry point for English documentation, mirroring the Chinese tree in `docs/zh/`. The root README keeps the project
 highlights, quick start and navigation; the architecture stance, current maturity and future direction
 are in [ROADMAP](../../ROADMAP.md) (Chinese). Version, startup, deployment and service topology are
 maintained by the documents in the tables below, so the same fact is not copied in several places.

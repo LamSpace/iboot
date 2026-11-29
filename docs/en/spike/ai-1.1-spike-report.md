@@ -1,6 +1,6 @@
 # AI 1.1 Spike Report
 
-> Language: [English](./ai-1.1-spike-report.md) · [中文](../../spike/ai-1.1-spike-report.md)
+> Language: [English](./ai-1.1-spike-report.md) · [中文](../../zh/spike/ai-1.1-spike-report.md)
 
 > Related change: `openspec/changes/ai-1-1-spike`
 > Execution date: 2026-10-25

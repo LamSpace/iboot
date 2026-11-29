@@ -1,6 +1,6 @@
 # 02 Tech Stack
 
-> Language: [English](./02-tech-stack.md) · [中文](../02-技术栈.md)
+> Language: [English](./02-tech-stack.md) · [中文](../zh/02-技术栈.md)
 
 ## Table of Contents
 
@@ -407,7 +407,7 @@ iboot-db-init/src/main/resources/db/migration/
 
 All modules share this migration set; service processes do not execute DDL. New tables or columns are
 added only to `iboot-db-init`, then registered by table ownership in
-[docs/07](./07-database-design.md) and [docs/23 §11.12](./23-microservice-foundation-guide.md).
+[docs/zh/07](./07-database-design.md) and [docs/zh/23 §11.12](./23-microservice-foundation-guide.md).
 
 **Druid connection pool configuration:**
 ```yaml
@@ -761,7 +761,7 @@ iboot-system/src/main/java/com/iboot/system/application/mapper/
 ```
 
 Job, message and file mappings live in `iboot-job`, `iboot-notify` and `iboot-file` respectively, not
-in the system domain; see [docs/23 §11.12](./23-microservice-foundation-guide.md) for table ownership
+in the system domain; see [docs/zh/23 §11.12](./23-microservice-foundation-guide.md) for table ownership
 and read-only columns.
 
 **Usage example:**
@@ -874,7 +874,7 @@ management:
 
 **Integration constraints:**
 
-- Agent tools are registered only through `AgentTool` + `registerAgentTool`; the `@Tool` annotation and structured-output overloads are disabled to avoid the binary conflict between Spring AI (victools 5.0.0) and AgentScope (victools 4.38.0). Evidence is in `docs/spike/ai-1.3-spike-report.md`.
+- Agent tools are registered only through `AgentTool` + `registerAgentTool`; the `@Tool` annotation and structured-output overloads are disabled to avoid the binary conflict between Spring AI (victools 5.0.0) and AgentScope (victools 4.38.0). Evidence is in `docs/zh/spike/ai-1.3-spike-report.md`.
 
 - `base-url` must include `/v1`; the starter appends `/chat/completions` itself;
 - A global `spring.ai.openai.api-key` is required; otherwise audio/image auto-configuration fails at startup;
@@ -990,7 +990,7 @@ database with `docker compose --profile graph up -d neo4j`; no connection is cre
 4. Kibana provides search and visualization
 
 Kafka buffers logs only and does not share a broker with business events; see
-[docs/11 §11.11.1](./11-observability.md) for pipeline details.
+[docs/zh/11 §11.11.1](./11-observability.md) for pipeline details.
 
 ### 2.21 Distributed Tracing
 
@@ -1008,7 +1008,7 @@ Kafka buffers logs only and does not share a broker with business events; see
 SkyWalking is not part of the main path; it was introduced as an **auxiliary comparison experiment**
 during the phase-2 wrap-up (agent auto-instrumentation vs. the existing SDK instrumentation). The
 experiment is complete, and the conclusion is to keep Tempo and not promote SkyWalking. Component
-versions, startup, dual-backend acceptance and overhead measurement are in [docs/24](<./24-skywalking-tempo-comparison.md>);
+versions, startup, dual-backend acceptance and overhead measurement are in [docs/zh/24](<./24-skywalking-tempo-comparison.md>);
 the selection background is in [ROADMAP §12.7](../../ROADMAP.md) (Chinese).
 
 ### 2.21.1 Service Governance (Sentinel)

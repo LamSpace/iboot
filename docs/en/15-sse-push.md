@@ -1,6 +1,6 @@
 # SSE Push Integration
 
-> Language: [English](./15-sse-push.md) · [中文](../15-SSE 推送集成.md)
+> Language: [English](./15-sse-push.md) · [中文](../zh/15-SSE 推送集成.md)
 
 > **Service ownership (phase 2)**: `/api/push/**` moved with the message center to `iboot-notify`
 > (8084); the gateway's `notify-sse` route keeps `response-timeout: -1` and `connect-timeout: 2000`.

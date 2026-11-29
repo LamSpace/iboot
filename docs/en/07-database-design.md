@@ -1,6 +1,6 @@
 # 07 Database Design
 
-> Language: [English](./07-database-design.md) · [中文](../07-数据库设计.md)
+> Language: [English](./07-database-design.md) · [中文](../zh/07-数据库设计.md)
 
 ## Table of Contents
 
@@ -64,7 +64,7 @@ Rules:
 
 - Each table has exactly one owner; non-owners may only **read** the registered tables and columns and must not write or change the structure.
 - The only registered write exceptions are the auth service updating the last-login information in `sys_user`, inserting `sys_user` during registration, services writing to audit tables, and Seata participants writing `undo_log`.
-- Cross-table reads no longer need a schema prefix; the contract is in §11.12 of `docs/23`.
+- Cross-table reads no longer need a schema prefix; the contract is in §11.12 of `docs/zh/23`.
 - Structure and seed data are managed centrally by `iboot-db-init`; service processes do not run migrations.
 
 > `iboot_restore_drill` is an isolated restore drill database created by the backup service during a

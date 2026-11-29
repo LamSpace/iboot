@@ -76,8 +76,8 @@ iboot-portal ── /iboot/api ──▶ iboot-gateway :8088
 
 - 前端只访问门户公开入口，由门户反代到网关；服务之间按 Nacos 服务名寻址，不经过网关。
 - `iboot-ops`、Sentinel Dashboard 与 Nacos/Sentinel 控制台都是旁路：开发环境经门户同源代理，生产环境只允许内网访问。
-- 所有服务共用一个数据库 `iboot`，但每张表只有一个所有者；只读共享是长期接受模式，清单见 [docs/23 §11.12](<./docs/23-微服务底座操作指南.md>)。
-- 服务与端口的权威清单见 [docs/23 §8.1](<./docs/23-微服务底座操作指南.md>)；容器与网络边界见 [`docker/README.md`](docker/README.md)。
+- 所有服务共用一个数据库 `iboot`，但每张表只有一个所有者；只读共享是长期接受模式，清单见 [docs/zh/23 §11.12](<./docs/zh/23-微服务底座操作指南.md>)。
+- 服务与端口的权威清单见 [docs/zh/23 §8.1](<./docs/zh/23-微服务底座操作指南.md>)；容器与网络边界见 [`docker/README.md`](docker/README.md)。
 
 ## 技术栈速览
 
@@ -91,7 +91,7 @@ iboot-portal ── /iboot/api ──▶ iboot-gateway :8088
 | 可观测 | Actuator + Micrometer、Prometheus / Grafana / Alertmanager / Thanos、ELK、Grafana Tempo |
 | 前端 | Vue 3.4、TypeScript 5.4、Vite 5.2、Element Plus、Pinia、vue-i18n |
 
-完整版本矩阵与选型理由见 [docs/02-技术栈](docs/02-技术栈.md)；版本锁定与升级约束见 [ROADMAP §9](ROADMAP.md#9-版本矩阵)。
+完整版本矩阵与选型理由见 [docs/zh/02-技术栈](docs/zh/02-技术栈.md)；版本锁定与升级约束见 [ROADMAP §9](ROADMAP.md#9-版本矩阵)。
 
 ## 核心能力
 
@@ -104,7 +104,7 @@ iboot-portal ── /iboot/api ──▶ iboot-gateway :8088
 - **开发者 CLI**：授权码 + PKCE 登录、多 context、只读查询、运维写命令、个人访问令牌（PAT）与 `iboot api` 逃生口。
 - **服务治理**：网关路由级限流、跨服务熔断降级、Nacos 规则源、Sentinel Dashboard、审批 → 通知可靠投递。
 
-按模块展开的功能说明见 [docs/04-功能模块](docs/04-功能模块.md)；AI 工作台见 [docs/22](<./docs/22-AI 工作台操作指南.md>)；CLI 见 [docs/25](<./docs/25-开发者 CLI 操作指南.md>)。
+按模块展开的功能说明见 [docs/zh/04-功能模块](docs/zh/04-功能模块.md)；AI 工作台见 [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>)；CLI 见 [docs/zh/25](<./docs/zh/25-开发者 CLI 操作指南.md>)。
 
 ## 快速开始
 
@@ -131,7 +131,7 @@ bash scripts/dev-init.sh --frontend
 - 网关健康检查：<https://localhost:8088/actuator/health>（内部地址，需要客户端证书）
 - 常用参数：`--status` 查看状态，`--stop` / `--down` / `--purge` 停止或清理，`--build` 强制重建后端。
 
-完整启动、手工启动、数据库初始化与排障见 [docs/05-快速开始](docs/05-快速开始.md)；证书与信任见 [docs/27](<./docs/27-TLS 与零信任操作指南.md>)。
+完整启动、手工启动、数据库初始化与排障见 [docs/zh/05-快速开始](docs/zh/05-快速开始.md)；证书与信任见 [docs/zh/27](<./docs/zh/27-TLS 与零信任操作指南.md>)。
 
 ## 构建、测试与回归
 
@@ -148,25 +148,25 @@ bash scripts/regress/regress.sh
 bash scripts/regress/cli.sh
 ```
 
-回归脚本要求八个业务服务、网关、运维控制台与中间件已启动；`--refresh` 仅在确认接口差异合理时用于重建基线。CI 配置见 `.github/workflows/regress.yml`。回归层次与脚本清单见 [docs/23 §1](<./docs/23-微服务底座操作指南.md>) 与 [`scripts/README.md`](scripts/README.md)。
+回归脚本要求八个业务服务、网关、运维控制台与中间件已启动；`--refresh` 仅在确认接口差异合理时用于重建基线。CI 配置见 `.github/workflows/regress.yml`。回归层次与脚本清单见 [docs/zh/23 §1](<./docs/zh/23-微服务底座操作指南.md>) 与 [`scripts/README.md`](scripts/README.md)。
 
 ## 部署形态
 
-- **本地全量**：`scripts/docker-deploy.sh up` 构建镜像并启动 Compose 全栈；容器、端口、卷与排障见 [`docker/README.md`](docker/README.md)，环境与生产部署见 [docs/08-部署指南](docs/08-部署指南.md)。
+- **本地全量**：`scripts/docker-deploy.sh up` 构建镜像并启动 Compose 全栈；容器、端口、卷与排障见 [`docker/README.md`](docker/README.md)，环境与生产部署见 [docs/zh/08-部署指南](docs/zh/08-部署指南.md)。
 - **云原生（规划中）**：Helmfile + ACK + HPA + Argo CD，本地 Kind 与云上 ACK 使用同一镜像、不同 values，见 [ROADMAP §5 Cloud Native](ROADMAP.md#cloud-native)。
 
 ## 文档地图
 
 | 文档 | 内容 |
 |---|---|
-| [docs/README.md](docs/README.md) | 全部项目文档的入口与阅读路径 |
+| [docs/zh/README.md](docs/zh/README.md) | 全部项目文档的入口与阅读路径 |
 | [ROADMAP.md](ROADMAP.md) | 五条 Native 路线、版本矩阵、风险登记与决策记录 |
-| [docs/03-架构设计](docs/03-架构设计.md) | 模块拓扑、DDD 分层、数据流、权限模型 |
-| [docs/23-微服务底座操作指南](<./docs/23-微服务底座操作指南.md>) | 服务清单、Nacos、网关、链路追踪、Sentinel、Seata、最小权限 |
-| [docs/27-TLS 与零信任操作指南](<./docs/27-TLS 与零信任操作指南.md>) | 本地 CA、mTLS、SPIFFE、OPA、轮换与排障 |
-| [docs/11-可观测性设计](docs/11-可观测性设计.md) | 指标、日志、追踪、告警与 Grafana 面板 |
-| [docs/22-AI 工作台操作指南](<./docs/22-AI 工作台操作指南.md>) | 模型配置、RAG、智能体与知识图谱 |
-| [docs/25-开发者 CLI 操作指南](<./docs/25-开发者 CLI 操作指南.md>) | CLI 安装、登录、context、命令与安全边界 |
+| [docs/zh/03-架构设计](docs/zh/03-架构设计.md) | 模块拓扑、DDD 分层、数据流、权限模型 |
+| [docs/zh/23-微服务底座操作指南](<./docs/zh/23-微服务底座操作指南.md>) | 服务清单、Nacos、网关、链路追踪、Sentinel、Seata、最小权限 |
+| [docs/zh/27-TLS 与零信任操作指南](<./docs/zh/27-TLS 与零信任操作指南.md>) | 本地 CA、mTLS、SPIFFE、OPA、轮换与排障 |
+| [docs/zh/11-可观测性设计](docs/zh/11-可观测性设计.md) | 指标、日志、追踪、告警与 Grafana 面板 |
+| [docs/zh/22-AI 工作台操作指南](<./docs/zh/22-AI 工作台操作指南.md>) | 模型配置、RAG、智能体与知识图谱 |
+| [docs/zh/25-开发者 CLI 操作指南](<./docs/zh/25-开发者 CLI 操作指南.md>) | CLI 安装、登录、context、命令与安全边界 |
 | [openspec/specs](openspec/specs) | 能力契约与变更记录 |
 
 ## 项目结构
@@ -177,7 +177,7 @@ iboot/
 ├── bin/iboot                # 开发者 CLI 启动脚本
 ├── docker/                  # Compose 编排、镜像模板与中间件初始化
 ├── scripts/                 # 开发、部署与回归脚本
-├── docs/                    # 项目文档，入口 docs/README.md
+├── docs/                    # 项目文档：zh/ 中文、en/ 英文，入口 docs/zh/README.md
 ├── openspec/                # 能力契约与变更记录
 ├── iboot-kernel/            # 共享内核库（不独立部署）
 ├── iboot-service-authz/     # 服务间授权库（不独立部署）

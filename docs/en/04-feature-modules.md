@@ -1,6 +1,6 @@
 # 04 Feature Modules
 
-> Language: [English](./04-feature-modules.md) · [中文](../04-功能模块.md)
+> Language: [English](./04-feature-modules.md) · [中文](../zh/04-功能模块.md)
 
 ## Table of Contents
 

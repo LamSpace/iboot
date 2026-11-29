@@ -100,7 +100,7 @@ Docker 全量部署中，宿主机只有门户 `80/443` 绑定全部网卡；其
 | silo | 9000/9001 | `127.0.0.1` | 对象存储与控制台（HTTPS） |
 | elasticsearch | 9200 | `127.0.0.1` | 检索（HTTPS + 认证） |
 | kafka | 29092 | `127.0.0.1` | 宿主机监听；容器内使用 `kafka:9092`，全部监听 SSL |
-| rocketmq-tls | 18081 | `127.0.0.1` | RocketMQ TLS-only 入口；Proxy 原生端口只在 `mq` 网络内，服务端证书校验见 [docs/27 §26](<../docs/27-TLS 与零信任操作指南.md>) |
+| rocketmq-tls | 18081 | `127.0.0.1` | RocketMQ TLS-only 入口；Proxy 原生端口只在 `mq` 网络内，服务端证书校验见 [docs/zh/27 §26](<../docs/zh/27-TLS 与零信任操作指南.md>) |
 | logstash | — | — | 不发布；在编排网络内从 Kafka 读取并写入 Elasticsearch |
 | nacos | 8848/9848/8849 | `127.0.0.1` | HTTPS API / gRPC TLS / 控制台（8849） |
 | tempo | 4317/4318/3200 | `127.0.0.1` | OTLP gRPC / OTLP HTTP / UI |
@@ -248,12 +248,12 @@ sentinel-dashboard ──> 旁路，规则经 Nacos 下发；停控制台不影�
   `scripts/exporters/`。证书轮换入口为 `scripts/tls-rotate.sh`。
 - 自动调度：`scripts/tls-rotate-schedule.sh --install --restart=docker` 安装每日检查，
   检查失败才重签并重建当前运行的 compose 服务；`--status` / `--uninstall` 管理调度。
-  优先 systemd user timer，回退当前用户 crontab；说明见 [docs/27 §23.2](../docs/27-TLS%20与零信任操作指南.md)。
+  优先 systemd user timer，回退当前用户 crontab；说明见 [docs/zh/27 §23.2](../docs/zh/27-TLS%20与零信任操作指南.md)。
 - RocketMQ 使用 `mq` 网络 + `rocketmq-tls`（nginx `stream` + `ssl_preread`）只转发 TLS；
   Broker/Proxy 启用 ACL 2.0，workflow/notify 各自持有 access key，运维账号只用于初始化；
   Seata 使用 `tx` 网络，仅 workflow/system 可访问。
 - 服务间请求按客户端证书 CN 做路径级授权（`iboot-service-authz`）；
-  `IBOOT_SERVICE_AUTHORIZATION_ENABLED=true` 由 compose 公共环境注入，矩阵见 [docs/27 §20](<../docs/27-TLS 与零信任操作指南.md>)。
+  `IBOOT_SERVICE_AUTHORIZATION_ENABLED=true` 由 compose 公共环境注入，矩阵见 [docs/zh/27 §20](<../docs/zh/27-TLS 与零信任操作指南.md>)。
 - MySQL 以 `--require_secure_transport=ON` 启动，服务账号还绑定 `REQUIRE SUBJECT`；Redis 开启
   `tls-auth-clients yes`，业务与 exporter 都出示客户端证书；Silo 以 `--certs-dir /certs` 启动；
   Neo4j 的 `graph` profile 启用 Bolt TLS。
@@ -264,7 +264,7 @@ sentinel-dashboard ──> 旁路，规则经 Nacos 下发；停控制台不影�
 - 回滚使用上一版镜像/compose，不提供运行期明文回退。
 
 证书生成与负向用例见
-[docs/27](<../docs/27-TLS 与零信任操作指南.md>) 与
+[docs/zh/27](<../docs/zh/27-TLS 与零信任操作指南.md>) 与
 [`scripts/regress/internal-tls.sh`](../scripts/regress/internal-tls.sh)。
 
 ## 中间件账号（B4.3 → B5.5）
@@ -323,7 +323,7 @@ sentinel-dashboard ──> 旁路，规则经 Nacos 下发；停控制台不影�
   `bash scripts/sentinel-init.sh --verify`。
 - 规则 data-id：`iboot-gateway-flow-rules`、`iboot-notify-flow-rules`
   （group `SENTINEL_GROUP`）。Dashboard 上的修改只作用于运行期内存，重启或 Nacos 刷新后回到基线。
-- 完整说明见 [docs/23 §13](../docs/23-微服务底座操作指南.md)。
+- 完整说明见 [docs/zh/23 §13](../docs/zh/23-微服务底座操作指南.md)。
 
 ## 微服务治理控制台
 
@@ -342,7 +342,7 @@ sentinel-dashboard ──> 旁路，规则经 Nacos 下发；停控制台不影�
 - Nacos 开发环境经门户同源代理 `/nacos-console/` 内嵌；Vite 代理转发控制台 SPA 与 `/v3` API 并剥离 `X-Frame-Options`，生产 nginx 不配置该代理；
 - `NACOS_AUTH_CONSOLE_ENABLE=false` 只用于本地 compose，不要带到生产；
 - Sentinel 本地也开启登录，生产必须显式注入账号密码；
-- 详细说明见 [docs/23 §8.6](../docs/23-微服务底座操作指南.md)。
+- 详细说明见 [docs/zh/23 §8.6](../docs/zh/23-微服务底座操作指南.md)。
 
 ## 卷
 
@@ -379,7 +379,7 @@ sentinel-dashboard ──> 旁路，规则经 Nacos 下发；停控制台不影�
 
 门户 80 只返回 301；443 加载 `docker/certs/portal.pem` 与 `portal-key.pem`，健康检查用
 `docker/certs/ca/rootCA.pem` 校验，不使用跳过证书校验的参数。证书与浏览器信任见
-[docs/27](<../docs/27-TLS 与零信任操作指南.md>)。
+[docs/zh/27](<../docs/zh/27-TLS 与零信任操作指南.md>)。
 
 AI 智能体默认开启（`IBOOT_AI_AGENT_ENABLED=true`）；初始智能体列表为空，需要先在“AI 工作台 → 智能体管理”中创建智能体。
 

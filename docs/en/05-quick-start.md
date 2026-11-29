@@ -1,6 +1,6 @@
 # 05 Quick Start
 
-> Language: [English](./05-quick-start.md) · [中文](../05-快速开始.md)
+> Language: [English](./05-quick-start.md) · [中文](../zh/05-快速开始.md)
 
 ## Table of Contents
 
@@ -178,7 +178,7 @@ console in order, and waits for health. TLS is enabled by default: the script in
 `scripts/tls-init.sh` to generate the local CA and certificates; browser trust requires a separate
 one-time `CAROOT=docker/certs/ca mkcert -install`. From B2, service ports, portal-to-gateway,
 service-to-service, JWKS and MySQL/Redis/Silo also use TLS; from B3, ES/Kafka/Logstash only use TLS;
-from B4, Nacos HTTP and gRPC also accept TLS only. See [docs/27](<./27-tls-zero-trust-guide.md>) for
+from B4, Nacos HTTP and gRPC also accept TLS only. See [docs/zh/27](<./27-tls-zero-trust-guide.md>) for
 internal TLS troubleshooting and rollback. After logging in to the portal, open the Nacos and Sentinel
 consoles from the "Microservice Governance" menu; the portal opens entry cards in a new tab, showing
 login credentials during development and only the account and password source in production. On an
@@ -188,7 +188,7 @@ intranet or mirror environment, append `-s <settings.xml>` after `mvn`; `dev-ini
 The centralized log pipeline is enabled by default, and the runtime log page depends on it. Under
 resource pressure, set `IBOOT_LOGGING_KAFKA_ENABLED=false` in `.env` to disable delivery, or set
 `IBOOT_OBSERVABILITY_ENABLED=false` to skip the observability platform. Manual enablement details are
-in [docs/11 §11.11.1](./11-observability.md).
+in [docs/zh/11 §11.11.1](./11-observability.md).
 
 **Start a single service (debugging)**
 ```bash
@@ -276,7 +276,7 @@ presents the certificate through a same-origin proxy and opens in a new tab; do 
 8080; the page aggregates all seven business modules (`iboot-system`, `iboot-auth`, `iboot-file`,
 `iboot-job`, `iboot-monitor`, `iboot-notify`, `iboot-workflow`), switches modules at the top, and loads
 document addresses through `/console/{service}/v3/api-docs`. For certificates and trust, see
-[docs/27](<./27-tls-zero-trust-guide.md>).
+[docs/zh/27](<./27-tls-zero-trust-guide.md>).
 
 The database monitoring entry works the same way: after choosing a module on the portal's "Database
 Monitoring (Druid)" page, open `/console/{service}/druid/index.html`.
@@ -446,7 +446,7 @@ https://localhost:5173
 ```
 
 The browser must trust the local CA; without `mkcert -install` it shows a certificate warning. See
-[docs/27](<./27-tls-zero-trust-guide.md>) for certificates, trust distribution and troubleshooting.
+[docs/zh/27](<./27-tls-zero-trust-guide.md>) for certificates, trust distribution and troubleshooting.
 
 Default login account:
 ```

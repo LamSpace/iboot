@@ -1,6 +1,6 @@
 # B3 Log and Search Plane TLS Spike Report
 
-> Language: [English](./log-search-tls-spike-report.md) · [中文](../../spike/log-search-tls-spike-report.md)
+> Language: [English](./log-search-tls-spike-report.md) · [中文](../../zh/spike/log-search-tls-spike-report.md)
 
 Date: 2026-11-21
 
