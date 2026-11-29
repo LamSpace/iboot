@@ -64,6 +64,7 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | [24 SkyWalking vs. Tempo](./24-skywalking-tempo-comparison.md) | Auxiliary APM stack startup, dual-backend acceptance, agent overhead and selection conclusion |
 | [27 TLS and Zero Trust Guide](./27-tls-zero-trust-guide.md) | Local CA/certificates, public origins, client trust, mTLS, SPIFFE/OPA, acceptance, troubleshooting, rotation and rollback |
 | [28 TLS and Zero Trust Baseline](./28-tls-zero-trust-baseline.md) | Current scope, cleared action items and registered exceptions (owner/trigger/review date) |
+| [29 Consumer-Driven Contract Testing](./29-consumer-driven-contract-testing.md) | Consumer-driven contracts, provider build-time verification, stub-based consumer tests and the CI gate |
 
 ### Historical Evidence
 

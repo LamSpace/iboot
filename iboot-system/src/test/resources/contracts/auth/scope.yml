@@ -1,0 +1,35 @@
+name: 查询当前用户数据权限范围
+description: 网关把 /api/auth/scope 路由到系统服务，响应经 CloudEvents 信封返回当前用户范围
+request:
+  method: GET
+  url: /api/auth/scope
+  headers:
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    data:
+      code: 200
+      data:
+        userId: 101
+        username: rag_dept
+        superAdmin: false
+        dataScope: 4
+        deptId: 2
+        visibleDeptIds:
+          - 2
+          - 3
+        kbVisibleDeptIds:
+          - 2
+          - 3
+          - 4
+        permissions:
+          - ai:kb:query
+        roleCodes:
+          - ROLE_RAG_DEPT
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

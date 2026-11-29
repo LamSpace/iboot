@@ -146,6 +146,10 @@
         <!-- 阶段 2 微服务底座：版本矩阵见 ROADMAP §6.1，Boot 锁 4.0.x 不升 4.1 -->
         <spring-cloud.version>2025.1.0</spring-cloud.version>
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
+        <!-- 消费者驱动契约测试：BOM 托管 5.0.0，但其 convert 目标与 Maven 3.9.16 不兼容，使用 5.0.3 -->
+        <spring-cloud-contract.version>5.0.3</spring-cloud-contract.version>
+        <!-- SCC 生成的 MockMvc 测试依赖 RestAssured；5.x 与 Spring Framework 7 不兼容 -->
+        <rest-assured.version>7.0.0</rest-assured.version>
 
         <!-- RocketMQ：通知事件可靠投递；gRPC 客户端与 Boot 4 兼容，starter 仍停留在 Boot 2.7 -->
         <rocketmq-client-java.version>5.2.2</rocketmq-client-java.version>
@@ -153,6 +157,47 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- SCC 5.0.3 的依赖 BOM：优先于 spring-cloud-dependencies 中的 5.0.0，
+                 使插件、verifier、stub-runner 与 wiremock 保持同一补丁版本。 -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-contract-dependencies</artifactId>
+                <version>${spring-cloud-contract.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- SCC 5.0.3 默认带 RestAssured 5.5.6，与 Spring Framework 7 的 MockMvc 不兼容；
+                 显式提升到 7.0.0（SCC 生成的 MockMvc 测试仍使用同一套 API）。 -->
+            <dependency>
+                <groupId>io.rest-assured</groupId>
+                <artifactId>rest-assured</artifactId>
+                <version>${rest-assured.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.rest-assured</groupId>
+                <artifactId>rest-assured-common</artifactId>
+                <version>${rest-assured.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.rest-assured</groupId>
+                <artifactId>json-path</artifactId>
+                <version>${rest-assured.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.rest-assured</groupId>
+                <artifactId>xml-path</artifactId>
+                <version>${rest-assured.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.rest-assured</groupId>
+                <artifactId>spring-mock-mvc</artifactId>
+                <version>${rest-assured.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.rest-assured</groupId>
+                <artifactId>spring-commons</artifactId>
+                <version>${rest-assured.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
@@ -415,6 +460,12 @@
                 </plugin>
 
                 <plugin>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-contract-maven-plugin</artifactId>
+                    <version>${spring-cloud-contract.version}</version>
+                </plugin>
+
+                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <configuration>
@@ -467,5 +518,21 @@
                 </plugin>
             </plugins>
         </pluginManagement>
+        <plugins>
+            <!-- SBOM 聚合生成放在父 POM：system 模块的 CycloneDX 插件依赖解析
+                 会与 SCC 插件 Realm 的 Maven Resolver 冲突（fresh repo 下必现）。 -->
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 </project>

@@ -1,0 +1,19 @@
+name: 用户登出
+description: 网关把 /api/auth/logout 路由到认证服务，响应经 CloudEvents 信封返回成功
+request:
+  method: POST
+  url: /api/auth/logout
+  headers:
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    data:
+      code: 200
+      message: 登出成功
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

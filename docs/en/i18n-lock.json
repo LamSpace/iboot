@@ -16,8 +16,8 @@
     {
       "source": "docs/zh/README.md",
       "en": "docs/en/README.md",
-      "sourceSha256": "7de781dbef6e51b677109737a74f8446264d1b501f56f2c20e450cf966692be5",
-      "enSha256": "c71af4a0e8f97d57c1a7301ed2702df152204fbd9ae0337b9b53e55afbb8be7a"
+      "sourceSha256": "2ad3c4de824e2c5eb96d93abd64b868978d09c935d169b2bbf181c5c5de9dc3e",
+      "enSha256": "1cde30cea1e05f9c9b7e2c505968cc4cd25151651c614c9ccbb771346dc56cc6"
     },
     {
       "source": "docs/zh/02-技术栈.md",
@@ -164,6 +164,12 @@
       "enSha256": "166e090642f99972ae53071c5d730f9191a9b5a591a352adc3daca5543398c4f"
     },
     {
+      "source": "docs/zh/29-消费者驱动契约测试.md",
+      "en": "docs/en/29-consumer-driven-contract-testing.md",
+      "sourceSha256": "dfb543a70210dd508fc9fb55ded117f3cad20e64df29b5ff0c9c544f2a1a9dd2",
+      "enSha256": "851c74c3feef3b8dad2fcac9ab714a1978b350b3dd50f9caa797528ae5c00719"
+    },
+    {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
       "sourceSha256": "956898fdfc7c748ba9574737880ef1b8a33fb3ddd2c3720df5d09f19f02802df",
@@ -290,6 +296,7 @@
     "docs/zh/spike/seata-tcc-spike-report.md": "docs/en/spike/seata-tcc-spike-report.md",
     "docs/zh/spike/tls-zero-trust-spike-report.md": "docs/en/spike/tls-zero-trust-spike-report.md",
     "docker/README.md": "docker/README.en.md",
-    "scripts/README.md": "scripts/README.en.md"
+    "scripts/README.md": "scripts/README.en.md",
+    "docs/zh/29-消费者驱动契约测试.md": "docs/en/29-consumer-driven-contract-testing.md"
   }
 }

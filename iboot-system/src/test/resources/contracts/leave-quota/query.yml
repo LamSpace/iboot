@@ -1,0 +1,27 @@
+name: 查询请假额度
+description: workflow 查询系统服务额度时必须携带内部令牌，并收到与扣减一致的额度快照结构
+request:
+  method: GET
+  url: /internal/leave/quota
+  queryParameters:
+    userId: 1
+    year: 2026
+  headers:
+    X-Internal-Token: test-internal-token
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    code: 200
+    data:
+      userId: 1
+      year: 2026
+      totalCount: 10
+      usedCount: 1
+      frozenCount: 0
+      remainingCount: 9
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*
