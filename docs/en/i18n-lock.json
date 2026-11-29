@@ -17,7 +17,7 @@
       "source": "docs/README.md",
       "en": "docs/en/README.md",
       "sourceSha256": "16ee15f6e60604a2d125c65ed45f36f927eacdde847cbd5149cbb41c9ce5b52e",
-      "enSha256": "ddab1365c4080256ea10fd21b63d5a54933eda0c176cc31f5716d10eed611e49"
+      "enSha256": "696a6095134012eb47f21b8673c15b20cff11832a676efb2f4eb8fcfded2885a"
     },
     {
       "source": "docs/02-技术栈.md",
@@ -60,15 +60,35 @@
       "en": "docs/en/10-backend-configuration.md",
       "sourceSha256": "833fef71f0ea05c52e59f61c4b79841a78938e999f262d9e5eb55230f5430f29",
       "enSha256": "6ff36b67a9670f784680d9d836a0eba30b73247e44d23995c3baeafac36b0b4f"
+    },
+    {
+      "source": "docs/08-部署指南.md",
+      "en": "docs/en/08-deployment.md",
+      "sourceSha256": "8024715f0df59b7ccc05212ff5741d879ef94e4c06c508bcee9fdf2898c7008f",
+      "enSha256": "37929c2d9bd4434a28a34c235c37ffe9c750628a2d5bfc84b3c546e3094781a1"
+    },
+    {
+      "source": "docs/12-二级缓存设计.md",
+      "en": "docs/en/12-two-level-cache.md",
+      "sourceSha256": "8649ea6c1a9b26f440abaeb9f9c85e264250d87d54724679e066765d6881bc7e",
+      "enSha256": "63457313d0e25f1f3c6f495caabd7946d5ba007605af8cbb603f7db9818d788e"
+    },
+    {
+      "source": "docs/13-CloudEvents 集成.md",
+      "en": "docs/en/13-cloudevents.md",
+      "sourceSha256": "1e518ee660750712cabf0d8c6445d545d890ec56d7ba3fd3b950c3bdb85fb712",
+      "enSha256": "86aaf5b644feddec9af9ea365a50d85bfe45557e2bfff18df0bcad3ce83eaf63"
+    },
+    {
+      "source": "docs/14-MapStruct 集成.md",
+      "en": "docs/en/14-mapstruct.md",
+      "sourceSha256": "744c7003eb750c5a09cadd9dff113dc441ae70e858d4b1851565d170b9f5c1f4",
+      "enSha256": "5d2d4f0a0dfe4c31bda85017b9eca39bf29bee21734ea2bc4fac91dce7777efd"
     }
   ],
   "pending": [
     "docker/README.md",
-    "docs/08-部署指南.md",
     "docs/11-可观测性设计.md",
-    "docs/12-二级缓存设计.md",
-    "docs/13-CloudEvents 集成.md",
-    "docs/14-MapStruct 集成.md",
     "docs/15-SSE 推送集成.md",
     "docs/16-虚拟线程指南.md",
     "docs/17-国际化设计.md",

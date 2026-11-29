@@ -1,5 +1,7 @@
 # 14-MapStruct 集成
 
+> 语言：[中文](./14-MapStruct 集成.md) · [English](./en/14-mapstruct.md)
+
 ## 目录
 
 1. [概述](#概述)
