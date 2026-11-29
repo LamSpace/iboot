@@ -65,3 +65,106 @@ class HashTests(unittest.TestCase):
             pair = {"source": "docs/01-项目概述.md", "en": "docs/en/01-project-overview.md",
                     "sourceSha256": mod.sha256_file(root / "docs/01-项目概述.md"), "enSha256": "0" * 64}
             self.assertIn("hash-en", [i.code for i in mod.check_hashes(root, {"pairs": [pair]})])
+
+
+ZH = """# 标题
+
+> 语言：[中文](./01-项目概述.md) · [English](./en/01-project-overview.md)
+
+## 第一节
+
+| A | B |
+|---|---|
+| 1 | 2 |
+| 3 | 4 |
+
+```bash
+echo a
+echo b
+```
+"""
+
+EN = """# Title
+
+> Language: [English](./01-project-overview.md) · [中文](../01-项目概述.md)
+
+## Section One
+
+| A | B |
+|---|---|
+| 1 | 2 |
+
+```bash
+echo a
+```
+"""
+
+
+class StructureTests(unittest.TestCase):
+    def make(self, tmp, zh=ZH, en=EN):
+        root = Path(tmp)
+        (root / "docs").mkdir(parents=True, exist_ok=True)
+        (root / "docs/en").mkdir(parents=True, exist_ok=True)
+        (root / "docs/01-项目概述.md").write_text(zh, encoding="utf-8")
+        (root / "docs/en/01-project-overview.md").write_text(en, encoding="utf-8")
+        return root
+
+    def test_table_and_fence_differences(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp)
+            codes = [i.code for i in mod.check_structure(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")]
+            self.assertIn("structure-tables", codes)
+            self.assertIn("structure-fences", codes)
+
+    def test_heading_difference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp, en=EN.replace("## Section One\n", ""))
+            codes = [i.code for i in mod.check_structure(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")]
+            self.assertIn("structure-headings", codes)
+
+    def test_language_line_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make(tmp, en=EN.replace("> Language: [English](./01-project-overview.md) · [中文](../01-项目概述.md)\n", ""))
+            codes = [i.code for i in mod.check_structure(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")]
+            self.assertIn("structure-language-line", codes)
+
+    def test_navigation_pair_skips_structure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir()
+            (root / "docs/en").mkdir()
+            (root / "docs/README.md").write_text(
+                "# 文档\n\n> 语言：[中文](./README.md) · [English](./en/README.md)\n\n| A | B |\n|---|---|\n| 1 | 2 |\n",
+                encoding="utf-8")
+            (root / "docs/en/README.md").write_text(
+                "# Docs\n\n> Language: [English](./README.md) · [中文](../README.md)\n",
+                encoding="utf-8")
+            self.assertEqual(mod.check_structure(root, "docs/README.md", "docs/en/README.md"), [])
+
+
+class TokenTests(unittest.TestCase):
+    def test_version_and_number_difference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(
+                tmp,
+                zh=ZH + "\n版本 1.0.0，端口 8088。\n",
+                en=EN + "\nVersion 1.0.1, port 8089.\n")
+            codes = [i.code for i in mod.check_tokens(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")]
+            self.assertIn("token-version", codes)
+            self.assertIn("token-number", codes)
+
+    def test_url_difference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(tmp, zh=ZH + "\nhttps://a.example/x\n", en=EN + "\nhttps://b.example/y\n")
+            self.assertIn("token-url", [i.code for i in mod.check_tokens(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")])
+
+    def test_cjk_inline_code_may_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(tmp, zh=ZH + "\n路径 `日志/<应用名>.log`\n", en=EN + "\nPath `logs/<app-name>.log`\n")
+            codes = [i.code for i in mod.check_tokens(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")]
+            self.assertNotIn("token-inline-code", codes)
+
+    def test_cjk_free_inline_code_must_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(tmp, zh=ZH + "\n命令 `mvn clean`\n", en=EN + "\nCommand `mvn package`\n")
+            self.assertIn("token-inline-code", [i.code for i in mod.check_tokens(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")])

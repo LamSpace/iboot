@@ -6,9 +6,20 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+
+NAVIGATION_SOURCES = {"docs/README.md", "docs/spike/README.md"}
+CJK = re.compile(r"[一-鿿]")
+FENCE = re.compile(r"```([^\n`]*)\n(.*?)```", re.S)
+LANGUAGE_LINE = re.compile(r"^>\s*(语言：|Language:)\s*", re.M)
+VERSION = re.compile(r"(?<![0-9.])\d+\.\d+(?:\.\d+)*(?![0-9.])")
+NUMBER = re.compile(r"(?<![0-9.])\d{3,}(?![0-9.])")
+URL = re.compile(r"https?://[^\s)>\]]+")
+INLINE_CODE = re.compile(r"`([^`\n]+)`")
 
 
 @dataclass(frozen=True)
@@ -99,10 +110,105 @@ def check_hashes(root: Path, lock: dict) -> list[Issue]:
     return issues
 
 
+def _read_texts(root: Path, source: str, english: str) -> tuple[str, str]:
+    root = Path(root)
+    return (
+        (root / source).read_text(encoding="utf-8"),
+        (root / english).read_text(encoding="utf-8"),
+    )
+
+
+def _strip_fences(text: str) -> str:
+    return FENCE.sub("", text)
+
+
+def _fence_blocks(text: str) -> list[tuple[str, int]]:
+    blocks: list[tuple[str, int]] = []
+    for language, body in FENCE.findall(text):
+        marker = language.strip().split()[0] if language.strip() else ""
+        blocks.append((marker, len(body.splitlines())))
+    return blocks
+
+
+def _headings(text: str) -> list[int]:
+    return [len(match.group(1)) for match in re.finditer(r"^(#{1,6})\s+\S", _strip_fences(text), re.M)]
+
+
+def _table_rows(text: str) -> list[int]:
+    groups: list[list[str]] = []
+    current: list[str] = []
+    for line in _strip_fences(text).splitlines():
+        if line.strip().startswith("|"):
+            current.append(line)
+        elif current:
+            groups.append(current)
+            current = []
+    if current:
+        groups.append(current)
+    return [max(len(group) - 2, 0) for group in groups]
+
+
+def check_language_line(zh_text: str, en_text: str, path: str) -> list[Issue]:
+    """Check that both sides declare exactly one language switch line."""
+    issues: list[Issue] = []
+    if len(LANGUAGE_LINE.findall(zh_text)) != 1:
+        issues.append(Issue("structure-language-line", path, "Chinese document must have exactly one language line"))
+    if len(LANGUAGE_LINE.findall(en_text)) != 1:
+        issues.append(Issue("structure-language-line", path, "English document must have exactly one language line"))
+    return issues
+
+
+def check_structure(root: Path, source: str, english: str) -> list[Issue]:
+    """Compare headings, tables and fenced code blocks between a pair."""
+    if source in NAVIGATION_SOURCES:
+        return []
+    zh_text, en_text = _read_texts(root, source, english)
+    issues = check_language_line(zh_text, en_text, english)
+    if _headings(zh_text) != _headings(en_text):
+        issues.append(Issue("structure-headings", english, "heading levels differ from the Chinese source"))
+    if _table_rows(zh_text) != _table_rows(en_text):
+        issues.append(Issue("structure-tables", english, "table data row counts differ from the Chinese source"))
+    if _fence_blocks(zh_text) != _fence_blocks(en_text):
+        issues.append(Issue("structure-fences", english, "code block languages or line counts differ from the Chinese source"))
+    return issues
+
+
+def check_tokens(root: Path, source: str, english: str) -> list[Issue]:
+    """Compare technical tokens that must survive translation unchanged."""
+    if source in NAVIGATION_SOURCES:
+        return []
+    zh_text, en_text = _read_texts(root, source, english)
+    issues: list[Issue] = []
+    zh_spans = INLINE_CODE.findall(_strip_fences(zh_text))
+    en_spans = INLINE_CODE.findall(_strip_fences(en_text))
+    if not any(CJK.search(span) for span in zh_spans):
+        if Counter(zh_spans) != Counter(en_spans):
+            issues.append(Issue("token-inline-code", english, "inline code spans differ from the Chinese source"))
+    if Counter(URL.findall(zh_text)) != Counter(URL.findall(en_text)):
+        issues.append(Issue("token-url", english, "external URLs differ from the Chinese source"))
+    if Counter(VERSION.findall(zh_text)) != Counter(VERSION.findall(en_text)):
+        issues.append(Issue("token-version", english, "version tokens differ from the Chinese source"))
+    if Counter(NUMBER.findall(zh_text)) != Counter(NUMBER.findall(en_text)):
+        issues.append(Issue("token-number", english, "three-or-more-digit numbers differ from the Chinese source"))
+    return issues
+
+
 def run(root: Path, final: bool = False) -> list[Issue]:
     """Run all enabled checks for the repository."""
+    root = Path(root)
     lock = load_lock(root)
     issues = check_inventory(root, lock) + check_hashes(root, lock)
+    for pair in lock.get("pairs", []):
+        source = pair.get("source", "")
+        english = pair.get("en", "")
+        if not (root / source).is_file() or not (root / english).is_file():
+            continue
+        if source in NAVIGATION_SOURCES:
+            zh_text, en_text = _read_texts(root, source, english)
+            issues.extend(check_language_line(zh_text, en_text, english))
+        else:
+            issues.extend(check_structure(root, source, english))
+        issues.extend(check_tokens(root, source, english))
     if final:
         for source in lock.get("pending", []):
             issues.append(Issue("pending-not-empty", source, "pending document is not translated yet"))
