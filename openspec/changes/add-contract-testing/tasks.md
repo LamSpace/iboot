@@ -20,7 +20,7 @@
 
 ## 4. CI 契约门禁
 
-- [x] 4.1 `.github/workflows/regress.yml` 在 `mvn -DskipTests install` 后增加契约步骤（提供者 `clean test`、workflow 消费者 `*ContractTest`；网关契约测试随既有 `mvn -pl iboot-gateway test` 执行）；验证工作流 YAML 可解析，且本地逐条执行相同命令全部通过。
+- [x] 4.1 `.github/workflows/regress.yml` 在 `mvn -DskipTests install` 后增加测试依赖预热、`-Pcontract` 安装 stubs、提供者契约测试与 workflow 消费者测试（网关契约测试随既有 `mvn -pl iboot-gateway test` 执行）；验证在全新本地仓库上按相同顺序执行全部通过。
 
 ## 5. 双语文档与路线图
 

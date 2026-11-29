@@ -33,16 +33,16 @@ The provider base classes are `SystemContractBase` and `AuthContractBase`; both 
 
 ## 4. Provider Verification
 
-The plugin generates provider tests into `target/generated-test-sources/contracts`. Because the plugin does not re-register that directory on incremental builds that report "nothing to generate", the command must start with `clean`:
+The plugin generates provider tests into `target/generated-test-sources/contracts`. The plugin is loaded only under the `contract` profile so its Realm cannot affect other plugin resolution in the same Maven invocation; generated tests require `clean`:
 
 ```bash
-mvn -pl iboot-system clean test -Dtest='Leave_quotaTest,AuthTest'
-mvn -pl iboot-auth clean test -Dtest='AuthTest'
+mvn -Pcontract -pl iboot-system clean test -Dtest='Leave_quotaTest,AuthTest'
+mvn -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
 ```
 
 ## 5. Consumer Verification
 
-Consumer tests load provider stubs from the Maven local repository, so modules must be installed first: `mvn -DskipTests install`. The gateway routes through `lb://`, and stub-runner registers instances via `StubRunnerReactiveDiscoveryClient`:
+Consumer tests load provider stubs from the Maven local repository, so first run `mvn -Pcontract -DskipTests install`. The gateway routes through `lb://`, and stub-runner registers instances via `StubRunnerReactiveDiscoveryClient`:
 
 ```bash
 mvn -pl iboot-workflow test -Dtest='HttpLeaveQuotaContractTest'
@@ -70,7 +70,7 @@ response:
 
 ## 7. Continuous Integration
 
-- The PR job in `regress.yml` runs provider contract tests and the workflow consumer test after `mvn -DskipTests install`.
+- The PR job in `regress.yml` runs the default `mvn -DskipTests install`, warms Surefire/JUnit dependencies with two existing tests, then installs stubs with `-Pcontract` and runs provider and workflow consumer contract tests.
 - The gateway contract test is part of the existing `mvn -pl iboot-gateway test` step.
 - Any contract failure blocks the merge.
 

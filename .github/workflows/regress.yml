@@ -46,12 +46,24 @@ jobs:
       - name: 构建并安装全部模块（跳过测试）
         run: mvn -B -DskipTests install
 
+      # SCC 插件 Realm 会污染同一次 Maven 调用的插件依赖解析；契约阶段在依赖已缓存后
+      # 用 contract profile 单独加载插件并安装 stubs。
+      - name: 预热测试依赖
+        run: |
+          # 先跑两个不依赖契约插件的既有测试，把 surefire/JUnit 运行时依赖预热到本地仓库，
+          # 避免契约测试首次运行时的下载触发 SCC 插件 Realm 的 transport 冲突。
+          mvn -B -pl iboot-system test -Dtest=AuthControllerScopeTest
+          mvn -B -pl iboot-auth test -Dtest=PersonalAccessTokenControllerTest
+
+      - name: 安装契约桩
+        run: mvn -B -Pcontract -pl iboot-system,iboot-auth -DskipTests install
+
       - name: 契约测试（提供者）
         timeout-minutes: 8
         run: |
           # 契约测试源码由插件生成，必须 clean 后再编译，避免增量编译漏掉生成目录。
-          mvn -B -pl iboot-system clean test -Dtest='Leave_quotaTest,AuthTest'
-          mvn -B -pl iboot-auth clean test -Dtest='AuthTest'
+          mvn -B -Pcontract -pl iboot-system clean test -Dtest='Leave_quotaTest,AuthTest'
+          mvn -B -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
 
       - name: 契约测试（消费者）
         timeout-minutes: 8

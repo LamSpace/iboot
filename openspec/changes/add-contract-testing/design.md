@@ -52,8 +52,9 @@
 ### 5. 构建与 CI 编排
 
 - 根 `pom.xml`：新增 `spring-cloud-contract.version=5.0.3` 属性与 `spring-cloud-contract-maven-plugin` 的 `pluginManagement`；同时把 `io.rest-assured` 的 6 个构件显式提升到 `7.0.0`，覆盖 SCC BOM 的 5.5.6。
-- 提供者模块显式绑定 `convert`（process-test-resources）、`generateTests`（generate-test-sources）与 `generateStubs`（package）三个 execution，**不使用 `extensions=true`**：扩展加载会把插件的 Maven Resolver 依赖装入 Maven 核心，触发 `BasicAuthCache` classloader 冲突；显式绑定同样会把 `stubs` 构件安装到本地仓库。
-- 把 CycloneDX 的 `makeAggregateBom` 从 `iboot-system` 上移到父 POM：system 模块解析 CycloneDX 插件依赖时会与 SCC 插件 Realm 的 Maven Resolver 冲突（fresh repo 下必现）；上移后 SBOM 仍生成，system 不再加载该插件。
+- 提供者模块把 SCC 插件放进 `contract` profile，显式绑定 `convert`（process-test-resources）、`generateTests`（generate-test-sources）与 `generateStubs`（package）三个 execution，且不使用 `extensions=true`。spike 证明：SCC 插件的 Realm 会污染**同一次 Maven 调用**中后续模块的插件依赖解析（`BasicAuthCache` 类型冲突），因此默认构建不加载插件。
+- CI 顺序固定为：默认 `mvn -DskipTests install` → 两个既有测试预热 Surefire/JUnit 运行时依赖 → `-Pcontract` 安装 stubs → 提供者契约测试 → 消费者契约测试。预热避免插件加载后首次解析测试运行时依赖触发 transport 冲突。
+- 把 CycloneDX 的 `makeAggregateBom` 从 `iboot-system` 上移到父 POM：减少 `-Pcontract` 构建在冷仓库下解析 CycloneDX 插件依赖的风险；SBOM 仍生成。
 - 提供者模块加 `spring-cloud-starter-contract-verifier`（test）；消费者模块加 `spring-cloud-starter-contract-stub-runner`（test）。
 - CI 在现有 `mvn -DskipTests install` 之后增加契约步骤：提供者必须 `clean test`（SCC 在“无需生成”的增量构建中不重新注册生成目录，会导致生成测试漏编译），消费者跑 `*ContractTest`；`install` 阶段已生成并安装 stubs，满足 `stubsMode=LOCAL`。
 - 消费者模块的 Surefire 显式传入 `maven.repo.local=${settings.localRepository}`，避免 stub-runner 回退到 `~/.m2/repository`。

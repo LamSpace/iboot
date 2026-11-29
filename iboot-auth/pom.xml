@@ -138,38 +138,6 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
             <plugin>
-                <groupId>org.springframework.cloud</groupId>
-                <artifactId>spring-cloud-contract-maven-plugin</artifactId>
-                <configuration>
-                    <testFramework>JUNIT5</testFramework>
-                    <baseClassForTests>com.iboot.auth.contract.AuthContractBase</baseClassForTests>
-                </configuration>
-                <!-- 显式绑定，避免 extensions=true 把插件的 Resolver 依赖装入 Maven 核心。 -->
-                <executions>
-                    <execution>
-                        <id>convert-contracts</id>
-                        <phase>process-test-resources</phase>
-                        <goals>
-                            <goal>convert</goal>
-                        </goals>
-                    </execution>
-                    <execution>
-                        <id>generate-contract-tests</id>
-                        <phase>generate-test-sources</phase>
-                        <goals>
-                            <goal>generateTests</goal>
-                        </goals>
-                    </execution>
-                    <execution>
-                        <id>generate-contract-stubs</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>generateStubs</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
@@ -182,4 +150,47 @@
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>contract</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.springframework.cloud</groupId>
+                        <artifactId>spring-cloud-contract-maven-plugin</artifactId>
+                        <configuration>
+                            <testFramework>JUNIT5</testFramework>
+                            <baseClassForTests>com.iboot.auth.contract.AuthContractBase</baseClassForTests>
+                        </configuration>
+                        <!-- 仅在该 profile 中加载 SCC 插件：插件 Realm 的 Maven Resolver
+                             会污染后续模块的插件依赖解析（BasicAuthCache 类型冲突）。
+                             默认构建不加载，契约阶段单独执行。 -->
+                        <executions>
+                            <execution>
+                                <id>convert-contracts</id>
+                                <phase>process-test-resources</phase>
+                                <goals>
+                                    <goal>convert</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>generate-contract-tests</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>generateTests</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>generate-contract-stubs</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>generateStubs</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
