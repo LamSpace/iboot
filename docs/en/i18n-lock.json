@@ -1,13 +1,30 @@
 {
   "version": 1,
-  "pairs": [],
+  "pairs": [
+    {
+      "source": "docs/01-项目概述.md",
+      "en": "docs/en/01-project-overview.md",
+      "sourceSha256": "b1555bd5a28788e3222686edb64553a7a01ac4edde7e801f7c9fd5914114e7b2",
+      "enSha256": "deaaf4c440a6864350c78ff8e5399c12f3db0c0f55e56f533b0eb49bdeb339b3"
+    },
+    {
+      "source": "docs/05-快速开始.md",
+      "en": "docs/en/05-quick-start.md",
+      "sourceSha256": "e84f0351f839deaec388eeb8857dd913c5877cef8316787f5ee7b94d8c90f8f7",
+      "enSha256": "e2f4af52b73829e0eb9a37adf2fdfd1041042fda8899e77833d67c966014ee46"
+    },
+    {
+      "source": "docs/README.md",
+      "en": "docs/en/README.md",
+      "sourceSha256": "16ee15f6e60604a2d125c65ed45f36f927eacdde847cbd5149cbb41c9ce5b52e",
+      "enSha256": "0b6ba8751327742b25b2c3c01f3e05867dec121c5076343b64df119b748e10dd"
+    }
+  ],
   "pending": [
     "docker/README.md",
-    "docs/01-项目概述.md",
     "docs/02-技术栈.md",
     "docs/03-架构设计.md",
     "docs/04-功能模块.md",
-    "docs/05-快速开始.md",
     "docs/06-API 集成.md",
     "docs/07-数据库设计.md",
     "docs/08-部署指南.md",
@@ -31,7 +48,6 @@
     "docs/26-CI 与个人访问令牌.md",
     "docs/27-TLS 与零信任操作指南.md",
     "docs/28-TLS 与零信任当前基线与例外.md",
-    "docs/README.md",
     "docs/spike/README.md",
     "docs/spike/ai-1.1-spike-report.md",
     "docs/spike/ai-1.3-spike-report.md",
@@ -43,5 +59,48 @@
     "docs/spike/seata-tcc-spike-report.md",
     "docs/spike/tls-zero-trust-spike-report.md",
     "scripts/README.md"
-  ]
+  ],
+  "planned": {
+    "docs/01-项目概述.md": "docs/en/01-project-overview.md",
+    "docs/02-技术栈.md": "docs/en/02-tech-stack.md",
+    "docs/03-架构设计.md": "docs/en/03-architecture.md",
+    "docs/04-功能模块.md": "docs/en/04-feature-modules.md",
+    "docs/05-快速开始.md": "docs/en/05-quick-start.md",
+    "docs/06-API 集成.md": "docs/en/06-api-integration.md",
+    "docs/07-数据库设计.md": "docs/en/07-database-design.md",
+    "docs/08-部署指南.md": "docs/en/08-deployment.md",
+    "docs/09-后端技术架构详解.md": "docs/en/09-backend-architecture.md",
+    "docs/10-后端配置详解.md": "docs/en/10-backend-configuration.md",
+    "docs/11-可观测性设计.md": "docs/en/11-observability.md",
+    "docs/12-二级缓存设计.md": "docs/en/12-two-level-cache.md",
+    "docs/13-CloudEvents 集成.md": "docs/en/13-cloudevents.md",
+    "docs/14-MapStruct 集成.md": "docs/en/14-mapstruct.md",
+    "docs/15-SSE 推送集成.md": "docs/en/15-sse-push.md",
+    "docs/16-虚拟线程指南.md": "docs/en/16-virtual-threads.md",
+    "docs/17-国际化设计.md": "docs/en/17-i18n-design.md",
+    "docs/18-国际化开发指南.md": "docs/en/18-i18n-development-guide.md",
+    "docs/19-JavaDoc 规范.md": "docs/en/19-javadoc-guide.md",
+    "docs/20-多渠道通知操作指南.md": "docs/en/20-notification-guide.md",
+    "docs/21-数据备份与恢复操作指南.md": "docs/en/21-backup-restore-guide.md",
+    "docs/22-AI 工作台操作指南.md": "docs/en/22-ai-workbench-guide.md",
+    "docs/23-微服务底座操作指南.md": "docs/en/23-microservice-foundation-guide.md",
+    "docs/24-SkyWalking 与 Tempo 对比实验.md": "docs/en/24-skywalking-tempo-comparison.md",
+    "docs/25-开发者 CLI 操作指南.md": "docs/en/25-developer-cli-guide.md",
+    "docs/26-CI 与个人访问令牌.md": "docs/en/26-ci-and-pat.md",
+    "docs/27-TLS 与零信任操作指南.md": "docs/en/27-tls-zero-trust-guide.md",
+    "docs/28-TLS 与零信任当前基线与例外.md": "docs/en/28-tls-zero-trust-baseline.md",
+    "docs/README.md": "docs/en/README.md",
+    "docs/spike/README.md": "docs/en/spike/README.md",
+    "docs/spike/ai-1.1-spike-report.md": "docs/en/spike/ai-1.1-spike-report.md",
+    "docs/spike/ai-1.3-spike-report.md": "docs/en/spike/ai-1.3-spike-report.md",
+    "docs/spike/flowable-8-spike-report.md": "docs/en/spike/flowable-8-spike-report.md",
+    "docs/spike/graph-1.4-report.md": "docs/en/spike/graph-1.4-report.md",
+    "docs/spike/log-search-tls-spike-report.md": "docs/en/spike/log-search-tls-spike-report.md",
+    "docs/spike/microservice-2-0-spike-report.md": "docs/en/spike/microservice-2-0-spike-report.md",
+    "docs/spike/seata-2.5-spike-report.md": "docs/en/spike/seata-2.5-spike-report.md",
+    "docs/spike/seata-tcc-spike-report.md": "docs/en/spike/seata-tcc-spike-report.md",
+    "docs/spike/tls-zero-trust-spike-report.md": "docs/en/spike/tls-zero-trust-spike-report.md",
+    "docker/README.md": "docker/README.en.md",
+    "scripts/README.md": "scripts/README.en.md"
+  }
 }

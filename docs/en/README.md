@@ -1,0 +1,114 @@
+# iBoot Documentation
+
+> Language: [English](./README.md) · [中文](../README.md)
+
+The Chinese version is the source of truth. English documents are kept in sync by
+`scripts/check-docs-i18n.sh` and the `docs-i18n` CI check.
+
+This directory is the single entry point for project documentation. The root README keeps the project
+highlights, quick start and navigation; the architecture stance, current maturity and future direction
+are in [ROADMAP](../../ROADMAP.md) (Chinese). Version, startup, deployment and service topology are
+maintained by the documents in the tables below, so the same fact is not copied in several places.
+
+## Reading Paths
+
+| Scenario | Suggested order |
+|---|---|
+| First contact with the project | [Project home](../../README.md) → [01 Project Overview](./01-project-overview.md) → [05 Quick Start](./05-quick-start.md) |
+| Architecture stance and next steps | [ROADMAP](../../ROADMAP.md) (Chinese) → [01 Project Overview](./01-project-overview.md) |
+
+## Documentation
+
+### Getting Started
+
+| Document | Description |
+|---|---|
+| [01 Project Overview](./01-project-overview.md) | Project introduction, goals, technology rationale and business value |
+| [05 Quick Start](./05-quick-start.md) | Environment setup, local startup, frontend startup, database initialization, Docker deployment and troubleshooting |
+
+### Development
+
+Translated documents are added here as each batch completes.
+
+### Operations
+
+Translated documents are added here as each batch completes.
+
+### Historical Evidence
+
+Translated documents are added here as each batch completes.
+
+## Project Structure
+
+```
+iboot/
+├── pom.xml                  # Parent POM aggregating 16 Maven modules
+├── bin/iboot                # Developer CLI launcher
+├── docker/                  # Compose orchestration, image templates and middleware configuration
+├── scripts/                 # Development, deployment and regression scripts
+├── docs/                    # This documentation directory
+├── openspec/                # Capability contracts and change records
+├── iboot-kernel/            # Shared kernel library, not deployed independently
+├── iboot-service-authz/     # Service-to-service authorization library (mTLS identity + OPA), not deployed independently
+├── iboot-sentinel/          # Governance metrics bridge library, not deployed independently
+├── iboot-logging/           # Shared logging library, not deployed independently
+├── iboot-cli/               # Developer command-line tool, not deployed independently
+├── iboot-db-init/           # Database creation and centralized migrations, exits after running
+├── iboot-system/            # System domain :8080
+├── iboot-ai/                # AI workbench :8081
+├── iboot-file/              # File service :8082
+├── iboot-auth/              # Auth service :8083
+├── iboot-notify/            # Messages and notifications :8084
+├── iboot-job/               # Scheduling and backup :8085
+├── iboot-workflow/          # Approval workflow :8086
+├── iboot-monitor/           # Monitoring and logs :8087
+├── iboot-gateway/           # Gateway :8088
+├── iboot-ops/               # Operations console :8089
+└── iboot-portal/            # Frontend (Vue 3 + Vite)
+```
+
+## Startup Entries
+
+```bash
+# Local development: middleware → Sentinel Dashboard/rules → db-init → eight business services, gateway and operations console
+scripts/dev-init.sh
+
+# Also start the frontend dev server
+scripts/dev-init.sh --frontend
+
+# Full-stack containerization (build + Compose + health checks)
+scripts/docker-deploy.sh up
+```
+
+Frontend dependencies are installed with `cnpm`, the API base path is `/iboot/api`, and the development
+entry point is `https://localhost:5173`; see [05 Quick Start](./05-quick-start.md) for details.
+The authoritative container deployment guide is [`docker/README.md`](../../docker/README.en.md); for
+certificates and trust, see [27 TLS and Zero Trust Guide](<./27-tls-zero-trust-guide.md>).
+
+## Documentation Maintenance Conventions
+
+- The root [README](../../README.md) and the Chinese README only maintain project
+  highlights, quick start and navigation; details live in this directory and are not copied into one page.
+- The current version is defined by [02 Tech Stack](./02-tech-stack.md); [ROADMAP §9](../../ROADMAP.md)
+  only maintains locked baselines, upgrade constraints and the "verify the version before adding an item"
+  list (Chinese).
+- Future evolution, maturity and trade-offs are maintained only in [ROADMAP](../../ROADMAP.md)
+  (Chinese); individual documents link to it rather than writing another roadmap.
+- Development startup is maintained only in [05 Quick Start](./05-quick-start.md).
+- Container orchestration and images are maintained only in [`docker/README.md`](../../docker/README.en.md);
+  [08 Deployment Guide](./08-deployment.md) only provides an entry point.
+- Architecture diagrams and module topology are maintained in [03 Architecture](./03-architecture.md);
+  the authoritative list of service registration names, ports and call relationships is in
+  [23 Microservice Foundation Guide](./23-microservice-foundation-guide.md); schema ownership and table
+  structures are maintained in [07 Database Design](./07-database-design.md).
+- Service counting: **eight business services** (system / ai / file / auth / notify / job / workflow / monitor)
+  **+ gateway + operations console = ten deployable services**; `iboot-kernel`, `iboot-service-authz`,
+  `iboot-logging` and `iboot-sentinel` are shared libraries, `iboot-db-init` is a one-off task, and
+  `iboot-cli` is a developer tool; none are counted.
+- The local CA, certificates, public issuers and client trust are maintained only in
+  [27 TLS and Zero Trust Guide](<./27-tls-zero-trust-guide.md>).
+- No per-module README is created; module facts converge into the documents above.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](../../LICENSE) for details.
