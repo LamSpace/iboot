@@ -75,12 +75,23 @@ public class DashScopeOcrParser implements OcrParser {
         this.endpoint = endpoint;
     }
 
+    /**
+     * 在独立副本上设置 OCR 调用的超时。
+     *
+     * <p>入参构建器是单例 Bean，权限范围查询与智能体工具也依赖其中的 SSL bundle 和负载
+     * 均衡配置；直接改写共享实例会让后续客户端丢失服务间 mTLS 的客户端证书，因此先
+     * {@link RestClient.Builder#clone() clone} 再调整工厂。
+     *
+     * @param builder    共享的 REST 客户端构建器
+     * @param properties 知识库配置
+     * @return 设置超时后的构建器副本
+     */
     private static RestClient.Builder builderWithTimeout(RestClient.Builder builder, RagProperties properties) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(5000);
         factory.setReadTimeout((int) Duration.ofSeconds(
                 Math.max(1, properties.getOcr().getTimeoutSeconds())).toMillis());
-        return builder.requestFactory(factory);
+        return builder.clone().requestFactory(factory);
     }
 
     private static String endpoint(RagProperties properties, String fallbackBaseUrl) {
