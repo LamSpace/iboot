@@ -52,9 +52,8 @@
 ### 5. 构建与 CI 编排
 
 - 根 `pom.xml`：新增 `spring-cloud-contract.version=5.0.3` 属性与 `spring-cloud-contract-maven-plugin` 的 `pluginManagement`；同时把 `io.rest-assured` 的 6 个构件显式提升到 `7.0.0`，覆盖 SCC BOM 的 5.5.6。
-- 提供者模块显式绑定 `convert`（process-test-resources）、`generateTests`（generate-test-sources）与 `generateStubs`（package）三个 execution，**不使用 `extensions=true`**：扩展加载会把插件的 Maven Resolver 依赖装入 Maven 核心，在 CI 的 Maven 版本上触发 `BasicAuthCache` classloader 冲突；显式绑定同样会把 `stubs` 构件安装到本地仓库。
-- 在根 `pluginManagement` 中为 SCC 插件排除 `maven-shared-incremental:1.1` 传递的 `maven-core`/`maven-plugin-api`（Maven 2.2.1）：旧版核心依赖会再次把冲突的 httpclient/wagon 装入插件 Realm；Maven 核心由运行时提供。
-- CI 固定 **Maven 3.9.16**：runner 自带的 3.10.2 与插件 Realm 的 resolver/httpclient 冲突（`BasicAuthCache` 类型转换失败）；本地与插件自身均按 3.9.16 验证。
+- 提供者模块显式绑定 `convert`（process-test-resources）、`generateTests`（generate-test-sources）与 `generateStubs`（package）三个 execution，**不使用 `extensions=true`**：扩展加载会把插件的 Maven Resolver 依赖装入 Maven 核心，触发 `BasicAuthCache` classloader 冲突；显式绑定同样会把 `stubs` 构件安装到本地仓库。
+- 把 CycloneDX 的 `makeAggregateBom` 从 `iboot-system` 上移到父 POM：system 模块解析 CycloneDX 插件依赖时会与 SCC 插件 Realm 的 Maven Resolver 冲突（fresh repo 下必现）；上移后 SBOM 仍生成，system 不再加载该插件。
 - 提供者模块加 `spring-cloud-starter-contract-verifier`（test）；消费者模块加 `spring-cloud-starter-contract-stub-runner`（test）。
 - CI 在现有 `mvn -DskipTests install` 之后增加契约步骤：提供者必须 `clean test`（SCC 在“无需生成”的增量构建中不重新注册生成目录，会导致生成测试漏编译），消费者跑 `*ContractTest`；`install` 阶段已生成并安装 stubs，满足 `stubsMode=LOCAL`。
 - 消费者模块的 Surefire 显式传入 `maven.repo.local=${settings.localRepository}`，避免 stub-runner 回退到 `~/.m2/repository`。

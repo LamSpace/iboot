@@ -408,7 +408,6 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 | RocketMQ | **5.5.0（服务端）/ 5.2.2（`rocketmq-client-java`）** | 阶段 2 收尾：审批通知 outbox；Spring Boot Starter 仍停留在 Boot 2.7，不使用 |
 | Spring AI | **2.0.1（GA）** | Boot 4 必需；1.1.x 仅到 Boot 3.5 |
 | Spring Cloud Contract | **5.0.3**（RestAssured **7.0.0**） | 5.0.0 随 Spring Cloud 2025.1.0 BOM 托管，但其 convert 目标与 Maven 3.9.16 不兼容；RestAssured 5.5.6 与 Spring Framework 7 不兼容 |
-| Maven | **3.9.16** | SCC 5.0.3 插件 Realm 与 Maven 3.10 的 resolver/httpclient 冲突；CI 与本地固定同一版本 |
 | AgentScope Java | 2.0.1（GA） | JDK 25 已 Spike 通过；starter 构建于 Boot 4.0.3 |
 | Spring AI Alibaba | **暂不引入** | 仅 M 版预发布 |
 | Spring Boot Admin | **4.0.2** | 运维控制台；4.x 对应 Boot 4，勿与 Boot 3 的 3.x 混搭 |
