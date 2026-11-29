@@ -17,7 +17,7 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | First contact with the project | [Project home](../../README.md) → [01 Project Overview](./01-project-overview.md) → [05 Quick Start](./05-quick-start.md) → [04 Feature Modules](./04-feature-modules.md) |
 | Architecture stance and next steps | [ROADMAP](../../ROADMAP.md) (Chinese) → [01 Project Overview](./01-project-overview.md) → [03 Architecture](./03-architecture.md) |
 | Backend development | [02 Tech Stack](./02-tech-stack.md) → [03 Architecture](./03-architecture.md) → [09 Backend Architecture](./09-backend-architecture.md) → [10 Backend Configuration](./10-backend-configuration.md) |
-| Operations and deployment | [08 Deployment Guide](./08-deployment.md) → [`docker/README.md`](../../docker/README.en.md) → [11 Observability](./11-observability.md) |
+| Operations and deployment | [08 Deployment Guide](./08-deployment.md) → [`docker/README.en.md`](../../docker/README.en.md) → [11 Observability](./11-observability.md) |
 | Command line and automation | [25 Developer CLI Guide](./25-developer-cli-guide.md) → [26 CI and PAT](./26-ci-and-pat.md) → [06 API Integration](./06-api-integration.md) |
 
 ## Documentation
@@ -67,7 +67,25 @@ maintained by the documents in the tables below, so the same fact is not copied 
 
 ### Historical Evidence
 
-Translated documents are added here as each batch completes.
+| Document | Description |
+|---|---|
+| [Spike Report Index](./spike/README.md) | Selection and gate conclusions from archived changes; executable projects have been removed |
+| [AI 1.1 Spike Report](./spike/ai-1.1-spike-report.md) | Spring AI and Bailian OpenAI-compatible endpoint, thinking switch and latency baseline |
+| [AI 1.3 Spike Report](./spike/ai-1.3-spike-report.md) | AgentScope tool registration, victools conflict and streaming events |
+| [Flowable 8 Spike Report](./spike/flowable-8-spike-report.md) | Flowable 8 hard gates, dependencies, metrics and production open items |
+| [Knowledge Graph 1.4 Report](./spike/graph-1.4-report.md) | Neo4j version compatibility, memory and constraint verification |
+| [Phase 2.0 Gate Spike Report](./spike/microservice-2-0-spike-report.md) | Spring Cloud Alibaba, Nacos and Sentinel gates plus cross-service TraceID |
+| [Seata 2.5.0 Compatibility Spike Report](./spike/seata-2.5-spike-report.md) | Seata AT commit/rollback, fail-closed behavior and resourceId constraints |
+| [Seata TCC Spike Report](./spike/seata-tcc-spike-report.md) | TCC over HTTP, non-proxied data source and empty rollback |
+| [TLS and Zero Trust Spike Report](./spike/tls-zero-trust-spike-report.md) | B0 feasibility by component, Nacos traps and RocketMQ/Seata boundaries |
+| [B3 Log and Search Plane TLS Report](./spike/log-search-tls-spike-report.md) | Elasticsearch, Kafka, Logstash, Kibana, Grafana, exporter and RocketMQ Proxy TLS |
+
+### Repository Guides
+
+| Document | Description |
+|---|---|
+| [Docker Deployment](../../docker/README.en.md) | Compose service inventory, ports, volumes, networks, accounts and troubleshooting |
+| [Script Index](../../scripts/README.en.md) | Development, deployment and regression script inventory |
 
 ## Project Structure
 

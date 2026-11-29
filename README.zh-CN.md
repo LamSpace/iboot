@@ -169,8 +169,6 @@ bash scripts/regress/cli.sh
 | [docs/25-开发者 CLI 操作指南](<./docs/25-开发者 CLI 操作指南.md>) | CLI 安装、登录、context、命令与安全边界 |
 | [openspec/specs](openspec/specs) | 能力契约与变更记录 |
 
-> 英文 [README.md](README.md) 是默认的项目概览；`docs/` 下的详细文档目前以中文维护。
-
 ## 项目结构
 
 ```text
