@@ -28,6 +28,7 @@ The provider base classes are `SystemContractBase` and `AuthContractBase`; both 
 ## 3. Toolchain and Versions
 
 - Spring Cloud Contract `5.0.3`: `spring-cloud-dependencies:2025.1.0` manages `5.0.0`, but its `convert` goal fails under Maven `3.9.16` because `nonFilteredFileExtensions` is null; the project pins `5.0.3` explicitly.
+- Maven `3.9.16`: the plugin's Resolver dependencies conflict with Maven 3.10 `httpclient`, so CI and local builds use the same version.
 - RestAssured `7.0.0`: the default `5.5.6` shipped with SCC is binary-incompatible with Spring Framework 7 `MockMvc`; the root POM upgrades and locks it.
 - Contracts use the YAML DSL, so no Groovy sources are added to the repository.
 
