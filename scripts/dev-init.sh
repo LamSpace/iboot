@@ -677,6 +677,14 @@ start_backend() {
                 -u ROCKETMQ_ADMIN_ACCESS_KEY -u ROCKETMQ_ADMIN_SECRET_KEY
                 -u ROCKETMQ_WORKFLOW_ACCESS_KEY -u ROCKETMQ_WORKFLOW_SECRET_KEY
                 -u ROCKETMQ_NOTIFY_ACCESS_KEY -u ROCKETMQ_NOTIFY_SECRET_KEY
+                # 控制台凭据只交给 iboot-system，避免所有宿主进程都持有门户口令。
+                -u SYS_CONSOLE_CREDENTIALS_MODE
+                -u SYS_CONSOLE_NACOS_USERNAME -u SYS_CONSOLE_NACOS_PASSWORD
+                -u SYS_CONSOLE_SENTINEL_USERNAME -u SYS_CONSOLE_SENTINEL_PASSWORD
+                -u SYS_CONSOLE_KIBANA_USERNAME -u SYS_CONSOLE_KIBANA_PASSWORD
+                -u SYS_CONSOLE_GRAFANA_USERNAME -u SYS_CONSOLE_GRAFANA_PASSWORD
+                -u SYS_CONSOLE_SBA_USERNAME -u SYS_CONSOLE_SBA_PASSWORD
+                -u SYS_CONSOLE_SILO_USERNAME -u SYS_CONSOLE_SILO_PASSWORD
             )
             local short="${name#iboot-}" acct="iboot_${name#iboot-}" upper mysql_pw_var redis_pw_var nacos_pw_var
             upper="$(printf '%s' "$short" | tr '[:lower:]' '[:upper:]')"
@@ -762,6 +770,22 @@ start_backend() {
                 iboot-system)
                     # 系统服务不再承载上传；遗留存储策略固定为本地。
                     env_opts+=(IBOOT_FILE_STORAGE_TYPE=local)
+                    # 门户控制台凭据只注入系统服务；生产环境把模式改为 hint。
+                    env_opts+=(
+                        "SYS_CONSOLE_CREDENTIALS_MODE=${SYS_CONSOLE_CREDENTIALS_MODE:-hint}"
+                        "SYS_CONSOLE_NACOS_USERNAME=${SYS_CONSOLE_NACOS_USERNAME:-nacos}"
+                        "SYS_CONSOLE_NACOS_PASSWORD=${SYS_CONSOLE_NACOS_PASSWORD:-${NACOS_ADMIN_PASSWORD:-}}"
+                        "SYS_CONSOLE_SENTINEL_USERNAME=${SYS_CONSOLE_SENTINEL_USERNAME:-sentinel}"
+                        "SYS_CONSOLE_SENTINEL_PASSWORD=${SYS_CONSOLE_SENTINEL_PASSWORD:-${SENTINEL_DASHBOARD_PASSWORD:-sentinel123}}"
+                        "SYS_CONSOLE_KIBANA_USERNAME=${SYS_CONSOLE_KIBANA_USERNAME:-elastic}"
+                        "SYS_CONSOLE_KIBANA_PASSWORD=${SYS_CONSOLE_KIBANA_PASSWORD:-${ELASTIC_PASSWORD:-}}"
+                        "SYS_CONSOLE_GRAFANA_USERNAME=${SYS_CONSOLE_GRAFANA_USERNAME:-admin}"
+                        "SYS_CONSOLE_GRAFANA_PASSWORD=${SYS_CONSOLE_GRAFANA_PASSWORD:-${GRAFANA_ADMIN_PASSWORD:-}}"
+                        "SYS_CONSOLE_SBA_USERNAME=${SYS_CONSOLE_SBA_USERNAME:-ops}"
+                        "SYS_CONSOLE_SBA_PASSWORD=${SYS_CONSOLE_SBA_PASSWORD:-${IBOOT_OPS_PASSWORD:-ops123}}"
+                        "SYS_CONSOLE_SILO_USERNAME=${SYS_CONSOLE_SILO_USERNAME:-${SILO_ROOT_USER:-}}"
+                        "SYS_CONSOLE_SILO_PASSWORD=${SYS_CONSOLE_SILO_PASSWORD:-${SILO_ROOT_PASSWORD:-}}"
+                    )
                     ;;
                 iboot-monitor)
                     env_opts+=(ELASTICSEARCH_USERNAME=iboot_monitor "ELASTICSEARCH_PASSWORD=$ES_MONITOR_PASSWORD")

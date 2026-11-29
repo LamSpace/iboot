@@ -450,8 +450,8 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 | R13 | 对话与 Embedding 同属百炼，单一供应商故障 | Agent Native | base-url 与模型配置化；对话可切 DeepSeek，Embedding 暂无等价兜底 |
 | R14 | Seata TC 成为审批路径的强依赖；TC 不可用时审批 fail-closed | Micro Service Native | 保持 fail-closed，不提供静默降级；seata-server 常驻并设健康检查；审批 5xx 与 TC 存活告警 |
 | R15 | AT 与 TCC 在同一代理数据源混用会产生双分支与双倍补偿 | Micro Service Native | 现有 TCC 使用非代理数据源（`TccDruidDataSource` 按类名排除）并独占全局事务；新增 TCC 动作沿用该约束，见 docs/23 §16.7/§17 |
-| R16 | 数据库监控（Druid）在多模块拆分后只能展示单个服务的连接池：iframe 直连 `iboot-system` 的 `:8080/druid`，开发环境跨源被 `X-Frame-Options` 拦截（新窗口不受限），且 Druid 没有跨模块聚合视图 | SRE Native / Micro Service Native | 菜单暂保留；后续用统一代理或指标聚合方案替代，见 docs/23「已知限制」 |
-| R17 | Swagger UI 同样只聚合单模块接口：多模块拆分后无法在一个页面看到全部服务的 API | SRE Native / Micro Service Native | 菜单暂保留；后续用 springdoc 聚合（gateway 或独立文档服务）解决，见 docs/23「已知限制」 |
+| R16 | 数据库监控（Druid）仍只能展示 `iboot-system` 的连接池，Druid 没有跨模块聚合视图；入口已改为门户同源代理新标签页，原 iframe 跨源问题已解决 | SRE Native / Micro Service Native | 保留单模块入口；后续用指标聚合方案替代，见 docs/23「已知限制」 |
+| R17 | Swagger UI 仍只聚合单模块接口：多模块拆分后无法在一个页面看到全部服务的 API；入口已改为门户同源代理新标签页 | SRE Native / Micro Service Native | 保留单模块入口；后续用 springdoc 聚合（gateway 或独立文档服务）解决，见 docs/23「已知限制」 |
 | R18 | MCP 出站带来 SSRF/数据外泄，工具 schema 挤占 token | Agent Native / Security Native | 只开 HTTP/SSE、地址白名单、默认按写操作、工具 schema 预算、并入 R6 配额 |
 | R19 | 微信小程序备案/认证/审核周期不可控 | Security Native | 代码与材料并行准备；C3/C4 提供公网 HTTPS 后再进 v1 |
 | R20 | 低流量下 SLI 噪声导致 SLO 误判 | SRE Native | 先选高流量服务；标注数据可信度；不把 SLO 当唯一告警源 |

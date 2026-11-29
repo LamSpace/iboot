@@ -1,7 +1,6 @@
 {
   "title": "Silo 对象存储监控",
   "silo": "Silo",
-  "open_in_new": "在新窗口中打开 Silo 控制台",
   "refresh": "刷新监控数据",
   "loading_text": "加载监控数据中...",
   "status": {

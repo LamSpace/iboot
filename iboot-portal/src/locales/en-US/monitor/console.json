@@ -1,0 +1,81 @@
+{
+  "address": "Address",
+  "username": "Username",
+  "password": "Password",
+  "username_source": "Username source",
+  "password_source": "Password source",
+  "no_login": "No login required",
+  "copy": "Copy",
+  "copied": "Copied",
+  "copy_failed": "Copy failed; select the text manually",
+  "open": "Open in new tab",
+  "retry": "Reload configuration",
+  "debug_notice": "Development mode shows passwords directly. Switch to hint mode in production to show only the account and password source.",
+  "proxy_notice": "This console is opened through the portal same-origin proxy, which presents the client certificate.",
+  "credential_failed": "Failed to read credentials. Make sure the current account has access to this console.",
+  "load_failed": "Failed to read the console configuration; the default address is used.",
+  "not_configured": "Not configured",
+  "unknown": "Unknown console",
+  "consoles": {
+    "nacos": {
+      "title": "Nacos Console",
+      "description": "Inspect service registration, instances and configuration; troubleshoot discovery and config sync.",
+      "tag": "Registry / Config"
+    },
+    "sentinel": {
+      "title": "Sentinel Console",
+      "description": "Inspect flow control, circuit breaking and hotspot rules; handle rate-limit alerts.",
+      "tag": "Flow control / Circuit breaking"
+    },
+    "kibana": {
+      "title": "Kibana Logs",
+      "description": "Search centralized logs and trace issues by traceId, user and endpoint.",
+      "tag": "Log search"
+    },
+    "grafana": {
+      "title": "Grafana Dashboards",
+      "description": "View metric dashboards and alert trends; anonymous access is read-only.",
+      "tag": "Dashboards"
+    },
+    "prometheus": {
+      "title": "Prometheus",
+      "description": "Run PromQL queries and check metrics and alert rules.",
+      "tag": "Metrics query"
+    },
+    "alertmanager": {
+      "title": "Alertmanager",
+      "description": "Inspect active alerts, silences and notification routes.",
+      "tag": "Alerts"
+    },
+    "thanos": {
+      "title": "Thanos Query",
+      "description": "Query historical metrics across long-term storage.",
+      "tag": "Historical metrics"
+    },
+    "tempo": {
+      "title": "Tempo Traces",
+      "description": "Inspect traces and latency distribution by traceId.",
+      "tag": "Tracing"
+    },
+    "druid": {
+      "title": "SQL Monitor (Druid)",
+      "description": "Inspect data sources, SQL and slow query statistics.",
+      "tag": "Database monitoring"
+    },
+    "swagger": {
+      "title": "Swagger UI",
+      "description": "Browse the system service OpenAPI document and try endpoints.",
+      "tag": "API docs"
+    },
+    "sba": {
+      "title": "Service Health (SBA)",
+      "description": "Inspect service instances, health, logs and JVM metrics.",
+      "tag": "Service governance"
+    },
+    "silo": {
+      "title": "Silo Console",
+      "description": "Manage object storage buckets, users and access policies.",
+      "tag": "Object storage"
+    }
+  }
+}

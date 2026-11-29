@@ -1,0 +1,81 @@
+{
+  "address": "访问地址",
+  "username": "登录账号",
+  "password": "登录密码",
+  "username_source": "账号来源",
+  "password_source": "密码来源",
+  "no_login": "无需登录",
+  "copy": "复制",
+  "copied": "已复制",
+  "copy_failed": "复制失败，请手动选择文本",
+  "open": "在新标签页打开",
+  "retry": "重新读取配置",
+  "debug_notice": "当前为开发调试模式，密码直接展示；正式部署请将凭据模式切换为 hint，只显示账号与密码来源。",
+  "proxy_notice": "该控制台经门户同源代理打开，由代理出示客户端证书。",
+  "credential_failed": "凭据读取失败，请确认当前账号拥有该控制台权限。",
+  "load_failed": "控制台配置读取失败，已使用默认地址。",
+  "not_configured": "未配置",
+  "unknown": "未知的控制台",
+  "consoles": {
+    "nacos": {
+      "title": "Nacos 控制台",
+      "description": "查看服务注册、实例与配置，排查服务发现和配置同步问题。",
+      "tag": "注册中心 / 配置中心"
+    },
+    "sentinel": {
+      "title": "Sentinel 控制台",
+      "description": "查看流控、熔断与热点规则，处理限流降级告警。",
+      "tag": "流控 / 熔断"
+    },
+    "kibana": {
+      "title": "Kibana 日志检索",
+      "description": "检索集中日志，按 traceId、用户和接口定位异常。",
+      "tag": "日志检索"
+    },
+    "grafana": {
+      "title": "Grafana 看板",
+      "description": "查看指标看板与告警趋势；匿名访问为只读。",
+      "tag": "指标看板"
+    },
+    "prometheus": {
+      "title": "Prometheus",
+      "description": "执行 PromQL 查询，核对指标与告警规则。",
+      "tag": "指标查询"
+    },
+    "alertmanager": {
+      "title": "Alertmanager",
+      "description": "查看当前告警、静默与通知路由。",
+      "tag": "告警"
+    },
+    "thanos": {
+      "title": "Thanos 查询",
+      "description": "跨长期存储查询历史指标。",
+      "tag": "历史指标"
+    },
+    "tempo": {
+      "title": "Tempo 链路追踪",
+      "description": "按 traceId 查看调用链与耗时分布。",
+      "tag": "链路追踪"
+    },
+    "druid": {
+      "title": "数据库监控（Druid）",
+      "description": "查看数据源、SQL 与慢查询统计。",
+      "tag": "数据库监控"
+    },
+    "swagger": {
+      "title": "Swagger UI",
+      "description": "浏览系统服务 OpenAPI 文档并调试接口。",
+      "tag": "接口文档"
+    },
+    "sba": {
+      "title": "服务健康监控（SBA）",
+      "description": "查看服务实例、健康、日志与 JVM 指标。",
+      "tag": "服务治理"
+    },
+    "silo": {
+      "title": "Silo 控制台",
+      "description": "管理对象存储桶、用户与访问策略。",
+      "tag": "对象存储"
+    }
+  }
+}

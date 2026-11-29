@@ -436,11 +436,45 @@ POST /api/i18n/locale?locale=en-US
 | 岗位 | `/api/post` | `GET /list`、`POST`、`PUT`、`DELETE /{id}` |
 | 字典 | `/api/dict` | `GET /type/list`、`GET /data/list`、按类型查询 |
 | 参数 | `/api/config` | `GET /list`、`POST`、`PUT`、`DELETE /{id}` |
+| 控制台 | `/api/system/consoles` | `GET /{consoleId}/credentials` |
 | 文件 | `/api/file` | `POST /upload`、`GET /list`、`GET /download/{id}`、`GET /preview/{id}`、`DELETE /{id}` |
 | SSE | `/api/push` | `GET /connect`、`GET /status`（归属 `iboot-notify`） |
 
 > 登录使用 OAuth2 授权码 + PKCE；`/api/auth/login` 已移除。完整接口清单用各服务的
 > `/v3/api-docs` 或 Swagger UI 查看，服务与端口见 [docs/23 §8.1](<./23-微服务底座操作指南.md>)。
+
+#### 控制台凭据接口
+
+门户入口页通过该接口读取控制台登录提示，请求头需要 `Accept-Version: 1`，响应禁止缓存。
+
+```http
+GET /api/system/consoles/{consoleId}/credentials
+```
+
+权限按控制台区分：Nacos/Sentinel 使用 `governance:nacos`、`governance:sentinel`；
+Kibana/Grafana/Prometheus/Alertmanager/Thanos/Tempo 使用对应的 `monitor:*`；
+Druid 使用 `monitor:sql`，Swagger 使用 `monitor:swagger`，SBA 使用 `server:list`。
+
+展示模式由 `sys.console.credentials.mode`（环境变量 `SYS_CONSOLE_CREDENTIALS_MODE`）
+控制，默认 `hint`：
+
+```json
+// full：开发调试期，包含明文密码
+{"type":"com.iboot.response.success","source":"/api/system/consoles/nacos/credentials",
+ "data":{"code":200,"data":{"consoleId":"nacos","mode":"full","username":"nacos",
+ "password":"<开发密码>","passwordSource":"NACOS_ADMIN_PASSWORD"}}}
+
+// hint：生产模式，不返回 password 字段
+{"type":"com.iboot.response.success","source":"/api/system/consoles/nacos/credentials",
+ "data":{"code":200,"data":{"consoleId":"nacos","mode":"hint","username":"nacos",
+ "passwordSource":"NACOS_ADMIN_PASSWORD"}}}
+
+// none：控制台无需登录
+{"type":"com.iboot.response.success","source":"/api/system/consoles/druid/credentials",
+ "data":{"code":200,"data":{"consoleId":"druid","mode":"none"}}}
+```
+
+未授权返回 HTTP 403 且不含账号或密码；未知控制台返回 HTTP 404。
 
 ### 6.18 SSE 推送接口
 

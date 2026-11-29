@@ -22,6 +22,7 @@ import com.iboot.kernel.logging.Log;
 import com.iboot.kernel.logging.BusinessTypeEnum;
 import com.iboot.kernel.web.PageResult;
 import com.iboot.kernel.web.Result;
+import com.iboot.system.common.util.ConfigEnvResolver;
 import com.iboot.system.common.util.ExcelExportUtil;
 import com.iboot.system.domain.system.model.Config;
 import com.iboot.system.interfaces.dto.export.ConfigExportVO;
@@ -39,7 +40,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -208,9 +208,8 @@ public class ConfigController {
      * @return 环境变量覆盖值或数据库配置值
      */
     private String resolveConfigValue(String configKey) {
-        String envName = configKey.toUpperCase(Locale.ROOT).replace('.', '_').replace('-', '_');
-        String override = environment.getProperty(envName);
-        if (override != null && !override.isBlank()) {
+        String override = ConfigEnvResolver.override(environment, configKey);
+        if (override != null) {
             return override;
         }
         return configApplicationService.getConfigValue(configKey);

@@ -349,8 +349,8 @@ Nacos 3.3 的 HTTP API、控制台与 gRPC 通道已切到 TLS；gRPC 进一步�
   `-Dnacos.remote.client.rpc.tls.certPrivateKey=file:<cert-dir>/services/iboot-<service>-key.pem`；
   `serverAddr` 仍为 `host:8848`。
 - gRPC 端口偏移保持不变：8848 → 9848；9849 是集群内部端口，不映射宿主机。
-- 门户 Vite 的 `/nacos-console` 代理、`sentinel-init.sh`、`dev-init.sh` 健康检查与 Docker
-  控制台 URL 都改为 HTTPS + 本地 CA。
+- `sentinel-init.sh`、`dev-init.sh` 健康检查与 Docker 控制台 URL 都改为 HTTPS + 本地 CA；
+  门户已移除 `/nacos-console` 代理，Nacos 控制台直接在新标签页打开 `/next/`。
 - Nacos 的 HTTP 与 gRPC 已启用服务账号认证与鉴权（B4.3）；gRPC 已启用 mTLS，且每个服务提交自己的
   工作负载证书（Docker 挂载到 `/certs/nacos-client.pem`）。该证书用于归因，Nacos 不按证书主体做资源级
   授权；本地控制台鉴权仍关闭（见 §13.5）。
@@ -596,7 +596,7 @@ MySQL 管理面同时收口：`root@'%'` 已删除，root 只在 MySQL 容器内
 
 - Redis 的每服务用户权限等价（`~*`、`+@all`），身份可区分但不是键级隔离。
 - Nacos 的十个服务账号权限等价（同绑 `iboot_role`），身份可区分但不是资源级隔离。
-- Nacos 控制台鉴权在本地保持关闭以支持门户内嵌；非本地必须开启，且门户不代填凭据。
+- Nacos 控制台鉴权在本地保持关闭；门户不再内嵌，入口卡在新标签页打开。非本地必须开启，门户默认只展示账号与密码来源。
 - Neo4j 使用环境注入的单一账号；社区版不支持按服务划分用户，不能据此声称工作负载身份。
 - Seata 2.6.0 无原生 TLS/认证；只有 workflow/system 加入 `tx` 网络，8091 仅回环发布。该链路是显式例外，不计入 mTLS 覆盖。
 - Neo4j 的 `NEO4J_AUTH` 只在空数据卷首次启动时生效。已有 `neo4j_data` 卷时，修改
@@ -1198,8 +1198,8 @@ Grafana/Kibana 使用同一条基线。
 - 本地与生产都开启 `auth.enabled=true`；基础 compose 默认 `sentinel` / `sentinel123`。
 - 生产叠加 `docker-compose.prod.yml` 时必须显式提供 `SENTINEL_DASHBOARD_USER` 与
   `SENTINEL_DASHBOARD_PASSWORD`，缺失时 compose 直接失败。
-- 门户 `sys.sentinel.dashboard.url` 改为 HTTPS，`sys.sentinel.dashboard.embed` 改为 `false`；
-  登录会话不能可靠跨源 iframe 复用，页面改为新窗口打开。
+- 门户 `sys.sentinel.dashboard.url` 改为 HTTPS；控制台入口已统一改为链接卡，`embed` 配置已移除，
+  页面在新标签页打开。
 
 ### 25.3 验收
 
