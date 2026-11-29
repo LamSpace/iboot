@@ -160,7 +160,7 @@ Regression requires the eight business services, gateway, ops console and middle
 
 | Document | Content |
 |---|---|
-| [docs/README.md](docs/en/README.md) | Entry point and reading paths for all project docs |
+| [docs/en/README.md](docs/en/README.md) | Entry point and reading paths for all project docs |
 | [ROADMAP.md](ROADMAP.md) | Five Native roadmap, version matrix, risks and decision records |
 | [docs/03](docs/en/03-architecture.md) | Module topology, DDD layers, data flow, permission model |
 | [docs/23](<./docs/en/23-microservice-foundation-guide.md>) | Service inventory, Nacos, gateway, tracing, Sentinel, Seata, least privilege |
@@ -170,8 +170,6 @@ Regression requires the eight business services, gateway, ops console and middle
 | [docs/25](docs/en/25-developer-cli-guide.md) | CLI installation, login, contexts, commands and security boundary |
 | [openspec/specs](openspec/specs) | Capability contracts and change records |
 
-> Most linked documents are currently written in Chinese; the Chinese README is at [README.zh-CN.md](README.zh-CN.md).
-
 ## Project layout
 
 ```text
@@ -180,7 +178,7 @@ iboot/
 ├── bin/iboot                # Developer CLI launcher
 ├── docker/                  # Compose orchestration, image templates and middleware init
 ├── scripts/                 # Development, deployment and regression scripts
-├── docs/                    # Project documentation; entry point docs/README.md
+├── docs/                    # Project documentation; entry point docs/en/README.md
 ├── openspec/                # Capability contracts and change records
 ├── iboot-kernel/            # Shared kernel library (not deployed)
 ├── iboot-service-authz/     # Service-to-service authorization library (not deployed)

@@ -913,7 +913,7 @@ bash scripts/regress/trace-chain.sh <traceId> --expect iboot-gateway,iboot-auth
 
 | Acceptance item | Result | Evidence |
 |---|---|---|
-| Brand consistency | Passed | The login page renders `sys.name` (iBoot Admin) and theme variables |
+| Brand consistency | Passed | The login page renders `sys.name` (iBoot 后台管理系统) and theme variables |
 | Idle timeout | Passed | Temporarily set `sys.session.timeout` to 1 minute: requests right after login returned 200, and 401 after 65 idle seconds |
 | Forced logout | Passed | The online list shows `jti` masked; the same token returns 401 immediately after forced logout |
 | Auth service downtime | Passed | After stopping the auth service, an already-issued token still returns 200 from the admin side |
@@ -1081,7 +1081,7 @@ kill "$(cat logs/iboot-job.pid)"
 | Data scope | Passed | Restricted user total jobs 0, super-admin 4; fixed the existing defect where the job count ignored data scope, causing "total and list disagree" |
 | Quartz cluster | Passed | Two instances produced 4 logs for 4 triggers within 40 seconds; after killing one instance jobs kept triggering (one rerun at the failure moment, at-least-once semantics) |
 | Backup storage switch | Passed | One backup each with `local` and `silo`; artifacts landed in the local directory and in Silo `iboot-files/backup/` |
-| Backup startup self-check | Passed | After enabling, the log shows "Backup startup self-check passed: storage local, export command reachable" |
+| Backup startup self-check | Passed | After enabling, the log shows "备份启动自检通过：存储 local，导出命令可达" |
 | Failure isolation | Passed | After stopping job, `/api/job/list` returns 503 while `/api/user/list` returns 200; after stopping admin, scheduled jobs keep running (logs 62 → 70) |
 | Tracing | Passed | One job-query TraceID covers `iboot-gateway → iboot-job` |
 | Zero frontend changes | Passed | `iboot-portal` source unchanged; all job/backup paths used by the frontend work through the gateway |
