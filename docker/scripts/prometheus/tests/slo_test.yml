@@ -1,0 +1,123 @@
+# SLO 录制规则的合成数据测试：promtool test rules tests/slo_test.yml
+#
+# 覆盖：
+# - 正常流量下的可用性与延迟比例；
+# - 5xx 抬高燃烧率；
+# - actuator 流量被排除；
+# - 零流量时不产生伪造的 100%。
+rule_files:
+  - ../rules/slo.yml
+evaluation_interval: 1m
+
+tests:
+  - name: normal-traffic-and-actuator-exclusion
+    interval: 1m
+    input_series:
+      # 业务请求：99 个 200 + 1 个 500，共 100/分钟。
+      - series: 'http_server_requests_seconds_count{application="iboot-system",uri="/api/users/{id}",status="200"}'
+        values: '0+99x120'
+      - series: 'http_server_requests_seconds_count{application="iboot-system",uri="/api/users/{id}",status="500"}'
+        values: '0+1x120'
+      # 延迟桶：99 个 ≤1s，1 个慢请求。
+      - series: 'http_server_requests_seconds_bucket{application="iboot-system",uri="/api/users/{id}",status="200",le="1.0"}'
+        values: '0+99x120'
+      - series: 'http_server_requests_seconds_bucket{application="iboot-system",uri="/api/users/{id}",status="500",le="1.0"}'
+        values: '0+0x120'
+      # actuator 抓取：数量很大且全部慢；若未被排除会显著拉低两个比例。
+      - series: 'http_server_requests_seconds_count{application="iboot-system",uri="/actuator/prometheus",status="200"}'
+        values: '0+600x120'
+      - series: 'http_server_requests_seconds_bucket{application="iboot-system",uri="/actuator/prometheus",status="200",le="1.0"}'
+        values: '0+0x120'
+    promql_expr_test:
+      - expr: slo:availability:ratio1h{application="iboot-system"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'slo:availability:ratio1h{application="iboot-system"}'
+            value: 0.99
+      - expr: slo:latency:ratio1h{application="iboot-system"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'slo:latency:ratio1h{application="iboot-system"}'
+            value: 0.99
+
+  - name: burn-rate-from-5xx
+    interval: 1m
+    input_series:
+      # 90 个 200 + 10 个 500：可用性 0.9，可用性燃烧率 (1-0.9)/0.001 = 100。
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="200"}'
+        values: '0+90x120'
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="500"}'
+        values: '0+10x120'
+      # 95 个 ≤1s（90 个 200 + 5 个 500），延迟达标率 0.95。
+      - series: 'http_server_requests_seconds_bucket{application="iboot-gateway",uri="/api/system/users",status="200",le="1.0"}'
+        values: '0+90x120'
+      - series: 'http_server_requests_seconds_bucket{application="iboot-gateway",uri="/api/system/users",status="500",le="1.0"}'
+        values: '0+5x120'
+    promql_expr_test:
+      - expr: slo:availability:ratio1h{application="iboot-gateway"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'slo:availability:ratio1h{application="iboot-gateway"}'
+            value: 0.9
+      - expr: slo:latency:ratio1h{application="iboot-gateway"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'slo:latency:ratio1h{application="iboot-gateway"}'
+            value: 0.95
+
+  - name: known-counts-999-good-995-fast
+    interval: 1m
+    input_series:
+      # 1000 个请求：999 个 200 + 1 个 500 → 可用性 0.999。
+      - series: 'http_server_requests_seconds_count{application="iboot-system",uri="/api/user/list",status="200"}'
+        values: '0+999x120'
+      - series: 'http_server_requests_seconds_count{application="iboot-system",uri="/api/user/list",status="500"}'
+        values: '0+1x120'
+      # 995 个 ≤1s → 延迟达标率 0.995。
+      - series: 'http_server_requests_seconds_bucket{application="iboot-system",uri="/api/user/list",status="200",le="1.0"}'
+        values: '0+995x120'
+      - series: 'http_server_requests_seconds_bucket{application="iboot-system",uri="/api/user/list",status="500",le="1.0"}'
+        values: '0+0x120'
+    promql_expr_test:
+      - expr: slo:availability:ratio1h{application="iboot-system"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'slo:availability:ratio1h{application="iboot-system"}'
+            value: 0.999
+      - expr: slo:latency:ratio1h{application="iboot-system"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'slo:latency:ratio1h{application="iboot-system"}'
+            # promtool 精确比较浮点；995/1000 的双精度表示为 0.9949999999999999。
+            value: 0.9949999999999999
+
+  - name: no-5xx-series-means-100-availability
+    interval: 1m
+    input_series:
+      # 只有成功请求、没有 5xx 序列：可用性分子必须回退为 0，而不是让整个序列消失。
+      - series: 'http_server_requests_seconds_count{application="iboot-system",uri="/api/user/list",status="200"}'
+        values: '0+100x120'
+      - series: 'http_server_requests_seconds_bucket{application="iboot-system",uri="/api/user/list",status="200",le="1.0"}'
+        values: '0+100x120'
+    promql_expr_test:
+      - expr: slo:availability:ratio1h{application="iboot-system"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'slo:availability:ratio1h{application="iboot-system"}'
+            value: 1
+      - expr: slo:latency:ratio1h{application="iboot-system"}
+        eval_time: 2h
+        exp_samples:
+          - labels: 'slo:latency:ratio1h{application="iboot-system"}'
+            value: 1
+
+  - name: zero-traffic-does-not-fake-100
+    interval: 1m
+    input_series: []
+    promql_expr_test:
+      - expr: slo:availability:ratio1h
+        eval_time: 2h
+        exp_samples: []
+      - expr: slo:latency:ratio1h
+        eval_time: 2h
+        exp_samples: []

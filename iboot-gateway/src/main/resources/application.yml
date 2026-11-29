@@ -70,6 +70,15 @@ management:
     health:
       show-details: always
   metrics:
+    # HTTP 延迟直方图供 SLO 计算「≤1s 请求占比」，与 system 的口径保持一致。
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.95,0.99
+      # 显式 SLO 桶，保证延迟 SLI 有精确的 1s 边界可用。
+      slo:
+        http.server.requests: 1s
     tags:
       application: iboot-gateway
       namespace: default
