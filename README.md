@@ -76,8 +76,8 @@ iboot-portal ── /iboot/api ──▶ iboot-gateway :8088
 
 - The portal is the only public entry point and reverse-proxies `/iboot/api` to the gateway. Services find each other by Nacos service name and do not route through the gateway.
 - `iboot-ops`, the Sentinel dashboard and the Nacos/Sentinel consoles are side channels: same-origin proxying in development, internal-only in production.
-- All services share one database, `iboot`, but each table has exactly one owner. Read-only sharing is a long-term accepted mode; the contract is in [docs/23 §11.12](<./docs/23-微服务底座操作指南.md>) (Chinese).
-- The authoritative service/port list is [docs/23 §8.1](<./docs/23-微服务底座操作指南.md>); container and network boundaries are in [`docker/README.md`](docker/README.md).
+- All services share one database, `iboot`, but each table has exactly one owner. Read-only sharing is a long-term accepted mode; the contract is in [docs/23 §11.12](<./docs/en/23-microservice-foundation-guide.md>).
+- The authoritative service/port list is [docs/23 §8.1](<./docs/en/23-microservice-foundation-guide.md>); container and network boundaries are in [`docker/README.md`](docker/README.md).
 
 ## Tech stack
 
@@ -131,7 +131,7 @@ bash scripts/dev-init.sh --frontend
 - Gateway health: <https://localhost:8088/actuator/health> (internal address, client certificate required)
 - Common flags: `--status`, `--stop` / `--down` / `--purge`, `--build`.
 
-Full startup, manual startup, database initialization and troubleshooting are in [docs/05](docs/en/05-quick-start.md); certificates and trust are in [docs/27](<./docs/27-TLS 与零信任操作指南.md>).
+Full startup, manual startup, database initialization and troubleshooting are in [docs/05](docs/en/05-quick-start.md); certificates and trust are in [docs/27](<./docs/en/27-tls-zero-trust-guide.md>).
 
 ## Build, test and regression
 
@@ -149,7 +149,7 @@ bash scripts/regress/regress.sh
 bash scripts/regress/cli.sh
 ```
 
-Regression requires the eight business services, gateway, ops console and middleware to be running. Use `--refresh` only when interface changes are confirmed to be intentional. CI lives in `.github/workflows/regress.yml`. See [docs/23 §1](<./docs/23-微服务底座操作指南.md>) and [`scripts/README.md`](scripts/README.md) for the regression layers and script inventory.
+Regression requires the eight business services, gateway, ops console and middleware to be running. Use `--refresh` only when interface changes are confirmed to be intentional. CI lives in `.github/workflows/regress.yml`. See [docs/23 §1](<./docs/en/23-microservice-foundation-guide.md>) and [`scripts/README.md`](scripts/README.md) for the regression layers and script inventory.
 
 ## Deployment
 
@@ -163,8 +163,8 @@ Regression requires the eight business services, gateway, ops console and middle
 | [docs/README.md](docs/en/README.md) | Entry point and reading paths for all project docs |
 | [ROADMAP.md](ROADMAP.md) | Five Native roadmap, version matrix, risks and decision records |
 | [docs/03](docs/en/03-architecture.md) | Module topology, DDD layers, data flow, permission model |
-| [docs/23](<./docs/23-微服务底座操作指南.md>) | Service inventory, Nacos, gateway, tracing, Sentinel, Seata, least privilege |
-| [docs/27](<./docs/27-TLS 与零信任操作指南.md>) | Local CA, mTLS, SPIFFE, OPA, rotation and troubleshooting |
+| [docs/23](<./docs/en/23-microservice-foundation-guide.md>) | Service inventory, Nacos, gateway, tracing, Sentinel, Seata, least privilege |
+| [docs/27](<./docs/en/27-tls-zero-trust-guide.md>) | Local CA, mTLS, SPIFFE, OPA, rotation and troubleshooting |
 | [docs/11](docs/en/11-observability.md) | Metrics, logs, tracing, alerting, SLO and Grafana dashboards |
 | [docs/22](docs/en/22-ai-workbench-guide.md) | Model configuration, RAG, agents and knowledge graph |
 | [docs/25](docs/en/25-developer-cli-guide.md) | CLI installation, login, contexts, commands and security boundary |

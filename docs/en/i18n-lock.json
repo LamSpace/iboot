@@ -17,7 +17,7 @@
       "source": "docs/README.md",
       "en": "docs/en/README.md",
       "sourceSha256": "16ee15f6e60604a2d125c65ed45f36f927eacdde847cbd5149cbb41c9ce5b52e",
-      "enSha256": "964b45164fbde456785d66fbf35c6de7a81378af1dfd45b24e869c3a6a91cc66"
+      "enSha256": "9a677dccf61d026c7d0973cd37ce7594bc0d78a66af09f1395fe48b3b1e6aeb4"
     },
     {
       "source": "docs/02-技术栈.md",
@@ -162,12 +162,22 @@
       "en": "docs/en/28-tls-zero-trust-baseline.md",
       "sourceSha256": "5dd7f91301a3d63de7d4a3ebb5fc519d51219113dddb24ea1e7d215c0a0bbb24",
       "enSha256": "14d24a1d659eeb70b6721b85ee8fca89a12136d437798c4b37d0ae55c928df04"
+    },
+    {
+      "source": "docs/23-微服务底座操作指南.md",
+      "en": "docs/en/23-microservice-foundation-guide.md",
+      "sourceSha256": "ac2b9b452cb85231d0d5e83edc88c1688694925ac54205ab0e7adf23b918c875",
+      "enSha256": "29266f0f0c9b1d5e6a640227316a4370adaba699066a23df0c11d805452c7e16"
+    },
+    {
+      "source": "docs/27-TLS 与零信任操作指南.md",
+      "en": "docs/en/27-tls-zero-trust-guide.md",
+      "sourceSha256": "1986c32a9ac148bb7d6efdabd96c9f57843ee69029855713627b52aa1900076b",
+      "enSha256": "4f785d90638deb236ccb1bc0db2bfd051cc4a3683743ba85306f1b20549a4f36"
     }
   ],
   "pending": [
     "docker/README.md",
-    "docs/23-微服务底座操作指南.md",
-    "docs/27-TLS 与零信任操作指南.md",
     "docs/spike/README.md",
     "docs/spike/ai-1.1-spike-report.md",
     "docs/spike/ai-1.3-spike-report.md",
