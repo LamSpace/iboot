@@ -104,7 +104,7 @@ The full version matrix and selection rationale are in [docs/02](docs/en/02-tech
 - **Developer CLI**: authorization-code + PKCE login, multiple contexts, read-only queries, operational write commands, personal access tokens (PAT) and the `iboot api` escape hatch.
 - **Service governance**: route-level rate limiting at the gateway, cross-service circuit breaking and degradation, Nacos as the rule source, Sentinel dashboard, reliable approval-to-notification delivery.
 
-Module-level feature details are in [docs/04](docs/en/04-feature-modules.md); the AI workbench in [docs/22](<./docs/22-AI 工作台操作指南.md>); the CLI in [docs/25](<./docs/25-开发者 CLI 操作指南.md>).
+Module-level feature details are in [docs/04](docs/en/04-feature-modules.md); the AI workbench in [docs/22](docs/en/22-ai-workbench-guide.md); the CLI in [docs/25](docs/en/25-developer-cli-guide.md).
 
 ## Quick start
 
@@ -165,9 +165,9 @@ Regression requires the eight business services, gateway, ops console and middle
 | [docs/03](docs/en/03-architecture.md) | Module topology, DDD layers, data flow, permission model |
 | [docs/23](<./docs/23-微服务底座操作指南.md>) | Service inventory, Nacos, gateway, tracing, Sentinel, Seata, least privilege |
 | [docs/27](<./docs/27-TLS 与零信任操作指南.md>) | Local CA, mTLS, SPIFFE, OPA, rotation and troubleshooting |
-| [docs/11](docs/11-可观测性设计.md) | Metrics, logs, tracing, alerting, SLO and Grafana dashboards |
-| [docs/22](<./docs/22-AI 工作台操作指南.md>) | Model configuration, RAG, agents and knowledge graph |
-| [docs/25](<./docs/25-开发者 CLI 操作指南.md>) | CLI installation, login, contexts, commands and security boundary |
+| [docs/11](docs/en/11-observability.md) | Metrics, logs, tracing, alerting, SLO and Grafana dashboards |
+| [docs/22](docs/en/22-ai-workbench-guide.md) | Model configuration, RAG, agents and knowledge graph |
+| [docs/25](docs/en/25-developer-cli-guide.md) | CLI installation, login, contexts, commands and security boundary |
 | [openspec/specs](openspec/specs) | Capability contracts and change records |
 
 > Most linked documents are currently written in Chinese; the Chinese README is at [README.zh-CN.md](README.zh-CN.md).

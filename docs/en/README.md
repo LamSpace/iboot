@@ -17,7 +17,8 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | First contact with the project | [Project home](../../README.md) → [01 Project Overview](./01-project-overview.md) → [05 Quick Start](./05-quick-start.md) → [04 Feature Modules](./04-feature-modules.md) |
 | Architecture stance and next steps | [ROADMAP](../../ROADMAP.md) (Chinese) → [01 Project Overview](./01-project-overview.md) → [03 Architecture](./03-architecture.md) |
 | Backend development | [02 Tech Stack](./02-tech-stack.md) → [03 Architecture](./03-architecture.md) → [09 Backend Architecture](./09-backend-architecture.md) → [10 Backend Configuration](./10-backend-configuration.md) |
-| Operations and deployment | [08 Deployment Guide](./08-deployment.md) → [`docker/README.md`](../../docker/README.en.md) |
+| Operations and deployment | [08 Deployment Guide](./08-deployment.md) → [`docker/README.md`](../../docker/README.en.md) → [11 Observability](./11-observability.md) |
+| Command line and automation | [25 Developer CLI Guide](./25-developer-cli-guide.md) → [26 CI and PAT](./26-ci-and-pat.md) → [06 API Integration](./06-api-integration.md) |
 
 ## Documentation
 
@@ -47,12 +48,20 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | [17 Internationalization Design](./17-i18n-design.md) | Overall vue-i18n and MessageSource design |
 | [18 Internationalization Development Guide](./18-i18n-development-guide.md) | Translation key conventions, `t()` and `I18nUtil` usage |
 | [19 JavaDoc Standard](./19-javadoc-guide.md) | Java comment style, depth budget and review checklist |
+| [25 Developer CLI Guide](./25-developer-cli-guide.md) | CLI installation, login, contexts, read/write commands, exit codes and security boundary |
+| [26 CI and Personal Access Tokens](./26-ci-and-pat.md) | PAT issuance, GitHub Actions examples, rotation, revocation and permission snapshots |
 
 ### Operations
 
 | Document | Description |
 |---|---|
 | [08 Deployment Guide](./08-deployment.md) | Environment configuration, local deployment, containerization, production deployment and CI/CD |
+| [11 Observability](./11-observability.md) | Metrics, logs, alerting, SLO, Grafana dashboards and tracing |
+| [20 Notification Guide](./20-notification-guide.md) | In-app, email, DingTalk and SMS channels with failure retry |
+| [21 Backup and Restore Guide](./21-backup-restore-guide.md) | Enabling backups, encrypted storage, restore drills and troubleshooting |
+| [22 AI Workbench Guide](./22-ai-workbench-guide.md) | Model configuration, RAG, agents, knowledge graph and quota |
+| [24 SkyWalking vs. Tempo](./24-skywalking-tempo-comparison.md) | Auxiliary APM stack startup, dual-backend acceptance, agent overhead and selection conclusion |
+| [28 TLS and Zero Trust Baseline](./28-tls-zero-trust-baseline.md) | Current scope, cleared action items and registered exceptions (owner/trigger/review date) |
 
 ### Historical Evidence
 

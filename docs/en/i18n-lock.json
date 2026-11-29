@@ -17,7 +17,7 @@
       "source": "docs/README.md",
       "en": "docs/en/README.md",
       "sourceSha256": "16ee15f6e60604a2d125c65ed45f36f927eacdde847cbd5149cbb41c9ce5b52e",
-      "enSha256": "f8d242b3d17962741f17a763b5024a85c510da1caf2ceeb17bc3bb6d6c03dbae"
+      "enSha256": "964b45164fbde456785d66fbf35c6de7a81378af1dfd45b24e869c3a6a91cc66"
     },
     {
       "source": "docs/02-技术栈.md",
@@ -114,20 +114,60 @@
       "en": "docs/en/19-javadoc-guide.md",
       "sourceSha256": "e0eca237b45d702bd97ac434d3de1898d974eb0bec62b1edc4ce56493e7f90f8",
       "enSha256": "fba4ad058cfa6c55ba7dd0eebe7dd9364474fdcc4c3f69b696691e5552f73e74"
+    },
+    {
+      "source": "docs/11-可观测性设计.md",
+      "en": "docs/en/11-observability.md",
+      "sourceSha256": "ad40fdfc3664f23318e19eb752ea16b5b524f1a9fc6d0ab48c9df1ed54fee9ea",
+      "enSha256": "f77d56fcd25b587200c7315a67df8bf6895cffff09155a4d02eae01debd9b021"
+    },
+    {
+      "source": "docs/20-多渠道通知操作指南.md",
+      "en": "docs/en/20-notification-guide.md",
+      "sourceSha256": "70e505ef5a54534d8ff5ae8a3bc5d7be7addb5fb12c11e38928f09b01c6ceefb",
+      "enSha256": "3a8b9f42413ded3fee5b08e0b33a4c4c5a7cdf028fb70f2381c73ab1c2d14033"
+    },
+    {
+      "source": "docs/21-数据备份与恢复操作指南.md",
+      "en": "docs/en/21-backup-restore-guide.md",
+      "sourceSha256": "793b269afb255be8c89874ec54950f646a136e3371e2bde17d06211beaeedb0a",
+      "enSha256": "3773d9bacf0aca13ddb2fc3b89ba7867fc6edc772efd490d21c4bc33306821a9"
+    },
+    {
+      "source": "docs/22-AI 工作台操作指南.md",
+      "en": "docs/en/22-ai-workbench-guide.md",
+      "sourceSha256": "4a0e2d17a632cd8ce2316e7c2c501bfdbcd053f33f9631726ad72e61fe3d0c8f",
+      "enSha256": "992cc4aa12943392f21a619495261ebe80d15433e610dd47702ac5b63db890a9"
+    },
+    {
+      "source": "docs/24-SkyWalking 与 Tempo 对比实验.md",
+      "en": "docs/en/24-skywalking-tempo-comparison.md",
+      "sourceSha256": "7cf48a308df107707781a5393c720cffe9a7147b8076c929c84249e5d0838b94",
+      "enSha256": "d068a9067a2db3992f0a9bb027cb20cd0ac0355b6caa268c54c314c69111a7fe"
+    },
+    {
+      "source": "docs/25-开发者 CLI 操作指南.md",
+      "en": "docs/en/25-developer-cli-guide.md",
+      "sourceSha256": "14d04cd42a1595310e60b9041c5820a5094c0a2739c0e09dfacb497bd83dce8e",
+      "enSha256": "7f9e37c1d773996006790ade7a259d255034a403f1525ce4a7ec6d3c19e9b4eb"
+    },
+    {
+      "source": "docs/26-CI 与个人访问令牌.md",
+      "en": "docs/en/26-ci-and-pat.md",
+      "sourceSha256": "adaca174a0333b4e72a481ff7c79d814598bf692f38afb56316b81361d136f7b",
+      "enSha256": "d986cbcf14c2026787283d00e869c1aaf1e4865050ba89a23f3a663ea5eae2b2"
+    },
+    {
+      "source": "docs/28-TLS 与零信任当前基线与例外.md",
+      "en": "docs/en/28-tls-zero-trust-baseline.md",
+      "sourceSha256": "5dd7f91301a3d63de7d4a3ebb5fc519d51219113dddb24ea1e7d215c0a0bbb24",
+      "enSha256": "14d24a1d659eeb70b6721b85ee8fca89a12136d437798c4b37d0ae55c928df04"
     }
   ],
   "pending": [
     "docker/README.md",
-    "docs/11-可观测性设计.md",
-    "docs/20-多渠道通知操作指南.md",
-    "docs/21-数据备份与恢复操作指南.md",
-    "docs/22-AI 工作台操作指南.md",
     "docs/23-微服务底座操作指南.md",
-    "docs/24-SkyWalking 与 Tempo 对比实验.md",
-    "docs/25-开发者 CLI 操作指南.md",
-    "docs/26-CI 与个人访问令牌.md",
     "docs/27-TLS 与零信任操作指南.md",
-    "docs/28-TLS 与零信任当前基线与例外.md",
     "docs/spike/README.md",
     "docs/spike/ai-1.1-spike-report.md",
     "docs/spike/ai-1.3-spike-report.md",
