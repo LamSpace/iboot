@@ -1,0 +1,64 @@
+# SLO 录制规则：把短窗口的可用性与延迟比例固化，供看板与燃烧率告警复用。
+#
+# 口径：
+# - 可用性 = 非 5xx 请求数 / 总请求数；4xx 视为好请求。
+# - 延迟 = 耗时不超过 1s 的请求数 / 总请求数。
+# - 两者都排除 /actuator/** 自监控流量，避免抓取请求稀释业务信号。
+# - 28 天窗口由 Grafana 查询 Thanos 原始序列，不在这里录制。
+groups:
+  - name: slo
+    interval: 15s
+    rules:
+      - record: slo:availability:ratio1h
+        expr: |
+          1 - (
+            (
+              sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*", status=~"5.."}[1h]))
+              or
+              (0 * sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1h])))
+            )
+            /
+            sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1h]))
+          )
+
+      - record: slo:availability:ratio6h
+        expr: |
+          1 - (
+            (
+              sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*", status=~"5.."}[6h]))
+              or
+              (0 * sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[6h])))
+            )
+            /
+            sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[6h]))
+          )
+
+      - record: slo:availability:ratio1d
+        expr: |
+          1 - (
+            (
+              sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*", status=~"5.."}[1d]))
+              or
+              (0 * sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1d])))
+            )
+            /
+            sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1d]))
+          )
+
+      - record: slo:latency:ratio1h
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_bucket{application=~"iboot-(gateway|system)", uri!~".*actuator.*", le=~"1([.]0)?"}[1h]))
+          /
+          sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1h]))
+
+      - record: slo:latency:ratio6h
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_bucket{application=~"iboot-(gateway|system)", uri!~".*actuator.*", le=~"1([.]0)?"}[6h]))
+          /
+          sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[6h]))
+
+      - record: slo:latency:ratio1d
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_bucket{application=~"iboot-(gateway|system)", uri!~".*actuator.*", le=~"1([.]0)?"}[1d]))
+          /
+          sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1d]))

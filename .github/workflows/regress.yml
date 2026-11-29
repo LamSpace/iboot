@@ -25,6 +25,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: SLO 规则与看板静态检查
+        run: |
+          test -f docker/scripts/prometheus/rules/slo.yml
+          test -f docker/scripts/grafana/provisioning/dashboards/custom/iboot-slo-dashboard.json
+          python3 -m json.tool docker/scripts/grafana/provisioning/dashboards/custom/iboot-slo-dashboard.json > /dev/null
+          grep -q 'record: slo:availability:ratio1h' docker/scripts/prometheus/rules/slo.yml
+          grep -q 'record: slo:latency:ratio1h' docker/scripts/prometheus/rules/slo.yml
+
       - name: 路由覆盖（静态）
         run: bash scripts/regress/route-coverage.sh
 
@@ -53,6 +61,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - name: SLO 规则单元测试
+        run: |
+          docker run --rm --entrypoint promtool -v "$PWD/docker/scripts/prometheus:/etc/prometheus:ro" prom/prometheus:v3.16.0 check rules /etc/prometheus/rules/slo.yml
+          docker run --rm --entrypoint promtool -v "$PWD/docker/scripts/prometheus:/etc/prometheus:ro" prom/prometheus:v3.16.0 test rules /etc/prometheus/tests/slo_test.yml
 
       - uses: actions/setup-java@v4
         with:

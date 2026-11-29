@@ -100,6 +100,7 @@ CI 的 PR 任务只跑路由覆盖、构建与网关测试；定时 / 手动任�
 | 12i | `svid-refresh-schedule.sh` | SVID 刷新调度安装、幂等、检查/刷新路径、锁与指标。 |
 | 12j | `tls-rotate-svid.sh` | `tls-rotate` 在 Compose SVID 栈上的重启路径委托。 |
 | 12k | `tls-ca-orchestrate.sh` | 跨主机 checklist 顺序、dry-run、执行顺序、失败停止与巡检。 |
+| 12l | `slo.sh` | SLO 录制规则与看板供给，gateway/system 的短窗口 SLI 序列存在性。 |
 | 13 | `permission-matrix.sh` | 角色 × 接口 × 期望结果的权限边界矩阵。 |
 
 独立验收脚本（不在 `regress.sh` 主链路内）：

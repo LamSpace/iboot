@@ -1,7 +1,6 @@
 package com.iboot.system.infrastructure.filter;
 
 import com.iboot.system.common.util.MonitorUtils;
-import io.micrometer.core.instrument.Timer;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -14,7 +13,8 @@ import java.io.IOException;
 /**
  * 监控过滤器。
  *
- * <p>记录请求耗时和结果指标，作为拦截器之外的补充埋点。
+ * <p>按业务维度记录请求计数，作为拦截器之外的补充埋点。HTTP 耗时与状态指标由 Spring Boot
+ * 的标准 WebMvc 观测统一提供，本过滤器不再重复注册同名 Timer，避免标签集合冲突导致标准指标注册失败。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -28,7 +28,7 @@ public class MonitorFilter implements Filter {
 
     @Override
     /**
-     * 记录请求指标并继续过滤器链。
+     * 记录请求计数并继续过滤器链。
      *
      * @param request Servlet 请求
      * @param response Servlet 响应
@@ -45,32 +45,15 @@ public class MonitorFilter implements Filter {
         String method = httpRequest.getMethod();
         String uri = httpRequest.getRequestURI();
 
-        // 记录请求开始时间
-        long startTime = System.currentTimeMillis();
-
         try {
             // 执行请求
             chain.doFilter(request, response);
         } finally {
-            // 记录请求结束时间
-            long duration = System.currentTimeMillis() - startTime;
-
             // 记录请求指标
             String outcome = String.valueOf(httpResponse.getStatus()).startsWith("2") ? "SUCCESS" : "FAILURE";
 
             // 增加请求计数
             monitorUtils.incrementRequest(uri, method, outcome);
-
-            // 记录请求耗时
-            Timer.Sample sample = Timer.start(monitorUtils.getMeterRegistry());
-            if (sample != null && monitorUtils.getMeterRegistry() != null) {
-                sample.stop(Timer.builder("http.server.requests")
-                        .tag("method", method)
-                        .tag("uri", uri)
-                        .tag("status", String.valueOf(httpResponse.getStatus()))
-                        .tag("outcome", outcome)
-                        .register(monitorUtils.getMeterRegistry()));
-            }
         }
     }
 

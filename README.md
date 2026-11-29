@@ -47,7 +47,7 @@ Not just another admin panel: on a working management platform, it turns service
 | **Cloud Native** | Full local Compose environment, shared image template, one-command deployment | Helmfile + ACK, HPA, GitOps (Argo CD), GraalVM Native |
 | **Security Native** | OAuth2/OIDC + PKCE, mTLS/SPIFFE, OPA, per-service credentials, certificate rotation, CLI/PAT | Token Exchange (RFC 8693), multi-client sessions, WeChat Mini Program identity |
 | **Micro Service Native** | Business-service split, Nacos discovery, Sentinel governance, Seata AT/TCC, outbox + RocketMQ, contract/route regression | Consumer-driven contract tests, EventStorming boundary review, sharding |
-| **SRE Native** | Metrics, logs, tracing, alerting, backup and restore drills | SLI/SLO, burn-rate alerts, trace-log correlation, cost and elasticity visibility |
+| **SRE Native** | Metrics, logs, tracing, alerting, SLI/SLO with error budgets, backup and restore drills | Burn-rate alerts, trace-log correlation, cost and elasticity visibility |
 
 The full roadmap, trigger conditions, version matrix and risk register are in [ROADMAP](ROADMAP.md) (Chinese).
 
@@ -165,7 +165,7 @@ Regression requires the eight business services, gateway, ops console and middle
 | [docs/03](docs/03-架构设计.md) | Module topology, DDD layers, data flow, permission model |
 | [docs/23](<./docs/23-微服务底座操作指南.md>) | Service inventory, Nacos, gateway, tracing, Sentinel, Seata, least privilege |
 | [docs/27](<./docs/27-TLS 与零信任操作指南.md>) | Local CA, mTLS, SPIFFE, OPA, rotation and troubleshooting |
-| [docs/11](docs/11-可观测性设计.md) | Metrics, logs, tracing, alerting and Grafana dashboards |
+| [docs/11](docs/11-可观测性设计.md) | Metrics, logs, tracing, alerting, SLO and Grafana dashboards |
 | [docs/22](<./docs/22-AI 工作台操作指南.md>) | Model configuration, RAG, agents and knowledge graph |
 | [docs/25](<./docs/25-开发者 CLI 操作指南.md>) | CLI installation, login, contexts, commands and security boundary |
 | [openspec/specs](openspec/specs) | Capability contracts and change records |

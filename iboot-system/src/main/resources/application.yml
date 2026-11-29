@@ -201,6 +201,9 @@ management:
         business_process_duration: true
       percentiles:
         http.server.requests: 0.5, 0.95, 0.99
+      # 显式 SLO 桶，保证延迟 SLI 有精确的 1s 边界可用。
+      slo:
+        http.server.requests: 1s
     enable:
       jvm: true
       system: true

@@ -109,13 +109,4 @@ public class MonitorUtils {
         }
     }
 
-    /**
-     * 获取 Micrometer 注册表。
-     *
-     * @return 当前 {@link MeterRegistry}；未启用监控时为 {@code null}
-     */
-    public MeterRegistry getMeterRegistry() {
-        return meterRegistry;
-    }
-
 }
