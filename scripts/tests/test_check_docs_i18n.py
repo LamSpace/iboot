@@ -296,3 +296,16 @@ class PunctuationTests(unittest.TestCase):
             (root / "docs/en/01-project-overview.md").write_text(
                 EN + "\n[license](../../LICENSE)\n", encoding="utf-8")
             self.assertEqual(mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md"), [])
+
+
+class NonMarkdownLinkTests(unittest.TestCase):
+    def test_non_markdown_target_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = LinkTests().make(tmp)
+            (root / "db").mkdir()
+            (root / "db/V1.sql").write_text("select 1;\n", encoding="utf-8")
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[sql](../../db/V1.sql)\n", encoding="utf-8")
+            self.assertEqual(
+                mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md"),
+                [])
