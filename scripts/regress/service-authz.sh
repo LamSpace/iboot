@@ -18,6 +18,7 @@ SYSTEM="https://localhost:8080"
 GATEWAY="https://localhost:8088"
 OPS="https://localhost:8089"
 JOB="https://localhost:8085"
+AUTH="https://localhost:8083"
 INTERNAL_TOKEN="${IBOOT_SYSTEM_INTERNAL_TOKEN:-iboot-dev-internal-token}"
 BODY="$(mktemp)"
 SPIFFE_TMP=""
@@ -81,6 +82,10 @@ expect_status "门户访问系统服务 Actuator" 200 \
     "$(status_of portal_request "$SYSTEM/actuator/health")"
 expect_status "门户访问系统服务接口文档" 200 \
     "$(status_of portal_request "$SYSTEM/v3/api-docs")"
+expect_status "门户经网关访问模块 Druid 页面" 200 \
+    "$(status_of portal_request "$GATEWAY/console/iboot-auth/druid/index.html")"
+expect_status "门户经网关访问模块接口文档" 200 \
+    "$(status_of portal_request "$GATEWAY/console/iboot-auth/v3/api-docs")"
 expect_status "Prometheus 访问系统指标" 200 \
     "$(status_of client_request prometheus "$SYSTEM/actuator/prometheus")"
 expect_status "blackbox 访问系统健康检查" 200 \
@@ -118,6 +123,10 @@ expect_denied "文件服务不能访问系统内部额度" \
         "$SYSTEM/internal/leave/quota?userId=1&year=2026")"
 expect_denied "文件服务不能访问网关 Actuator" \
     "$(status_of svc_request iboot-file "$GATEWAY/actuator/health")"
+expect_denied "文件服务不能访问网关控制台通道" \
+    "$(status_of svc_request iboot-file "$GATEWAY/console/iboot-auth/druid/index.html")"
+expect_denied "门户不能直连业务模块 Druid" \
+    "$(status_of portal_request "$AUTH/druid/index.html")"
 
 if [ "${IBOOT_OPS_ENABLED:-true}" = "true" ]; then
     expect_denied "文件服务不能访问运维控制台 Actuator" \

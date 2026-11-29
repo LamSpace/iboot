@@ -158,6 +158,41 @@
         },
         "type": "object"
       },
+      "ConsoleCredentialResponse": {
+        "description": "控制台登录凭据响应",
+        "properties": {
+          "consoleId": {
+            "description": "控制台 id",
+            "type": "string"
+          },
+          "mode": {
+            "description": "展示模式",
+            "enum": [
+              "full",
+              "hint",
+              "none"
+            ],
+            "type": "string"
+          },
+          "password": {
+            "description": "登录密码；仅 full 模式返回",
+            "type": "string"
+          },
+          "passwordSource": {
+            "description": "密码来源",
+            "type": "string"
+          },
+          "username": {
+            "description": "登录账号",
+            "type": "string"
+          },
+          "usernameSource": {
+            "description": "账号来源",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "CreateUserRequest": {
         "description": "创建用户请求",
         "properties": {
@@ -1434,6 +1469,25 @@
           },
           "data": {
             "$ref": "#/components/schemas/ConfigResponse"
+          },
+          "message": {
+            "type": "string"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultConsoleCredentialResponse": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConsoleCredentialResponse"
           },
           "message": {
             "type": "string"
@@ -7765,6 +7819,88 @@
         "summary": "获取系统使用分析",
         "tags": [
           "统计分析"
+        ]
+      }
+    },
+    "/api/system/consoles/{consoleId}/credentials": {
+      "get": {
+        "description": "按控制台权限返回 full/hint/none 三种展示数据",
+        "operationId": "getCredentials",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "consoleId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Accept-Version",
+            "schema": {
+              "enum": [
+                "1"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultConsoleCredentialResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "500": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "查询控制台登录凭据",
+        "tags": [
+          "控制台入口"
         ]
       }
     },

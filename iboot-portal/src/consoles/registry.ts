@@ -22,6 +22,13 @@ import {
 export type ConsoleLinkMode = "direct" | "proxy";
 
 /**
+ * 控制台作用范围。
+ *
+ * <p>`service` 表示内容与实例无关；`instance` 表示页面只代表负载均衡命中的一个实例。
+ */
+export type ConsoleScope = "service" | "instance";
+
+/**
  * 控制台凭据类型。
  *
  * <p>`login` 表示需要登录并从凭据接口读取展示数据；`none` 表示无需登录。
@@ -55,7 +62,29 @@ export interface ConsoleDefinition {
   linkMode: ConsoleLinkMode;
   /** 凭据类型。 */
   credential: ConsoleCredentialKind;
+  /** 作用范围；实例级页面会提示只代表一个实例。 */
+  scope: ConsoleScope;
+  /** 可选的后端模块清单；存在多个时入口页展示模块选择器。 */
+  modules?: string[];
+  /** 模块选择后追加到基础路径的模板，`{module}` 会替换为服务名。 */
+  modulePath?: string;
 }
+
+/**
+ * 提供 Druid 与接口文档的后端模块。
+ *
+ * <p>与网关 `/console/{service}/**` 路由、`springdoc.swagger-ui.urls` 保持一致；
+ * `check:consoles` 会校验注册表与网关路由。
+ */
+export const consoleModules = [
+  "iboot-system",
+  "iboot-auth",
+  "iboot-file",
+  "iboot-job",
+  "iboot-monitor",
+  "iboot-notify",
+  "iboot-workflow",
+] as const;
 
 /**
  * 11 个原 iframe 控制台定义。
@@ -72,6 +101,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "https://localhost:8849/next/",
     linkMode: "direct",
     credential: "login",
+    scope: "service",
   },
   {
     id: "sentinel",
@@ -84,6 +114,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "https://localhost:8858",
     linkMode: "direct",
     credential: "login",
+    scope: "service",
   },
   {
     id: "kibana",
@@ -96,6 +127,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "https://localhost:5601",
     linkMode: "direct",
     credential: "login",
+    scope: "service",
   },
   {
     id: "grafana",
@@ -108,6 +140,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "https://localhost:3000",
     linkMode: "direct",
     credential: "login",
+    scope: "service",
   },
   {
     id: "prometheus",
@@ -120,6 +153,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "https://localhost:9090",
     linkMode: "direct",
     credential: "none",
+    scope: "service",
   },
   {
     id: "alertmanager",
@@ -132,6 +166,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "https://localhost:9093",
     linkMode: "direct",
     credential: "none",
+    scope: "service",
   },
   {
     id: "thanos",
@@ -144,6 +179,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "https://localhost:19192",
     linkMode: "direct",
     credential: "none",
+    scope: "service",
   },
   {
     id: "tempo",
@@ -156,6 +192,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "https://localhost:3000",
     linkMode: "direct",
     credential: "none",
+    scope: "service",
   },
   {
     id: "druid",
@@ -165,9 +202,12 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     icon: Coin,
     permission: "monitor:sql",
     urlKey: "sys.druid.monitor.url",
-    devDefault: "/druid/index.html",
+    devDefault: "/console",
     linkMode: "proxy",
     credential: "none",
+    scope: "instance",
+    modules: [...consoleModules],
+    modulePath: "/{module}/druid/index.html",
   },
   {
     id: "swagger",
@@ -180,6 +220,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "/swagger-ui/index.html",
     linkMode: "proxy",
     credential: "none",
+    scope: "service",
   },
   {
     id: "sba",
@@ -192,6 +233,7 @@ export const consoleDefinitions: ConsoleDefinition[] = [
     devDefault: "/sba",
     linkMode: "proxy",
     credential: "login",
+    scope: "service",
   },
 ];
 
@@ -209,6 +251,7 @@ export const siloConsoleDefinition: ConsoleDefinition = {
   devDefault: "https://localhost:9001",
   linkMode: "direct",
   credential: "login",
+  scope: "service",
 };
 
 const definitionsById = new Map<string, ConsoleDefinition>(

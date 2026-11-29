@@ -885,17 +885,19 @@ B5.2 解决了“调用方是谁”，B5.4 进一步限制“这个调用方能�
 | `/oauth2/jwks` | 全部 `iboot-*` 服务、网关、门户 |
 | `/oauth2/**`、`/.well-known/**`、`/login`、`/connect/**` | 网关、门户 |
 | `/sba/**`、`/instances/**`、`/applications/**` | 门户 |
-| `/druid/**`、Swagger/OpenAPI 路径 | 门户 |
+| `/druid/**` | 门户 |
+| Swagger/OpenAPI 路径（`/swagger-ui/**`、`/v3/api-docs/**` 等） | 门户、网关 |
 
 服务专属规则（`application.yml` 的 `extra-rules`，先于公共规则）：
 
 | 服务 | 规则 |
 |---|---|
-| system | `/internal/leave/quota/**` → workflow；`/api/auth/scope` → file/monitor/job/ai/gateway；`/api/user/**`、`/api/log/login/**`、`/api/dept/**`、`/api/menu/**`、`/api/role/**` → ai/gateway；`/api/**` → gateway |
-| notify | `/internal/notifications/**` → workflow；`/api/**` → gateway |
-| job | `/api/monitor/backup/**` → ai/gateway；`/api/**` → gateway |
-| file/monitor/workflow/auth/ai | `/api/**` → gateway |
-| gateway | `/api/**` → portal |
+| system | `/internal/leave/quota/**` → workflow；`/api/auth/scope` → file/monitor/job/ai/gateway；`/api/user/**`、`/api/log/login/**`、`/api/dept/**`、`/api/menu/**`、`/api/role/**` → ai/gateway；`/druid/**` → gateway；`/api/**` → gateway |
+| notify | `/internal/notifications/**` → workflow；`/druid/**` → gateway；`/api/**` → gateway |
+| job | `/api/monitor/backup/**` → ai/gateway；`/druid/**` → gateway；`/api/**` → gateway |
+| file/monitor/workflow/auth | `/druid/**` → gateway；`/api/**` → gateway |
+| ai | `/api/**` → gateway |
+| gateway | `/console/**` → portal；`/api/**` → portal |
 | ops | 无额外规则，依赖公共 `/sba`、`/actuator` |
 
 ### 20.3 开关与默认值
@@ -920,9 +922,10 @@ scripts/regress/regress.sh
 
 `service-authz.sh` 覆盖：
 
-- 允许：门户→网关、门户→Actuator/文档、Prometheus/blackbox→Actuator、SBA→Actuator、
+- 允许：门户→网关、门户→Actuator/文档、门户→网关控制台通道、Prometheus/blackbox→Actuator、SBA→Actuator、
   AI→system 用户接口、file→scope、workflow→internal；
-- 拒绝：file→网关 API、file→system 用户接口/Actuator/文档/internal、file→网关 Actuator。
+- 拒绝：file→网关 API、file→网关控制台通道、门户→模块 Druid、file→system 用户接口/Actuator/文档/internal、
+  file→网关 Actuator。
 
 ### 20.5 边界与回滚
 

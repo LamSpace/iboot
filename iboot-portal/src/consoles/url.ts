@@ -20,3 +20,18 @@ export function resolveConsoleUrl(raw: string, linkMode: ConsoleLinkMode): strin
   }
   return raw;
 }
+
+/**
+ * 把基础路径与模块模板拼成模块地址。
+ *
+ * <p>基础路径末尾的斜杠会被去掉，模板中的 `{module}` 替换为服务名，
+ * 例如 `/console` + `/{module}/druid/index.html` + `iboot-auth`。
+ *
+ * @param base 配置的基础路径
+ * @param template 模块模板
+ * @param module 后端模块服务名
+ * @returns 拼接后的模块地址
+ */
+export function buildModuleUrl(base: string, template: string, module: string): string {
+  return `${base.replace(/\/$/, "")}${template.replace("{module}", module)}`;
+}

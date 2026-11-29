@@ -1,5 +1,6 @@
 {
   "address": "Address",
+  "module": "Backend module",
   "username": "Username",
   "password": "Password",
   "username_source": "Username source",
@@ -12,6 +13,7 @@
   "retry": "Reload configuration",
   "debug_notice": "Development mode shows passwords directly. Switch to hint mode in production to show only the account and password source.",
   "proxy_notice": "This console is opened through the portal same-origin proxy, which presents the client certificate.",
+  "instance_notice": "This page shows one instance chosen by load balancing; use Grafana for aggregate metrics across replicas.",
   "credential_failed": "Failed to read credentials. Make sure the current account has access to this console.",
   "load_failed": "Failed to read the console configuration; the default address is used.",
   "not_configured": "Not configured",
@@ -59,12 +61,12 @@
     },
     "druid": {
       "title": "SQL Monitor (Druid)",
-      "description": "Inspect data sources, SQL and slow query statistics.",
+      "description": "Select a backend module and inspect its Druid data sources, SQL and slow query statistics.",
       "tag": "Database monitoring"
     },
     "swagger": {
       "title": "Swagger UI",
-      "description": "Browse the system service OpenAPI document and try endpoints.",
+      "description": "Browse every module's OpenAPI document in one place, switch modules in the page header and try endpoints.",
       "tag": "API docs"
     },
     "sba": {

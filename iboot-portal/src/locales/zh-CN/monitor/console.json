@@ -1,5 +1,6 @@
 {
   "address": "访问地址",
+  "module": "后端模块",
   "username": "登录账号",
   "password": "登录密码",
   "username_source": "账号来源",
@@ -12,6 +13,7 @@
   "retry": "重新读取配置",
   "debug_notice": "当前为开发调试模式，密码直接展示；正式部署请将凭据模式切换为 hint，只显示账号与密码来源。",
   "proxy_notice": "该控制台经门户同源代理打开，由代理出示客户端证书。",
+  "instance_notice": "该页面只代表负载均衡命中的一个实例；多副本的聚合指标请查看 Grafana。",
   "credential_failed": "凭据读取失败，请确认当前账号拥有该控制台权限。",
   "load_failed": "控制台配置读取失败，已使用默认地址。",
   "not_configured": "未配置",
@@ -59,12 +61,12 @@
     },
     "druid": {
       "title": "数据库监控（Druid）",
-      "description": "查看数据源、SQL 与慢查询统计。",
+      "description": "选择后端模块，查看该模块的 Druid 数据源、SQL 与慢查询统计。",
       "tag": "数据库监控"
     },
     "swagger": {
       "title": "Swagger UI",
-      "description": "浏览系统服务 OpenAPI 文档并调试接口。",
+      "description": "聚合查看各模块的 OpenAPI 文档，在页面顶部切换模块并调试接口。",
       "tag": "接口文档"
     },
     "sba": {

@@ -9,7 +9,7 @@ import {
   type ConsoleDefinition,
   type ConsoleLinkMode,
 } from "@/consoles/registry";
-import { resolveConsoleUrl } from "@/consoles/url";
+import { buildModuleUrl, resolveConsoleUrl } from "@/consoles/url";
 
 /**
  * 控制台入口页状态。
@@ -27,6 +27,8 @@ export function useConsoleEntry(
   const definition: ConsoleDefinition | undefined = getConsoleDefinition(consoleId);
   const url = ref(definition?.devDefault ?? "");
   const linkMode = ref<ConsoleLinkMode>(definition?.linkMode ?? "direct");
+  const modules = computed(() => definition?.modules ?? []);
+  const module = ref(modules.value[0] ?? "");
   const credential = ref<ConsoleCredential>({
     consoleId,
     mode: definition?.credential === "login" ? "hint" : "none",
@@ -78,7 +80,18 @@ export function useConsoleEntry(
     }
   }
 
-  const resolvedUrl = computed(() => resolveConsoleUrl(url.value, linkMode.value));
+  /**
+   * 按所选模块拼接后的原始地址；未配置模块清单时使用配置地址本身。
+   */
+  const rawUrl = computed(() => {
+    const template = definition?.modulePath;
+    if (!template || !module.value) {
+      return url.value;
+    }
+    return buildModuleUrl(url.value, template, module.value);
+  });
+
+  const resolvedUrl = computed(() => resolveConsoleUrl(rawUrl.value, linkMode.value));
 
   function open() {
     if (!resolvedUrl.value) {
@@ -99,6 +112,8 @@ export function useConsoleEntry(
     definition,
     url,
     linkMode,
+    modules,
+    module,
     credential,
     loading,
     configFailed,

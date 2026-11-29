@@ -685,6 +685,7 @@ start_backend() {
                 -u SYS_CONSOLE_GRAFANA_USERNAME -u SYS_CONSOLE_GRAFANA_PASSWORD
                 -u SYS_CONSOLE_SBA_USERNAME -u SYS_CONSOLE_SBA_PASSWORD
                 -u SYS_CONSOLE_SILO_USERNAME -u SYS_CONSOLE_SILO_PASSWORD
+                -u SYS_DRUID_MONITOR_URL
             )
             local short="${name#iboot-}" acct="iboot_${name#iboot-}" upper mysql_pw_var redis_pw_var nacos_pw_var
             upper="$(printf '%s' "$short" | tr '[:lower:]' '[:upper:]')"
@@ -785,6 +786,7 @@ start_backend() {
                         "SYS_CONSOLE_SBA_PASSWORD=${SYS_CONSOLE_SBA_PASSWORD:-${IBOOT_OPS_PASSWORD:-ops123}}"
                         "SYS_CONSOLE_SILO_USERNAME=${SYS_CONSOLE_SILO_USERNAME:-${SILO_ROOT_USER:-}}"
                         "SYS_CONSOLE_SILO_PASSWORD=${SYS_CONSOLE_SILO_PASSWORD:-${SILO_ROOT_PASSWORD:-}}"
+                        "SYS_DRUID_MONITOR_URL=${SYS_DRUID_MONITOR_URL:-/console}"
                     )
                     ;;
                 iboot-monitor)

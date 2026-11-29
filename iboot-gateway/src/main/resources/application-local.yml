@@ -79,3 +79,61 @@ spring:
               order: 100
               predicates:
                 - Path=/api/**
+
+            # 控制台通道：与 nacos profile 保持一致，去掉 /console/{service} 两段前缀后
+            # 把剩余的 /druid/** 或 /v3/api-docs 交给目标模块。
+            - id: console-system
+              uri: ${IBOOT_SYSTEM_URI:https://localhost:8080}
+              order: 200
+              predicates:
+                - Path=/console/iboot-system/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-auth
+              uri: ${IBOOT_AUTH_URI:https://localhost:8083}
+              order: 201
+              predicates:
+                - Path=/console/iboot-auth/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-file
+              uri: ${IBOOT_FILE_URI:https://localhost:8082}
+              order: 202
+              predicates:
+                - Path=/console/iboot-file/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-job
+              uri: ${IBOOT_JOB_URI:https://localhost:8085}
+              order: 203
+              predicates:
+                - Path=/console/iboot-job/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-monitor
+              uri: ${IBOOT_MONITOR_URI:https://localhost:8087}
+              order: 204
+              predicates:
+                - Path=/console/iboot-monitor/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-notify
+              uri: ${IBOOT_NOTIFY_URI:https://localhost:8084}
+              order: 205
+              predicates:
+                - Path=/console/iboot-notify/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-workflow
+              uri: ${IBOOT_WORKFLOW_URI:https://localhost:8086}
+              order: 206
+              predicates:
+                - Path=/console/iboot-workflow/**
+              filters:
+                - StripPrefix=2

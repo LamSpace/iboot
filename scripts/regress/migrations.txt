@@ -49,3 +49,7 @@
 # AI Agent 编排新增的外部接口，不属于服务搬家；以 admin 作为名义来源登记，
 # 使「凭空出现」的检查仍然生效（目标 ai 快照确实有这些路径）。
 /api/ai/agent admin ai done
+
+# 控制台凭据接口：门户入口页读取展示数据，属于系统域的新增接口，不属于服务搬家。
+# 同样以 admin 作为名义来源登记，保留「凭空出现」检查。
+/api/system/consoles admin system done

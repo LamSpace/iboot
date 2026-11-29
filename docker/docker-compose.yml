@@ -419,6 +419,8 @@ services:
       SYS_CONSOLE_SBA_PASSWORD: ${SYS_CONSOLE_SBA_PASSWORD:-${IBOOT_OPS_PASSWORD:-ops123}}
       SYS_CONSOLE_SILO_USERNAME: ${SYS_CONSOLE_SILO_USERNAME:-${SILO_ROOT_USER:-}}
       SYS_CONSOLE_SILO_PASSWORD: ${SYS_CONSOLE_SILO_PASSWORD:-${SILO_ROOT_PASSWORD:-}}
+      # Druid 入口只保存基础路径，门户按所选模块拼接 /console/{service}/druid/index.html
+      SYS_DRUID_MONITOR_URL: ${SYS_DRUID_MONITOR_URL:-/console}
     volumes:
       - ./certs/runtime:/certs:ro
       - ./certs/runtime/services/iboot-system.p12:/certs/client.p12:ro

@@ -61,6 +61,17 @@ spring:
       pool-prepared-statements: true
       max-pool-prepared-statement-per-connection-size: 20
       filters: stat,wall,slf4j
+      # 连接池控制台：经网关 /console/iboot-monitor/** 访问，mTLS 与服务间授权双重保护
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: '*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*'
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        reset-enable: false
+        allow:
+        deny:
   # 迁移脚本只作用于本服务 schema；跨 schema 的数据搬迁见 scripts/migrate/
   flyway:
     enabled: false
@@ -97,6 +108,8 @@ iboot:
   security:
     service-authorization:
       extra-rules:
+        - paths: ["/druid/**"]
+          callers: ["iboot-gateway"]
         - paths: ["/api/**"]
           callers: ["iboot-gateway"]
     whitelist:
@@ -109,6 +122,8 @@ iboot:
       - /swagger-resources/**
       - /webjars/**
       - /doc.html
+      # 监控：Druid 连接池页面由网关 /console/{service}/** 转发
+      - /druid/**
       - /actuator/**
       - /error
   # 数据权限范围：按注册中心服务名调用系统服务只读接口，失败关闭

@@ -26,6 +26,13 @@
         :title="t('monitor.console.credential_failed')"
       />
       <el-alert
+        v-if="definition.scope === 'instance'"
+        class="console-alert"
+        type="info"
+        :closable="false"
+        :title="t('monitor.console.instance_notice')"
+      />
+      <el-alert
         v-if="credential.mode === 'full'"
         class="console-alert"
         type="warning"
@@ -43,6 +50,15 @@
       <el-card shadow="never" class="console-card">
         <p class="console-description">{{ t(definition.descriptionKey) }}</p>
         <el-descriptions :column="1" border>
+          <el-descriptions-item
+            v-if="modules.length > 1"
+            :label="t('monitor.console.module')"
+          >
+            <el-select v-model="module" size="small" class="console-module-select">
+              <el-option v-for="item in modules" :key="item" :label="item" :value="item" />
+            </el-select>
+          </el-descriptions-item>
+
           <el-descriptions-item :label="t('monitor.console.address')">
             <span class="mono">{{ resolvedUrl }}</span>
             <el-button link type="primary" @click="copy(resolvedUrl)">
@@ -135,6 +151,8 @@ const {
   credentialFailed,
   resolvedUrl,
   linkMode,
+  modules,
+  module,
   open,
   reload,
 } = useConsoleEntry(props.consoleId, () => props.urlOverride);
@@ -243,6 +261,11 @@ async function copy(value?: string) {
   margin-right: 8px;
   font-family: var(--ib-font-mono, monospace);
   word-break: break-all;
+}
+
+.console-module-select {
+  width: 220px;
+  max-width: 100%;
 }
 
 .compact {
