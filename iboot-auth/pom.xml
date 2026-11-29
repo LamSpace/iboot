@@ -140,11 +140,34 @@
             <plugin>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-contract-maven-plugin</artifactId>
-                <extensions>true</extensions>
                 <configuration>
                     <testFramework>JUNIT5</testFramework>
                     <baseClassForTests>com.iboot.auth.contract.AuthContractBase</baseClassForTests>
                 </configuration>
+                <!-- 显式绑定，避免 extensions=true 把插件的 Resolver 依赖装入 Maven 核心。 -->
+                <executions>
+                    <execution>
+                        <id>convert-contracts</id>
+                        <phase>process-test-resources</phase>
+                        <goals>
+                            <goal>convert</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>generate-contract-tests</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>generateTests</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>generate-contract-stubs</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>generateStubs</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

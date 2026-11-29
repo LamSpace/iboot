@@ -51,7 +51,8 @@
 
 ### 5. 构建与 CI 编排
 
-- 根 `pom.xml`：新增 `spring-cloud-contract.version=5.0.3` 属性与 `spring-cloud-contract-maven-plugin` 的 `pluginManagement`；同时把 `io.rest-assured` 的 6 个构件显式提升到 `7.0.0`，覆盖 SCC BOM 的 5.5.6。模块只声明启用与基类映射。
+- 根 `pom.xml`：新增 `spring-cloud-contract.version=5.0.3` 属性与 `spring-cloud-contract-maven-plugin` 的 `pluginManagement`；同时把 `io.rest-assured` 的 6 个构件显式提升到 `7.0.0`，覆盖 SCC BOM 的 5.5.6。
+- 提供者模块显式绑定 `convert`（process-test-resources）、`generateTests`（generate-test-sources）与 `generateStubs`（package）三个 execution，**不使用 `extensions=true`**：扩展加载会把插件的 Maven Resolver 依赖装入 Maven 核心，在 CI 的 Maven 版本上触发 `BasicAuthCache` classloader 冲突；显式绑定同样会把 `stubs` 构件安装到本地仓库。
 - 提供者模块加 `spring-cloud-starter-contract-verifier`（test）；消费者模块加 `spring-cloud-starter-contract-stub-runner`（test）。
 - CI 在现有 `mvn -DskipTests install` 之后增加契约步骤：提供者必须 `clean test`（SCC 在“无需生成”的增量构建中不重新注册生成目录，会导致生成测试漏编译），消费者跑 `*ContractTest`；`install` 阶段已生成并安装 stubs，满足 `stubsMode=LOCAL`。
 - 消费者模块的 Surefire 显式传入 `maven.repo.local=${settings.localRepository}`，避免 stub-runner 回退到 `~/.m2/repository`。
@@ -68,6 +69,7 @@
 - **SCC 5.0.0 在 Maven 3.9.16 上不可用** → 使用同一 5.0 线的 5.0.3；已在 spike 中验证生成、stub 与运行均通过。
 - **RestAssured 5.5.6 与 Spring Framework 7 不兼容** → 根 POM 显式提升 `io.rest-assured` 构件到 7.0.0；生成的 MockMvc 测试 API 不变。
 - **生成测试在增量构建中被漏编译** → 提供者契约测试统一使用 `clean test`；CI 与本地命令一致。
+- **`extensions=true` 在 CI 触发 Maven 核心 classloader 冲突** → 改为显式绑定三个 goal；本地与 CI 均验证 `stubs` 构件正常安装。
 - **YAML 契约表达能力** → 断言只覆盖消费者依赖的字段与状态；复杂错误分支留在现有单元测试。
 - **stub 安装与 reactor 顺序** → CI 沿用两段式先 `install` 再跑测试；本地命令写进文档。
 - **网关 reactive 服务发现集成** → 现有测试已关闭 Nacos；若 `lb://` 无法解析到桩，退路是在测试内用 `StubRunner` 端口覆盖路由 URI，但仍保持契约桩为唯一响应来源。
