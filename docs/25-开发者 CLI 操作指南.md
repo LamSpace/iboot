@@ -1,5 +1,7 @@
 # 25-开发者 CLI 操作指南
 
+> 语言：[中文](./25-开发者 CLI 操作指南.md) · [English](./en/25-developer-cli-guide.md)
+
 > 适用版本：iBoot 1.0.0。CLI 是独立模块 `iboot-cli`，只经门户公开入口的 `/api/**`
 > （门户反代到网关）调用既有接口，不直连数据库，不进入 Docker/Helm 部署清单。
 

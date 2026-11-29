@@ -1,5 +1,7 @@
 # 24-SkyWalking 与 Tempo 对比实验
 
+> 语言：[中文](./24-SkyWalking 与 Tempo 对比实验.md) · [English](./en/24-skywalking-tempo-comparison.md)
+
 > 阶段 2 收尾的辅助实验，不替换 Tempo、不改变任何既有追踪契约。
 > 操作入口见 [docs/11 §11.13 SkyWalking 辅助对比栈](<./11-可观测性设计.md>)，排障见 [docs/23 §9.7](<./23-微服务底座操作指南.md>)。
 
