@@ -1,5 +1,7 @@
 # JavaDoc 规范
 
+> 语言：[中文](./19-JavaDoc 规范.md) · [English](./en/19-javadoc-guide.md)
+
 本文是 iBoot 后端 Java 代码的注释规范。`CLAUDE.md` 只保留硬性规则摘要，具体写法、正反例和评审清单以本文为准。
 
 ## 1. 目标

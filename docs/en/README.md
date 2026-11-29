@@ -42,6 +42,11 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | [12 Two-Level Cache Design](./12-two-level-cache.md) | Caffeine + Redis two-level cache and distributed consistency |
 | [13 CloudEvents Integration](./13-cloudevents.md) | CloudEvents 1.0 envelope, endpoint coverage and response examples |
 | [14 MapStruct Integration](./14-mapstruct.md) | Object mapping conventions and best practices |
+| [15 SSE Push Integration](./15-sse-push.md) | SSE push, cluster broadcast, reconnection and metrics |
+| [16 Virtual Threads Guide](./16-virtual-threads.md) | JDK 25 virtual thread principles, configuration and best practices |
+| [17 Internationalization Design](./17-i18n-design.md) | Overall vue-i18n and MessageSource design |
+| [18 Internationalization Development Guide](./18-i18n-development-guide.md) | Translation key conventions, `t()` and `I18nUtil` usage |
+| [19 JavaDoc Standard](./19-javadoc-guide.md) | Java comment style, depth budget and review checklist |
 
 ### Operations
 
