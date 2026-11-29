@@ -14,8 +14,9 @@ maintained by the documents in the tables below, so the same fact is not copied 
 
 | Scenario | Suggested order |
 |---|---|
-| First contact with the project | [Project home](../../README.md) → [01 Project Overview](./01-project-overview.md) → [05 Quick Start](./05-quick-start.md) |
-| Architecture stance and next steps | [ROADMAP](../../ROADMAP.md) (Chinese) → [01 Project Overview](./01-project-overview.md) |
+| First contact with the project | [Project home](../../README.md) → [01 Project Overview](./01-project-overview.md) → [05 Quick Start](./05-quick-start.md) → [04 Feature Modules](./04-feature-modules.md) |
+| Architecture stance and next steps | [ROADMAP](../../ROADMAP.md) (Chinese) → [01 Project Overview](./01-project-overview.md) → [03 Architecture](./03-architecture.md) |
+| Backend development | [02 Tech Stack](./02-tech-stack.md) → [03 Architecture](./03-architecture.md) |
 
 ## Documentation
 
@@ -24,6 +25,9 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | Document | Description |
 |---|---|
 | [01 Project Overview](./01-project-overview.md) | Project introduction, goals, technology rationale and business value |
+| [02 Tech Stack](./02-tech-stack.md) | Frontend/backend stack, databases and middleware, version matrix |
+| [03 Architecture](./03-architecture.md) | Module topology, DDD layers, data flow, permission model and caching |
+| [04 Feature Modules](./04-feature-modules.md) | System management, organization, messages, approvals, AI workbench and more |
 | [05 Quick Start](./05-quick-start.md) | Environment setup, local startup, frontend startup, database initialization, Docker deployment and troubleshooting |
 
 ### Development

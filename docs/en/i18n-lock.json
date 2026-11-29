@@ -17,14 +17,29 @@
       "source": "docs/README.md",
       "en": "docs/en/README.md",
       "sourceSha256": "16ee15f6e60604a2d125c65ed45f36f927eacdde847cbd5149cbb41c9ce5b52e",
-      "enSha256": "0b6ba8751327742b25b2c3c01f3e05867dec121c5076343b64df119b748e10dd"
+      "enSha256": "79e6559d845d6e90cfbaf9d19e2fc130cb246c6b212162665a069453a0f5772a"
+    },
+    {
+      "source": "docs/02-技术栈.md",
+      "en": "docs/en/02-tech-stack.md",
+      "sourceSha256": "b9a942b50453d2262c2ce68b84ee5426223ca4e95a62682b620af6787b217da3",
+      "enSha256": "35a3fb924e7cdd33757e73c9bedf8cc502ab5cd211069167f842903d98fa7911"
+    },
+    {
+      "source": "docs/03-架构设计.md",
+      "en": "docs/en/03-architecture.md",
+      "sourceSha256": "af35245933ef2b7cf0d962b1483bbe11a23f30008ec0dfed99b984e69bbc6854",
+      "enSha256": "0fec20e0968854051c7c1e4c63406c1d187efffeac939ee64b41e66629ebe9ba"
+    },
+    {
+      "source": "docs/04-功能模块.md",
+      "en": "docs/en/04-feature-modules.md",
+      "sourceSha256": "0382c8520b75db363d77fb82b87217a323b9e0430bdb21a2bfbfb01f15e586ff",
+      "enSha256": "dec21c9a1dfb4d26f4d04d51d82dd737e5da031ffa7470a3fa059151525f8f6b"
     }
   ],
   "pending": [
     "docker/README.md",
-    "docs/02-技术栈.md",
-    "docs/03-架构设计.md",
-    "docs/04-功能模块.md",
     "docs/06-API 集成.md",
     "docs/07-数据库设计.md",
     "docs/08-部署指南.md",
