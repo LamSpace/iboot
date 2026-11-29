@@ -60,7 +60,7 @@ class SchemaMigratorTest {
         MysqlDataSource dataSource = dataSource();
 
         MigrateResult first = migrateWithRetry(dataSource);
-        assertThat(first.migrationsExecuted).isEqualTo(18);
+        assertThat(first.migrationsExecuted).isEqualTo(20);
         assertThat(countTables(dataSource)).isEqualTo(82);
 
         MigrateResult second = migrateWithRetry(dataSource);
@@ -135,7 +135,12 @@ class SchemaMigratorTest {
                 + "AND config_value = 'hint'")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE config_key = 'sys.druid.monitor.url' "
-                + "AND config_value = '/druid/index.html'")).isEqualTo(1);
+                + "AND config_value = '/console'")).isEqualTo(1);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_message_template "
+                + "WHERE template_content LIKE '%$${%'")).isZero();
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_message_template "
+                + "WHERE template_code = 'APPROVAL_TODO' "
+                + "AND template_content LIKE '%${taskName}%'")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE config_key = 'sys.swagger.ui.url' "
                 + "AND config_value = '/swagger-ui/index.html'")).isEqualTo(1);

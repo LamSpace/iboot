@@ -80,3 +80,62 @@ spring:
               order: 100
               predicates:
                 - Path=/api/**
+
+            # 控制台通道：门户经 /console/{service}/** 访问各模块的 Druid 与接口文档。
+            # StripPrefix=2 去掉 /console/{service}，其余路径原样交给目标服务，
+            # 例如 /console/iboot-auth/druid/index.html -> /druid/index.html。
+            - id: console-system
+              uri: lb://iboot-system
+              order: 200
+              predicates:
+                - Path=/console/iboot-system/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-auth
+              uri: lb://iboot-auth
+              order: 201
+              predicates:
+                - Path=/console/iboot-auth/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-file
+              uri: lb://iboot-file
+              order: 202
+              predicates:
+                - Path=/console/iboot-file/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-job
+              uri: lb://iboot-job
+              order: 203
+              predicates:
+                - Path=/console/iboot-job/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-monitor
+              uri: lb://iboot-monitor
+              order: 204
+              predicates:
+                - Path=/console/iboot-monitor/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-notify
+              uri: lb://iboot-notify
+              order: 205
+              predicates:
+                - Path=/console/iboot-notify/**
+              filters:
+                - StripPrefix=2
+
+            - id: console-workflow
+              uri: lb://iboot-workflow
+              order: 206
+              predicates:
+                - Path=/console/iboot-workflow/**
+              filters:
+                - StripPrefix=2

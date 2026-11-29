@@ -63,6 +63,31 @@ for (const definition of [...definitions, silo]) {
   );
 }
 
+const consoleModules = registry.consoleModules ?? [];
+check(Array.isArray(consoleModules) && consoleModules.length === 7, "expected 7 console modules");
+
+const druidDefinition = definitions.find((definition) => definition.id === "druid");
+check(
+  JSON.stringify(druidDefinition?.modules ?? []) === JSON.stringify(consoleModules),
+  "druid console modules differ from consoleModules",
+);
+
+for (const profile of ["application-nacos.yml", "application-local.yml"]) {
+  const yaml = fs.readFileSync(
+    path.join(root, "../iboot-gateway/src/main/resources", profile),
+    "utf8",
+  );
+  const routed = new Set(
+    [...yaml.matchAll(/Path=\/console\/([a-z0-9-]+)\/\*\*/g)].map((match) => match[1]),
+  );
+  for (const module of consoleModules) {
+    check(routed.has(module), `${profile} missing console route for ${module}`);
+  }
+  for (const module of routed) {
+    check(consoleModules.includes(module), `${profile} has console route for unregistered module ${module}`);
+  }
+}
+
 if (failed) {
   process.exit(1);
 }

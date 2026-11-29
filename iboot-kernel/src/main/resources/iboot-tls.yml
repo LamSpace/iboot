@@ -59,6 +59,9 @@ iboot:
           callers: ["iboot-gateway", "iboot-portal"]
         - paths: ["/sba/**", "/instances/**", "/applications/**"]
           callers: ["iboot-portal"]
-        - paths: ["/druid/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
-                  "/v3/api-docs", "/v3/api-docs.yaml", "/swagger-resources/**", "/webjars/**", "/doc.html"]
+        - paths: ["/druid/**"]
           callers: ["iboot-portal"]
+        # 门户直接打开 Swagger UI；聚合文档的各模块地址由网关经 /console/{service}/** 转发。
+        - paths: ["/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**",
+                  "/v3/api-docs", "/v3/api-docs.yaml", "/swagger-resources/**", "/webjars/**", "/doc.html"]
+          callers: ["iboot-portal", "iboot-gateway"]

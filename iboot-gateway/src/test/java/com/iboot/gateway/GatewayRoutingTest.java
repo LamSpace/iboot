@@ -144,6 +144,33 @@ class GatewayRoutingTest {
     }
 
     /**
+     * 控制台通道按服务名路由，并剥离 /console/{service} 两段前缀。
+     */
+    @Test
+    void routesConsolePathsToModuleWithPrefixStripped() {
+        webTestClient().get().uri("/console/iboot-system/druid/index.html")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class)
+                .value(body -> assertThat(body).isEqualTo("system|/druid/index.html"));
+        webTestClient().get().uri("/console/iboot-notify/v3/api-docs")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class)
+                .value(body -> assertThat(body).isEqualTo("notify|/v3/api-docs"));
+    }
+
+    /**
+     * 未登记的服务名不会命中任何控制台路由。
+     */
+    @Test
+    void doesNotRouteUnknownConsoleService() {
+        webTestClient().get().uri("/console/iboot-unknown/druid/index.html")
+                .exchange()
+                .expectStatus().isNotFound();
+    }
+
+    /**
      * 跨域预检由网关应答，不转发到后端。
      */
     @Test

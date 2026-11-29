@@ -715,6 +715,28 @@ export function uploadFile(file) {
 - 返回内容去除 `Result` 外层包装、限制行数与字符数，并屏蔽密码、令牌等敏感字段；
 - `trigger_backup` 在未持有一次性授权时不发起下游请求。
 
+### 6.18.5 控制台通道（/console）
+
+门户的 Druid 与接口文档不走 `/api/**`，而是统一经网关的 `/console/{service}/**` 转发。网关按服务名
+路由到注册中心实例，并剥离 `/console/{service}` 两段前缀后把剩余路径原样交给目标服务：
+
+| 门户路径 | 目标服务路径 | 用途 |
+|---|---|---|
+| `/console/iboot-auth/druid/index.html` | `https://iboot-auth/druid/index.html` | 模块 Druid 连接池页面 |
+| `/console/iboot-auth/v3/api-docs` | `https://iboot-auth/v3/api-docs` | 模块 OpenAPI 文档 |
+
+约束：
+
+- 只登记七个模块：`iboot-system`、`iboot-auth`、`iboot-file`、`iboot-job`、`iboot-monitor`、`iboot-notify`、`iboot-workflow`；未登记的服务名不转发。
+- 网关的 `/console/**` 只允许门户证书；业务模块的 `/druid/**` 只允许网关证书。
+- Druid 页面使用相对资源路径，因此其 CSS、JS 与 JSON 接口同样落在 `/console/{service}/` 前缀下。
+- 接口文档在 `iboot-system` 的 `springdoc.swagger-ui.urls` 中聚合，浏览器仍从门户源加载，不需要直连模块端口。
+
+聚合文档入口为 `/swagger-ui/index.html`（由 `iboot-system` 提供），页面顶部的模块选择器来自
+`springdoc.swagger-ui.urls`，当前包含 `iboot-system`、`iboot-auth`、`iboot-file`、`iboot-job`、
+`iboot-monitor`、`iboot-notify`、`iboot-workflow` 七个模块，地址均为 `/console/{service}/v3/api-docs`。
+新增模块时同时更新网关路由、门户模块清单与这份 `urls` 列表。
+
 ## 数据格式
 
 ### 6.19 统一响应格式
@@ -1438,5 +1460,6 @@ public class SwaggerConfig {
 - **[10-后端配置详解](./10-后端配置详解.md)** - JWT 认证配置、Swagger/OpenAPI 配置详解
 
 **访问地址：**
-- Swagger UI: `https://localhost:8080/swagger-ui.html`（需客户端证书，或经门户入口）
-- API Docs: `https://localhost:8080/v3/api-docs`
+- 门户聚合文档（推荐）：`https://localhost:5173/swagger-ui/index.html`，页面顶部切换七个业务模块
+- 模块文档：经网关 `/console/{service}/v3/api-docs`
+- 直连 `https://localhost:8080/swagger-ui.html` 需客户端证书

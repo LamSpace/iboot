@@ -150,7 +150,22 @@ springdoc:
   swagger-ui:
     enabled: true
     path: /swagger-ui.html
-    url: /v3/api-docs
+    # 聚合文档：页面顶部切换模块，各模块文档经网关 /console/{service}/** 加载
+    urls:
+      - name: iboot-system
+        url: /console/iboot-system/v3/api-docs
+      - name: iboot-auth
+        url: /console/iboot-auth/v3/api-docs
+      - name: iboot-file
+        url: /console/iboot-file/v3/api-docs
+      - name: iboot-job
+        url: /console/iboot-job/v3/api-docs
+      - name: iboot-monitor
+        url: /console/iboot-monitor/v3/api-docs
+      - name: iboot-notify
+        url: /console/iboot-notify/v3/api-docs
+      - name: iboot-workflow
+        url: /console/iboot-workflow/v3/api-docs
     tags-sorter: alpha
     operations-sorter: alpha
   # 禁用缓存以便调试
@@ -261,6 +276,8 @@ iboot:
           callers: ["iboot-file", "iboot-monitor", "iboot-job", "iboot-ai", "iboot-gateway"]
         - paths: ["/api/user/**", "/api/log/login/**", "/api/dept/**", "/api/menu/**", "/api/role/**"]
           callers: ["iboot-ai", "iboot-gateway"]
+        - paths: ["/druid/**"]
+          callers: ["iboot-gateway"]
         - paths: ["/api/**"]
           callers: ["iboot-gateway"]
     whitelist:

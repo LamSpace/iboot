@@ -87,5 +87,8 @@ iboot:
   security:
     service-authorization:
       extra-rules:
+        # 控制台通道只对门户开放；浏览器始终只接触门户源
+        - paths: ["/console/**"]
+          callers: ["iboot-portal"]
         - paths: ["/api/**"]
           callers: ["iboot-portal"]

@@ -92,9 +92,10 @@ export default defineConfig(({ command }) => {
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/iboot\/ai/, '/api/ai'),
       },
-      // 受 mTLS 保护的系统服务控制台：新标签页经门户同源代理打开，代理出示客户端证书。
-      '/druid': {
-        target: systemTarget,
+      // 控制台通道：网关按 /console/{service}/** 路由并剥离两段前缀。
+      // 浏览器只接触门户源，客户端证书由代理出示。
+      '/console': {
+        target: gatewayTarget,
         changeOrigin: false,
         ws: true,
       },
