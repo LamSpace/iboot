@@ -1,5 +1,7 @@
 # 27-TLS 与零信任操作指南
 
+> 语言：[中文](./27-TLS 与零信任操作指南.md) · [English](./en/27-tls-zero-trust-guide.md)
+
 > 适用版本：iBoot 1.0.0。本文是本地 TLS 的唯一操作权威：证书生成、公开来源、
 > 客户端信任、验收、排障与回滚。B0 的实测结论见
 > [TLS 与零信任 Spike 报告](./spike/tls-zero-trust-spike-report.md)。

@@ -60,7 +60,9 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | [20 Notification Guide](./20-notification-guide.md) | In-app, email, DingTalk and SMS channels with failure retry |
 | [21 Backup and Restore Guide](./21-backup-restore-guide.md) | Enabling backups, encrypted storage, restore drills and troubleshooting |
 | [22 AI Workbench Guide](./22-ai-workbench-guide.md) | Model configuration, RAG, agents, knowledge graph and quota |
+| [23 Microservice Foundation Guide](./23-microservice-foundation-guide.md) | Regression baseline, Nacos, gateway, tracing, Sentinel, Seata, least privilege, OPA and SPIRE |
 | [24 SkyWalking vs. Tempo](./24-skywalking-tempo-comparison.md) | Auxiliary APM stack startup, dual-backend acceptance, agent overhead and selection conclusion |
+| [27 TLS and Zero Trust Guide](./27-tls-zero-trust-guide.md) | Local CA/certificates, public origins, client trust, mTLS, SPIFFE/OPA, acceptance, troubleshooting, rotation and rollback |
 | [28 TLS and Zero Trust Baseline](./28-tls-zero-trust-baseline.md) | Current scope, cleared action items and registered exceptions (owner/trigger/review date) |
 
 ### Historical Evidence
