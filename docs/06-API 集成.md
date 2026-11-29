@@ -1,5 +1,7 @@
 # 06-API 集成
 
+> 语言：[中文](./06-API 集成.md) · [English](./en/06-api-integration.md)
+
 ## 目录
 
 1. [API 设计规范](#api-设计规范)

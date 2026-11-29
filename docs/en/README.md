@@ -16,7 +16,7 @@ maintained by the documents in the tables below, so the same fact is not copied 
 |---|---|
 | First contact with the project | [Project home](../../README.md) → [01 Project Overview](./01-project-overview.md) → [05 Quick Start](./05-quick-start.md) → [04 Feature Modules](./04-feature-modules.md) |
 | Architecture stance and next steps | [ROADMAP](../../ROADMAP.md) (Chinese) → [01 Project Overview](./01-project-overview.md) → [03 Architecture](./03-architecture.md) |
-| Backend development | [02 Tech Stack](./02-tech-stack.md) → [03 Architecture](./03-architecture.md) |
+| Backend development | [02 Tech Stack](./02-tech-stack.md) → [03 Architecture](./03-architecture.md) → [09 Backend Architecture](./09-backend-architecture.md) → [10 Backend Configuration](./10-backend-configuration.md) |
 
 ## Documentation
 
@@ -32,7 +32,12 @@ maintained by the documents in the tables below, so the same fact is not copied 
 
 ### Development
 
-Translated documents are added here as each batch completes.
+| Document | Description |
+|---|---|
+| [06 API Integration](./06-api-integration.md) | API conventions, authentication, request wrappers, versioning and endpoint inventory |
+| [07 Database Design](./07-database-design.md) | Table structures, relationships, indexes, data dictionary and schema ownership |
+| [09 Backend Architecture](./09-backend-architecture.md) | DDD layers, core modules, security, caching, SSE, storage and search |
+| [10 Backend Configuration](./10-backend-configuration.md) | Data sources, Redis, MyBatis, Flyway, Quartz, JWT, Actuator and more |
 
 ### Operations
 
