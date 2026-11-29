@@ -17,7 +17,7 @@
       "source": "docs/README.md",
       "en": "docs/en/README.md",
       "sourceSha256": "16ee15f6e60604a2d125c65ed45f36f927eacdde847cbd5149cbb41c9ce5b52e",
-      "enSha256": "79e6559d845d6e90cfbaf9d19e2fc130cb246c6b212162665a069453a0f5772a"
+      "enSha256": "ddab1365c4080256ea10fd21b63d5a54933eda0c176cc31f5716d10eed611e49"
     },
     {
       "source": "docs/02-技术栈.md",
@@ -36,15 +36,35 @@
       "en": "docs/en/04-feature-modules.md",
       "sourceSha256": "0382c8520b75db363d77fb82b87217a323b9e0430bdb21a2bfbfb01f15e586ff",
       "enSha256": "dec21c9a1dfb4d26f4d04d51d82dd737e5da031ffa7470a3fa059151525f8f6b"
+    },
+    {
+      "source": "docs/06-API 集成.md",
+      "en": "docs/en/06-api-integration.md",
+      "sourceSha256": "054de823e30b0793833f940e82c4aa30668a5b0e4d8b9ab10abed3bf3300ede0",
+      "enSha256": "150673f076c5137557b16cd36e96aaac07f9e01e715a46174ad1e3a587b214e4"
+    },
+    {
+      "source": "docs/07-数据库设计.md",
+      "en": "docs/en/07-database-design.md",
+      "sourceSha256": "ca7bcbdb80a411ea4946fd1013257a56671f6f36635120f26b99ae88c8f9c37e",
+      "enSha256": "ef6e28aabb1c977c2b0c2c03e5525f4c6ccd0c0e40d1740816d749b3a809f0a9"
+    },
+    {
+      "source": "docs/09-后端技术架构详解.md",
+      "en": "docs/en/09-backend-architecture.md",
+      "sourceSha256": "8bfaea68cbb51703839da757263728bd0106759d6e753db09ac9b4309ba59866",
+      "enSha256": "7aa36bce4551cfdca78cb7b876eeed85985da2ddbdf664cf97d71acc903be507"
+    },
+    {
+      "source": "docs/10-后端配置详解.md",
+      "en": "docs/en/10-backend-configuration.md",
+      "sourceSha256": "833fef71f0ea05c52e59f61c4b79841a78938e999f262d9e5eb55230f5430f29",
+      "enSha256": "6ff36b67a9670f784680d9d836a0eba30b73247e44d23995c3baeafac36b0b4f"
     }
   ],
   "pending": [
     "docker/README.md",
-    "docs/06-API 集成.md",
-    "docs/07-数据库设计.md",
     "docs/08-部署指南.md",
-    "docs/09-后端技术架构详解.md",
-    "docs/10-后端配置详解.md",
     "docs/11-可观测性设计.md",
     "docs/12-二级缓存设计.md",
     "docs/13-CloudEvents 集成.md",

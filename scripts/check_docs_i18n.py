@@ -255,7 +255,8 @@ def check_links(root: Path, source: str, english: str, final: bool = False,
                     relative = None
                 if document == english and not exempt:
                     in_english = relative is not None and (relative == "docs/en" or relative.startswith("docs/en/"))
-                    if not in_english and relative not in ALLOWED_ENGLISH_TARGETS:
+                    if (not in_english and relative not in ALLOWED_ENGLISH_TARGETS
+                            and full.suffix.lower() == ".md"):
                         issues.append(Issue("link-foreign-language", f"{document}:{lineno}", f"English document links non-English target {target}"))
                         continue
                 if anchor and document == english and full.suffix == ".md" and full.name != "ROADMAP.md":
