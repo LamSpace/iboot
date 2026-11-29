@@ -17,7 +17,7 @@
       "source": "docs/README.md",
       "en": "docs/en/README.md",
       "sourceSha256": "16ee15f6e60604a2d125c65ed45f36f927eacdde847cbd5149cbb41c9ce5b52e",
-      "enSha256": "696a6095134012eb47f21b8673c15b20cff11832a676efb2f4eb8fcfded2885a"
+      "enSha256": "f8d242b3d17962741f17a763b5024a85c510da1caf2ceeb17bc3bb6d6c03dbae"
     },
     {
       "source": "docs/02-技术栈.md",
@@ -84,16 +84,41 @@
       "en": "docs/en/14-mapstruct.md",
       "sourceSha256": "744c7003eb750c5a09cadd9dff113dc441ae70e858d4b1851565d170b9f5c1f4",
       "enSha256": "5d2d4f0a0dfe4c31bda85017b9eca39bf29bee21734ea2bc4fac91dce7777efd"
+    },
+    {
+      "source": "docs/15-SSE 推送集成.md",
+      "en": "docs/en/15-sse-push.md",
+      "sourceSha256": "b1b53f6f783de6c4324ccc031e3d07ce049656652257cb97731f9ac1d5dd81e7",
+      "enSha256": "9d0adebe068440cace858eab120b6935f31eb89f784f08c0ce7a8b94ea55448d"
+    },
+    {
+      "source": "docs/16-虚拟线程指南.md",
+      "en": "docs/en/16-virtual-threads.md",
+      "sourceSha256": "6ee59e133c9dc8c6db9190d58676f3fa1cfb840d6fa0040c3f6563d400a42ac6",
+      "enSha256": "7b5cedff47e7c09142a71f6df59a93a485c2c7aa7557f3f5d46bd4c1b652e945"
+    },
+    {
+      "source": "docs/17-国际化设计.md",
+      "en": "docs/en/17-i18n-design.md",
+      "sourceSha256": "8006d9d0ace9c03ea0928c7c0e72a04a8d6a4515c1024965c083724e1d715743",
+      "enSha256": "505ae1f0b133a3c71593ca3b4a6ff5801f7616430cb3ad90bda213375c72226e"
+    },
+    {
+      "source": "docs/18-国际化开发指南.md",
+      "en": "docs/en/18-i18n-development-guide.md",
+      "sourceSha256": "d95b035846dfcf888e2544a52543872b18c9626ae8192cacf2c1ff3d05121e49",
+      "enSha256": "817d2b5b1cf6319aa4ba8c0c26dd2a383990acb55bcfa16b18e600ed2a539bfb"
+    },
+    {
+      "source": "docs/19-JavaDoc 规范.md",
+      "en": "docs/en/19-javadoc-guide.md",
+      "sourceSha256": "e0eca237b45d702bd97ac434d3de1898d974eb0bec62b1edc4ce56493e7f90f8",
+      "enSha256": "fba4ad058cfa6c55ba7dd0eebe7dd9364474fdcc4c3f69b696691e5552f73e74"
     }
   ],
   "pending": [
     "docker/README.md",
     "docs/11-可观测性设计.md",
-    "docs/15-SSE 推送集成.md",
-    "docs/16-虚拟线程指南.md",
-    "docs/17-国际化设计.md",
-    "docs/18-国际化开发指南.md",
-    "docs/19-JavaDoc 规范.md",
     "docs/20-多渠道通知操作指南.md",
     "docs/21-数据备份与恢复操作指南.md",
     "docs/22-AI 工作台操作指南.md",

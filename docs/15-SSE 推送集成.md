@@ -1,5 +1,7 @@
 # SSE 推送集成技术文档
 
+> 语言：[中文](./15-SSE 推送集成.md) · [English](./en/15-sse-push.md)
+
 > **服务归属（阶段 2）**：`/api/push/**` 已随消息中心迁至 `iboot-notify`（8084），
 > 网关的 `notify-sse` 路由保留 `response-timeout: -1` 与 `connect-timeout: 2000`。
 > 前端继续只访问网关 `/api/push/connect`，本文示例中的服务端地址按网关（8088）理解；
