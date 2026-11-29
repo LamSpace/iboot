@@ -12,6 +12,7 @@ import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 
 NAVIGATION_SOURCES = {"docs/README.md", "docs/spike/README.md"}
 CJK = re.compile(r"[一-鿿]")
@@ -179,7 +180,7 @@ def check_structure(root: Path, source: str, english: str) -> list[Issue]:
 
 
 def _urls(text: str) -> list[str]:
-    return [url.rstrip(".,;:!?") for url in URL.findall(text)]
+    return [url.rstrip(".,;:!?") for url in URL.findall(text) if "<" not in url]
 
 
 def check_tokens(root: Path, source: str, english: str) -> list[Issue]:
@@ -241,6 +242,7 @@ def check_links(root: Path, source: str, english: str, final: bool = False,
                 if re.match(r"^(https?://|mailto:|#)", target):
                     continue
                 path_part, _, anchor = target.partition("#")
+                path_part = unquote(path_part)
                 if not path_part:
                     continue
                 full = Path(os.path.normpath(str(document_path.parent / path_part)))

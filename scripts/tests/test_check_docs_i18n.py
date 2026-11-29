@@ -309,3 +309,29 @@ class NonMarkdownLinkTests(unittest.TestCase):
             self.assertEqual(
                 mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md"),
                 [])
+
+    def test_placeholder_url_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(
+                tmp,
+                zh=ZH + "\n访问 https://<公开来源>/.well-known/x 失败\n",
+                en=EN + "\nVisit https://<public-origin>/.well-known/x failed\n")
+            codes = [i.code for i in mod.check_tokens(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")]
+            self.assertNotIn("token-url", codes)
+
+
+class EncodedLinkTests(unittest.TestCase):
+    def test_percent_encoded_target_is_decoded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = LinkTests().make(tmp)
+            (root / "docs/27-TLS 与零信任操作指南.md").write_text("# 中文\n", encoding="utf-8")
+            (root / "docs/01-项目概述.md").write_text(
+                "# 中文\n\n> 语言：[中文](./01-项目概述.md) · [English](./en/01-project-overview.md)\n\n"
+                "[x](./27-TLS%20与零信任操作指南.md)\n", encoding="utf-8")
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[x](./27-tls-zero-trust-guide.md)\n", encoding="utf-8")
+            planned = {"docs/27-TLS 与零信任操作指南.md": "docs/en/27-tls-zero-trust-guide.md"}
+            self.assertEqual(
+                mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md",
+                                planned=planned),
+                [])
