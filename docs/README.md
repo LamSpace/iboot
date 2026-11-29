@@ -1,6 +1,6 @@
 # iBoot 项目文档
 
-> 语言：[English README](../README.md) · [中文 README](../README.zh-CN.md)
+> 语言：[中文](./README.md) · [English](./en/README.md)
 >
 > 2026-11-06：本目录由 `doc/` 重命名为 `docs/`。`openspec/changes/archive/` 中的旧
 > `doc/` 路径是历史记录，保持原样，不再回改。

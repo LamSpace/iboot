@@ -19,10 +19,12 @@ FENCE = re.compile(r"```([^\n`]*)\n(.*?)```", re.S)
 LANGUAGE_LINE = re.compile(r"^>\s*(语言：|Language:)\s*", re.M)
 VERSION = re.compile(r"(?<![0-9.])\d+\.\d+(?:\.\d+)*(?![0-9.])")
 NUMBER = re.compile(r"(?<![0-9.])\d{3,}(?![0-9.])")
-URL = re.compile(r"https?://[^\s)>\]]+")
+URL = re.compile(r"https?://[^\s)>\]`，。；、）】]+")
 INLINE_CODE = re.compile(r"`([^`\n]+)`")
 LINK = re.compile(r"\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+\"[^\"]*\")?\)")
-ALLOWED_ENGLISH_TARGETS = {"ROADMAP.md", "README.md", "docker/README.en.md", "scripts/README.en.md"}
+ALLOWED_ENGLISH_TARGETS = {
+    "ROADMAP.md", "README.md", "LICENSE", "docker/README.en.md", "scripts/README.en.md",
+}
 
 
 @dataclass(frozen=True)
@@ -176,6 +178,10 @@ def check_structure(root: Path, source: str, english: str) -> list[Issue]:
     return issues
 
 
+def _urls(text: str) -> list[str]:
+    return [url.rstrip(".,;:!?") for url in URL.findall(text)]
+
+
 def check_tokens(root: Path, source: str, english: str) -> list[Issue]:
     """Compare technical tokens that must survive translation unchanged."""
     if source in NAVIGATION_SOURCES:
@@ -187,7 +193,7 @@ def check_tokens(root: Path, source: str, english: str) -> list[Issue]:
     if not any(CJK.search(span) for span in zh_spans):
         if Counter(zh_spans) != Counter(en_spans):
             issues.append(Issue("token-inline-code", english, "inline code spans differ from the Chinese source"))
-    if Counter(URL.findall(zh_text)) != Counter(URL.findall(en_text)):
+    if Counter(_urls(zh_text)) != Counter(_urls(en_text)):
         issues.append(Issue("token-url", english, "external URLs differ from the Chinese source"))
     if Counter(VERSION.findall(zh_text)) != Counter(VERSION.findall(en_text)):
         issues.append(Issue("token-version", english, "version tokens differ from the Chinese source"))
@@ -213,10 +219,14 @@ def _anchors(text: str) -> set[str]:
     return anchors
 
 
-def check_links(root: Path, source: str, english: str) -> list[Issue]:
+def check_links(root: Path, source: str, english: str, final: bool = False,
+                planned: dict[str, str] | None = None) -> list[Issue]:
     """Check relative link targets and English-side language and anchor rules."""
     root = Path(root)
     issues: list[Issue] = []
+    planned_targets = {
+        Path(os.path.normpath(str(root / target))) for target in (planned or {}).values()
+    }
     for document in (source, english):
         document_path = root / document
         if not document_path.is_file():
@@ -235,6 +245,8 @@ def check_links(root: Path, source: str, english: str) -> list[Issue]:
                     continue
                 full = Path(os.path.normpath(str(document_path.parent / path_part)))
                 if not full.exists():
+                    if not final and full in planned_targets:
+                        continue
                     issues.append(Issue("link-missing", f"{document}:{lineno}", f"target {target} does not exist"))
                     continue
                 try:
@@ -268,7 +280,7 @@ def run(root: Path, final: bool = False) -> list[Issue]:
         else:
             issues.extend(check_structure(root, source, english))
         issues.extend(check_tokens(root, source, english))
-        issues.extend(check_links(root, source, english))
+        issues.extend(check_links(root, source, english, final=final, planned=lock.get("planned", {})))
     if final:
         for source in lock.get("pending", []):
             issues.append(Issue("pending-not-empty", source, "pending document is not translated yet"))

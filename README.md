@@ -131,7 +131,7 @@ bash scripts/dev-init.sh --frontend
 - Gateway health: <https://localhost:8088/actuator/health> (internal address, client certificate required)
 - Common flags: `--status`, `--stop` / `--down` / `--purge`, `--build`.
 
-Full startup, manual startup, database initialization and troubleshooting are in [docs/05](docs/05-快速开始.md); certificates and trust are in [docs/27](<./docs/27-TLS 与零信任操作指南.md>).
+Full startup, manual startup, database initialization and troubleshooting are in [docs/05](docs/en/05-quick-start.md); certificates and trust are in [docs/27](<./docs/27-TLS 与零信任操作指南.md>).
 
 ## Build, test and regression
 
@@ -160,7 +160,7 @@ Regression requires the eight business services, gateway, ops console and middle
 
 | Document | Content |
 |---|---|
-| [docs/README.md](docs/README.md) | Entry point and reading paths for all project docs |
+| [docs/README.md](docs/en/README.md) | Entry point and reading paths for all project docs |
 | [ROADMAP.md](ROADMAP.md) | Five Native roadmap, version matrix, risks and decision records |
 | [docs/03](docs/03-架构设计.md) | Module topology, DDD layers, data flow, permission model |
 | [docs/23](<./docs/23-微服务底座操作指南.md>) | Service inventory, Nacos, gateway, tracing, Sentinel, Seata, least privilege |

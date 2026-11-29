@@ -252,3 +252,47 @@ class CliTests(unittest.TestCase):
             lock = json.loads((root / "docs/en/i18n-lock.json").read_text(encoding="utf-8"))
             self.assertEqual(lock["pairs"][0]["sourceSha256"], mod.sha256_file(root / "docs/01-项目概述.md"))
             self.assertEqual(lock["pairs"][0]["enSha256"], mod.sha256_file(root / "docs/en/01-project-overview.md"))
+
+    def test_planned_english_target_is_allowed_until_final(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = LinkTests().make(tmp)
+            (root / "docs/en/02-tech-stack.md").unlink()
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[future](./02-tech-stack.md)\n", encoding="utf-8")
+            planned = {"docs/02-技术栈.md": "docs/en/02-tech-stack.md"}
+            self.assertEqual(
+                mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md",
+                                final=False, planned=planned),
+                [])
+            codes = [i.code for i in mod.check_links(
+                root, "docs/01-项目概述.md", "docs/en/01-project-overview.md",
+                final=True, planned=planned)]
+            self.assertIn("link-missing", codes)
+
+
+class PunctuationTests(unittest.TestCase):
+    def test_url_before_language_punctuation_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(
+                tmp,
+                zh=ZH + "\n见 `https://example.com/x`，如下\n",
+                en=EN + "\nSee `https://example.com/x`: below\n")
+            codes = [i.code for i in mod.check_tokens(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")]
+            self.assertNotIn("token-url", codes)
+
+    def test_url_before_period_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = StructureTests().make(
+                tmp,
+                zh=ZH + "\n访问 https://example.com/x。\n",
+                en=EN + "\nVisit https://example.com/x.\n")
+            codes = [i.code for i in mod.check_tokens(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md")]
+            self.assertNotIn("token-url", codes)
+
+    def test_license_target_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = LinkTests().make(tmp)
+            (root / "LICENSE").write_text("Apache-2.0\n", encoding="utf-8")
+            (root / "docs/en/01-project-overview.md").write_text(
+                EN + "\n[license](../../LICENSE)\n", encoding="utf-8")
+            self.assertEqual(mod.check_links(root, "docs/01-项目概述.md", "docs/en/01-project-overview.md"), [])
