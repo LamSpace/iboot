@@ -341,6 +341,12 @@
             <artifactId>testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 消费者驱动契约：提供者验证 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-contract-verifier</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- 阶段 2：注册中心与配置中心（版本由 SCA BOM 托管） -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
@@ -362,6 +368,16 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+            <plugin>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-contract-maven-plugin</artifactId>
+                <extensions>true</extensions>
+                <configuration>
+                    <testFramework>JUNIT5</testFramework>
+                    <baseClassForTests>com.iboot.system.contract.SystemContractBase</baseClassForTests>
+                </configuration>
             </plugin>
 
             <plugin>

@@ -93,6 +93,12 @@
             <artifactId>micrometer-observation-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 消费者驱动契约：网关路由到契约桩 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-contract-stub-runner</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -107,6 +113,8 @@
                 <configuration>
                     <systemPropertyVariables>
                         <spring.cloud.nacos.discovery.enabled>false</spring.cloud.nacos.discovery.enabled>
+                        <!-- 契约桩从 Maven 本地仓库解析；显式传递 settings 中的路径。 -->
+                        <maven.repo.local>${settings.localRepository}</maven.repo.local>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>

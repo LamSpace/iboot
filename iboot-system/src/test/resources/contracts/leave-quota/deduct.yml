@@ -1,0 +1,30 @@
+name: 扣减请假额度
+description: workflow 调 system 扣减额度时必须携带内部令牌与全局事务标识，并收到额度快照
+request:
+  method: POST
+  url: /internal/leave/quota/deduct
+  headers:
+    Content-Type: application/json
+    X-Internal-Token: test-internal-token
+    TX_XID: 127.0.0.1:8091:1
+  body:
+    requestId: leave-1
+    userId: 1
+    year: 2026
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    code: 200
+    data:
+      userId: 1
+      year: 2026
+      totalCount: 10
+      usedCount: 1
+      frozenCount: 0
+      remainingCount: 9
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*
