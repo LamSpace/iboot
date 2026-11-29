@@ -153,7 +153,7 @@ Regression requires the eight business services, gateway, ops console and middle
 
 ## Deployment
 
-- **Local full stack**: `scripts/docker-deploy.sh up` builds images and starts the Compose stack. Containers, ports, volumes and troubleshooting are in [`docker/README.md`](docker/README.md); environments and production guidance are in [docs/08](docs/08-部署指南.md).
+- **Local full stack**: `scripts/docker-deploy.sh up` builds images and starts the Compose stack. Containers, ports, volumes and troubleshooting are in [`docker/README.md`](docker/README.md); environments and production guidance are in [docs/08](docs/en/08-deployment.md).
 - **Cloud native (planned)**: Helmfile + ACK + HPA + Argo CD, with the same images and different values locally (Kind) and in the cloud (ACK). See [ROADMAP §5 Cloud Native](ROADMAP.md#cloud-native).
 
 ## Documentation map
