@@ -1,5 +1,7 @@
 # AI 1.1 Spike 报告
 
+> 语言：[中文](./ai-1.1-spike-report.md) · [English](../en/spike/ai-1.1-spike-report.md)
+
 > 对应变更：`openspec/changes/ai-1-1-spike`
 > 执行日期：2026-10-25
 > 执行方式：仓库外临时工程 `/tmp/iboot-ai-spike`，结论落定后删除；仓库只保留本报告。

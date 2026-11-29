@@ -1,5 +1,7 @@
 # Spike 报告索引
 
+> 语言：[中文](./README.md) · [English](../en/spike/README.md)
+
 本目录保存已归档变更的 Spike 报告，是选型与门禁结论的历史证据，不是当前操作指南。
 当前版本与配置以 `docs/02-技术栈.md`、`docs/23-微服务底座操作指南.md` 为准。
 

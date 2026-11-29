@@ -1,5 +1,7 @@
 # Flowable 8 Spike 报告
 
+> 语言：[中文](./flowable-8-spike-report.md) · [English](../en/spike/flowable-8-spike-report.md)
+
 > 对应变更：`openspec/changes/flowable-workflow-spike`
 > 执行日期：2026-10-21
 > 执行分支：`spike/flowable-workflow`（一次性验证分支，结论落定后删除）

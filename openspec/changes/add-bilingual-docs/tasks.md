@@ -8,5 +8,5 @@
 - [x] 6. B3b：15、16、17、18、19
 - [x] 7. B4a：11、20、21、22、24、25、26、28
 - [x] 8. B4b：23、27
-- [ ] 9. B5：spike 报告、docker 与 scripts README
+- [x] 9. B5：spike 报告、docker 与 scripts README
 - [ ] 10. 收尾：路由、全量校验、分支保护、归档 OpenSpec、删除临时设计

@@ -1,5 +1,7 @@
 # 阶段 2.0 门禁 Spike 报告
 
+> 语言：[中文](./microservice-2-0-spike-report.md) · [English](../en/spike/microservice-2-0-spike-report.md)
+
 > 对应变更：`openspec/changes/add-microservice-foundation`，任务组 2（2.0-A）与任务组 3（2.0-B）
 >
 > 门禁不过则不进入 2.1。本报告只记录实测结论，实施细节见 tasks.md。

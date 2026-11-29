@@ -77,7 +77,7 @@ iboot-portal ── /iboot/api ──▶ iboot-gateway :8088
 - The portal is the only public entry point and reverse-proxies `/iboot/api` to the gateway. Services find each other by Nacos service name and do not route through the gateway.
 - `iboot-ops`, the Sentinel dashboard and the Nacos/Sentinel consoles are side channels: same-origin proxying in development, internal-only in production.
 - All services share one database, `iboot`, but each table has exactly one owner. Read-only sharing is a long-term accepted mode; the contract is in [docs/23 §11.12](<./docs/en/23-microservice-foundation-guide.md>).
-- The authoritative service/port list is [docs/23 §8.1](<./docs/en/23-microservice-foundation-guide.md>); container and network boundaries are in [`docker/README.md`](docker/README.md).
+- The authoritative service/port list is [docs/23 §8.1](<./docs/en/23-microservice-foundation-guide.md>); container and network boundaries are in [`docker/README.md`](docker/README.en.md).
 
 ## Tech stack
 
@@ -149,11 +149,11 @@ bash scripts/regress/regress.sh
 bash scripts/regress/cli.sh
 ```
 
-Regression requires the eight business services, gateway, ops console and middleware to be running. Use `--refresh` only when interface changes are confirmed to be intentional. CI lives in `.github/workflows/regress.yml`. See [docs/23 §1](<./docs/en/23-microservice-foundation-guide.md>) and [`scripts/README.md`](scripts/README.md) for the regression layers and script inventory.
+Regression requires the eight business services, gateway, ops console and middleware to be running. Use `--refresh` only when interface changes are confirmed to be intentional. CI lives in `.github/workflows/regress.yml`. See [docs/23 §1](<./docs/en/23-microservice-foundation-guide.md>) and [`scripts/README.md`](scripts/README.en.md) for the regression layers and script inventory.
 
 ## Deployment
 
-- **Local full stack**: `scripts/docker-deploy.sh up` builds images and starts the Compose stack. Containers, ports, volumes and troubleshooting are in [`docker/README.md`](docker/README.md); environments and production guidance are in [docs/08](docs/en/08-deployment.md).
+- **Local full stack**: `scripts/docker-deploy.sh up` builds images and starts the Compose stack. Containers, ports, volumes and troubleshooting are in [`docker/README.md`](docker/README.en.md); environments and production guidance are in [docs/08](docs/en/08-deployment.md).
 - **Cloud native (planned)**: Helmfile + ACK + HPA + Argo CD, with the same images and different values locally (Kind) and in the cloud (ACK). See [ROADMAP §5 Cloud Native](ROADMAP.md#cloud-native).
 
 ## Documentation map
