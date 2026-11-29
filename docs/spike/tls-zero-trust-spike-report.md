@@ -1,5 +1,7 @@
 # TLS 与零信任 Spike 报告（B0）
 
+> 语言：[中文](./tls-zero-trust-spike-report.md) · [English](../en/spike/tls-zero-trust-spike-report.md)
+
 > **日期**：2026-11-20
 > **定位**：TLS 与零信任落地的 B0 前置验证。只回答“能不能做、坑在哪”，不产出生产代码。
 > **对应变更**：无。B0 不是 OpenSpec 变更；第一个可交付变更在 B1 启动时创建 `add-edge-tls`。

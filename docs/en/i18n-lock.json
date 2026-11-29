@@ -174,22 +174,81 @@
       "en": "docs/en/27-tls-zero-trust-guide.md",
       "sourceSha256": "1986c32a9ac148bb7d6efdabd96c9f57843ee69029855713627b52aa1900076b",
       "enSha256": "4f785d90638deb236ccb1bc0db2bfd051cc4a3683743ba85306f1b20549a4f36"
+    },
+    {
+      "source": "docs/spike/README.md",
+      "en": "docs/en/spike/README.md",
+      "sourceSha256": "93be30481428307cf341c48b21c70edce567f93cd3590b8ecfbd2a79de24d841",
+      "enSha256": "91163bc0fb329f9f36d4276dde934ac3e3fcea621e4ef479be2fb9e55c14d826"
+    },
+    {
+      "source": "docs/spike/graph-1.4-report.md",
+      "en": "docs/en/spike/graph-1.4-report.md",
+      "sourceSha256": "7dc3d0f3acfc69b1eb7eefae7262a5327ff253ba4888bc2706e05d59b4527828",
+      "enSha256": "51f25668f4838837bb223a6877f8417c45979ae80aa974d35d32b0400b098a84"
+    },
+    {
+      "source": "docs/spike/seata-2.5-spike-report.md",
+      "en": "docs/en/spike/seata-2.5-spike-report.md",
+      "sourceSha256": "cc92b7971757f3324404cdc9353cebe1d807e47bec59f35e52ed287bb06a0f59",
+      "enSha256": "6c9076722c02fe12d9b5ee771a973c57359f331a1afaacfd03ef74d166590515"
+    },
+    {
+      "source": "docs/spike/seata-tcc-spike-report.md",
+      "en": "docs/en/spike/seata-tcc-spike-report.md",
+      "sourceSha256": "1b62f6d528fa902e89f6f98ad087b17855191b52cc38f0a2b0b6e4ea79b1a512",
+      "enSha256": "c98693644c61d18f9d0b6fad87e0ae1cf187d52d87f3748944ff16c751cf344f"
+    },
+    {
+      "source": "docs/spike/flowable-8-spike-report.md",
+      "en": "docs/en/spike/flowable-8-spike-report.md",
+      "sourceSha256": "16d8e71ae032139126bac354342c914a89884edd33767b3607957d7488c019b5",
+      "enSha256": "62a88f615a63d27741526dd69813e5b8574fc21238607f070fbb705084d15023"
+    },
+    {
+      "source": "docs/spike/microservice-2-0-spike-report.md",
+      "en": "docs/en/spike/microservice-2-0-spike-report.md",
+      "sourceSha256": "a413183e0f745b41e146dc69c579120db66f2de40b8606c70d6870f877e2126f",
+      "enSha256": "3ba9d76a757ce5081dbf9f39b1b6d5b3dc5fc992078f3b491b601a3a497f00d6"
+    },
+    {
+      "source": "docs/spike/log-search-tls-spike-report.md",
+      "en": "docs/en/spike/log-search-tls-spike-report.md",
+      "sourceSha256": "b388861b1d345f70a4bf2b083c62dd316e8cd14c43ada5b5bf8b2d2f99baec40",
+      "enSha256": "3840108d1ef03b7f6fbfdf1e6e397d1c05dc652c48ffda4009419cc8eac70728"
+    },
+    {
+      "source": "docs/spike/ai-1.1-spike-report.md",
+      "en": "docs/en/spike/ai-1.1-spike-report.md",
+      "sourceSha256": "bc0ddd0f6747ef5014859699dad6e6da7c7ac696d31cdc81fd79283a65152b12",
+      "enSha256": "a0cd6f243ec610b9a906a782e60176ce8677418cd2190eb62bb851c5c6376ad9"
+    },
+    {
+      "source": "docs/spike/ai-1.3-spike-report.md",
+      "en": "docs/en/spike/ai-1.3-spike-report.md",
+      "sourceSha256": "b81d7abf97b7cc0ed51a809dab1579f4b64055f3c8cf5bd7260a753381e15143",
+      "enSha256": "e88225ae7f7926749de6f0d6954b5f6f7158dea0309e289a923c92af6365eb38"
+    },
+    {
+      "source": "docs/spike/tls-zero-trust-spike-report.md",
+      "en": "docs/en/spike/tls-zero-trust-spike-report.md",
+      "sourceSha256": "b95a4b5f7d5fedbbd57895b96624c07d57d210a2e72dd931d08a1918208b3d06",
+      "enSha256": "df9ae8b3282ef94427364c3d5357acc5403af28a414c07f6a19be40dd77bd439"
+    },
+    {
+      "source": "docker/README.md",
+      "en": "docker/README.en.md",
+      "sourceSha256": "96a43d26573bd31fce4b32c6ffa64e32e7185e3eaf31b6ac33edef5c5c78bfdf",
+      "enSha256": "4570258aa7c46fb5c4a01c09dc3aad37a97b7fff1a2552a298705e02f405121a"
+    },
+    {
+      "source": "scripts/README.md",
+      "en": "scripts/README.en.md",
+      "sourceSha256": "bed72ffb35272aa8a44ffab979c6bdb16d194569bfd668e4eec53480ad3b013a",
+      "enSha256": "f789cb07c1d395d08822ebef68aa50b164888b91889946b0b6a0461fa17697f6"
     }
   ],
-  "pending": [
-    "docker/README.md",
-    "docs/spike/README.md",
-    "docs/spike/ai-1.1-spike-report.md",
-    "docs/spike/ai-1.3-spike-report.md",
-    "docs/spike/flowable-8-spike-report.md",
-    "docs/spike/graph-1.4-report.md",
-    "docs/spike/log-search-tls-spike-report.md",
-    "docs/spike/microservice-2-0-spike-report.md",
-    "docs/spike/seata-2.5-spike-report.md",
-    "docs/spike/seata-tcc-spike-report.md",
-    "docs/spike/tls-zero-trust-spike-report.md",
-    "scripts/README.md"
-  ],
+  "pending": [],
   "planned": {
     "docs/01-项目概述.md": "docs/en/01-project-overview.md",
     "docs/02-技术栈.md": "docs/en/02-tech-stack.md",

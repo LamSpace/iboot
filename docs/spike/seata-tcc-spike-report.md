@@ -1,5 +1,7 @@
 # Seata TCC Spike 报告
 
+> 语言：[中文](./seata-tcc-spike-report.md) · [English](../en/spike/seata-tcc-spike-report.md)
+
 日期：2026-11-10
 
 ## 结论

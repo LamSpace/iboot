@@ -1,5 +1,7 @@
 # AI 1.3 Spike 报告（AgentScope Java 2.0.1）
 
+> 语言：[中文](./ai-1.3-spike-report.md) · [English](../en/spike/ai-1.3-spike-report.md)
+
 > 对应变更：`openspec/changes/add-agent-orchestration`
 > 执行日期：2026-10-28
 > 执行方式：`iboot-ai` 测试目录下的临时验证类，结论落定后删除；仓库只保留本报告。

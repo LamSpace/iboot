@@ -1,5 +1,7 @@
 # B3 日志与检索面 TLS Spike 报告
 
+> 语言：[中文](./log-search-tls-spike-report.md) · [English](../en/spike/log-search-tls-spike-report.md)
+
 日期：2026-11-21
 
 范围：Elasticsearch 9.5.5、Kafka 4.4.0、Logstash 9.5.5、Kibana 9.5.5、Grafana 13.2.6、elasticsearch-exporter v1.11.0、RocketMQ 5.5.0 Proxy。

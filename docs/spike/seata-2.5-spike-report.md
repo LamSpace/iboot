@@ -1,5 +1,7 @@
 # Seata 2.5.0 兼容性 Spike 报告
 
+> 语言：[中文](./seata-2.5-spike-report.md) · [English](../en/spike/seata-2.5-spike-report.md)
+
 > 日期：2026-11-09
 > 范围：`add-seata-at-leave-quota` 阶段 2 收尾的 spike 门禁
 > 结论：**GO**。AT 跨服务提交与回滚在 Java 25 + Boot 4 + Druid + 虚拟线程下可用；共享库的 resourceId 复用需要记录，拆库时必须唯一化。

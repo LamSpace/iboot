@@ -1,5 +1,7 @@
 # 知识图谱（1.4）验证报告
 
+> 语言：[中文](./graph-1.4-report.md) · [English](../en/spike/graph-1.4-report.md)
+
 > 记录日期：2026-10-28
 > 目标：确认 Neo4j 版本与 `iboot-ai` 技术栈兼容，并给出可复现的本地验证依据。
 

@@ -1,5 +1,7 @@
 # iBoot Docker 全栈部署
 
+> 语言：[中文](./README.md) · [English](./README.en.md)
+
 本目录的 `docker-compose.yml` 负责编排全部服务；构建与启动由仓库根目录的
 `scripts/docker-deploy.sh` 串联。整个流程从干净检出开始，只依赖 Docker 与镜像站，
 不需要宿主机预先生成 jar 或 dist。
