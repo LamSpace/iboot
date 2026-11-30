@@ -179,6 +179,20 @@ restart_tls_dependents() {
             "${compose[@]}" restart "$svc" >/dev/null 2>&1 || true
         fi
     done
+    # Thanos v0.42.5 的 clientconfig 把 CAFile 误写入 Cert 字段：rootCA.pem 内容变化后，
+    # sidecar 的 TLS 重载会永久失败（unable to use specified CA cert: none configured）
+    # 并变成 not-ready，Thanos 查询随之全空。必须在 bundle 落盘后重启 sidecar，
+    # 让它按新 CA 重新初始化；上游 main 分支已修复该字段。
+    if printf '%s\n' "${running[@]}" | grep -qx thanos-sidecar; then
+        # 等 Prometheus 重新就绪，避免 sidecar 启动时取不到 external labels 而反复重启。
+        for i in $(seq 1 30); do
+            if curl -sS --max-time 2 --cacert "$CA_BUNDLE" https://localhost:9090/-/ready >/dev/null 2>&1; then
+                break
+            fi
+            sleep 1
+        done
+        "${compose[@]}" restart thanos-sidecar >/dev/null 2>&1 || true
+    fi
 }
 
 setup() {
