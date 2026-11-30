@@ -322,6 +322,30 @@ jobs:
             echo "===== $c ====="
             docker logs --tail 100 "$c" 2>&1 || true
           done
+          echo '===== 可观测性运行时状态 ====='
+          # SLO 门禁依赖 Prometheus 规则、sidecar remote-read 与 Thanos 三层，失败时逐层留证。
+          CA="$PWD/docker/certs/ca/rootCA.pem"
+          echo '--- Prometheus 规则 ---'
+          curl -sS --cacert "$CA" https://localhost:9090/api/v1/rules 2>&1 | head -c 20000 || true
+          echo
+          echo '--- Prometheus 配置 ---'
+          curl -sS --cacert "$CA" https://localhost:9090/api/v1/status/config 2>&1 | head -c 5000 || true
+          echo
+          echo '--- 源指标计数 ---'
+          curl -sS --cacert "$CA" --get \
+            --data-urlencode 'query=count by (application) (http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"})' \
+            https://localhost:9090/api/v1/query 2>&1 || true
+          echo
+          echo '--- Thanos 中的 SLO 序列 ---'
+          curl -sS --cacert "$CA" --get \
+            --data-urlencode 'query={__name__=~"slo:(availability|latency):ratio1h"}' \
+            https://localhost:19192/api/v1/query 2>&1 || true
+          echo
+          docker inspect iboot-prometheus --format '{{json .Args}}' 2>/dev/null || true
+          for c in iboot-prometheus thanos-sidecar thanos-query; do
+            echo "===== $c ====="
+            docker logs --tail 200 "$c" 2>&1 || true
+          done
 
       # 快照与 diff 是契约漂移的唯一完整证据，失败时下载后可直接刷新 golden 基线。
       - name: 上传回归快照
