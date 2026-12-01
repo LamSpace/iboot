@@ -161,6 +161,12 @@
                         <configuration>
                             <testFramework>JUNIT5</testFramework>
                             <baseClassForTests>com.iboot.auth.contract.AuthContractBase</baseClassForTests>
+                            <baseClassMappings>
+                                <baseClassMapping>
+                                    <contractPackageRegex>.*oidc.*</contractPackageRegex>
+                                    <baseClassFQN>com.iboot.auth.contract.JwksContractBase</baseClassFQN>
+                                </baseClassMapping>
+                            </baseClassMappings>
                         </configuration>
                         <!-- 仅在该 profile 中加载 SCC 插件：插件 Realm 的 Maven Resolver
                              会污染后续模块的插件依赖解析（BasicAuthCache 类型冲突）。

@@ -34,6 +34,12 @@
 | `gateway` | `system` | `GET /api/auth/scope` | `iboot-system/src/test/resources/contracts/auth/scope.yml` |
 | `ai` / `monitor` / `file` / `job` | `system` | `GET /api/auth/scope` | `iboot-system/src/test/resources/contracts/auth/scope.yml` |
 | `gateway` | `auth` | `POST /api/auth/logout` | `iboot-auth/src/test/resources/contracts/auth/logout.yml` |
+| Resource servers (kernel) | `auth` | `GET /oauth2/jwks` | `iboot-auth/src/test/resources/contracts/oidc/jwks.yml` |
+| CLI | `auth` | `POST /api/auth/tokens` | `iboot-auth/src/test/resources/contracts/tokens/create.yml` |
+| CLI | `auth` | `GET /api/auth/tokens` | `iboot-auth/src/test/resources/contracts/tokens/list.yml` |
+| CLI | `auth` | `DELETE /api/auth/tokens/{id}` | `iboot-auth/src/test/resources/contracts/tokens/revoke.yml` |
+
+The JWKS contract uses a fixed test RSA key and asserts the fields resource servers rely on, such as `kid`, `n` and `e`; the kernel `JwkSetProvider` is the consumer. The CLI `GatewayClient` is the PAT consumer.
 
 `auth/scope.yml` is shared by the gateway and the four internal consumers. The contract does not match the `Accept-Version` header because internal clients do not send it; the gateway consumer test still sends it, and extra request headers do not affect stub matching.
 
@@ -51,7 +57,7 @@ The plugin generates provider tests into `target/generated-test-sources/contract
 
 ```bash
 mvn -Pcontract -pl iboot-system clean test -Dtest='Leave_quota*Test,AuthTest,AdminTest'
-mvn -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
+mvn -Pcontract -pl iboot-auth clean test -Dtest='AuthTest,OidcTest,TokensTest'
 mvn -Pcontract -pl iboot-monitor clean test -Dtest=Login_logTest
 mvn -Pcontract -pl iboot-job clean test -Dtest=BackupTest
 ```
@@ -63,6 +69,8 @@ Consumer tests load provider stubs from the Maven local repository, so first run
 ```bash
 mvn -pl iboot-ai,iboot-monitor,iboot-file,iboot-job test -Dtest='PermissionScopeContractTest'
 mvn -pl iboot-ai test -Dtest='AdminOrgSnapshotContractTest,AdminApiContractTest,JobApiContractTest'
+mvn -pl iboot-kernel test -Dtest=JwkSetProviderContractTest
+mvn -pl iboot-cli test -Dtest=PatContractTest
 mvn -pl iboot-workflow test -Dtest='HttpLeaveQuotaContractTest,HttpLeaveQuotaTransferContractTest'
 mvn -pl iboot-gateway test -Dtest='GatewayContractTest'
 ```

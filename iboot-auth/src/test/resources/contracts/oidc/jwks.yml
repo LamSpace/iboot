@@ -1,0 +1,21 @@
+name: 查询 JWKS
+description: 资源服务器拉取 auth 的公钥集，用 kid/n/e 验证自包含 JWT
+request:
+  method: GET
+  url: /oauth2/jwks
+response:
+  status: 200
+  headers:
+    Content-Type: application/json
+  body:
+    keys:
+      - kty: RSA
+        kid: test-kid
+        use: sig
+        alg: RS256
+        n: lkYOBxB7I3QCjY0eGaqu8SF1ZkeFcR3oFPBYhGV9BwTIsUPYYj2IfKyArjJYRrim8rlU_ChRMqlyo-XXk2mSN2CCVBtR72xoPxGXH1loTV0kkzPCVCzQFzMsj-xeMZ02etA2IO1aGwNg1z0m34eN0AeQeoNKsaticbSUMx_KpVrRw-BrUe_QKBhOltpQkA9MnktqEzB5UQsa8eEuP4PpLzH6r6__oUUWUw72bcnDTmxs5i_dEfyLzUhaVacMhkiTPWbnzKPSYoYF21fQuBBlMQ5f3d-ZUDAhmEiFMpOX_ie1pHhHnItyDpPa0dO3dzM5xbV08jnjMQrsxia5bYw5hQ
+        e: AQAB
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*
