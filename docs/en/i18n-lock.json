@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "69c1c383c6325b36415631f6af257f31cf1f9a50fb8ad5e6af630f3127c46086",
-      "enSha256": "a70e5dbae049f957c5cd0c9c48c98d091c6ee64949bb4eb5b3c267f3cf06cc85"
+      "sourceSha256": "b2fd604a7937d3d96690a20b48a0c9c61f75e1a5501767e7e8fa26504dcd2743",
+      "enSha256": "9ff8c7c1a2a8f93c0dca30fa3ba6060cdb30b3978dfa7ae3967ed3024ae11841"
     },
     {
       "source": "docs/zh/05-快速开始.md",
@@ -166,14 +166,14 @@
     {
       "source": "docs/zh/29-消费者驱动契约测试.md",
       "en": "docs/en/29-consumer-driven-contract-testing.md",
-      "sourceSha256": "41a948ff6c2b9d285934adac827ce8851366eb516a32d89f2ab2c9e803b2a343",
-      "enSha256": "798272c66b174996826f0218aa3a7bc5e961244df6495ceb4eb8db9162eec577"
+      "sourceSha256": "6be08f04568f7a06354bd2067d791f2958d59c5ce1fea395816e03694208e637",
+      "enSha256": "971277ca8de6f014254be5fb291e2311b90541da7ad3a73176c9abf6b8ce232d"
     },
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "956898fdfc7c748ba9574737880ef1b8a33fb3ddd2c3720df5d09f19f02802df",
-      "enSha256": "668b26078dd94b621efd1a26bb3e54e00b767bb0b514356e1ed5a4ac331210e4"
+      "sourceSha256": "5f40b435bf02b15d56184350c7d36c89caa8f33cbf28a6e20ce93be95fcbf18a",
+      "enSha256": "47c9be9bd83f9224fcc245bc3ddf91ed34f86a4339f5ed4c3a8fd8303fd8d9b6"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",

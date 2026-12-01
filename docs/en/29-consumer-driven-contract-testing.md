@@ -13,6 +13,7 @@
 - Contracts live in the same repository as the provider and are reviewed in the same change; breaking a contract fails the provider build instead of waiting for full-stack regression.
 - `workflow → notify` is an outbox + RocketMQ event and is out of scope here; message contracts are not covered by this page.
 - Full interface snapshots and runtime regression remain independent and are not replaced by this mechanism.
+- The current stage covers quota, data-scope, AI tools, JWKS, PAT and gateway authentication routes; OIDC token/portal, remaining gateway routes, message contracts, remote stub repositories and key rotation are explicit non-goals.
 
 ## 2. Service Edges and Contract Locations
 
@@ -29,8 +30,6 @@
 | `ai` | `monitor` | `GET /api/log/login/list` | `iboot-monitor/src/test/resources/contracts/login-log/login-list.yml` |
 | `ai` | `job` | `GET /api/monitor/backup/summary` | `iboot-job/src/test/resources/contracts/backup/summary.yml` |
 | `ai` | `job` | `POST /api/monitor/backup/records` | `iboot-job/src/test/resources/contracts/backup/trigger.yml` |
-
-`AdminApiContractTest` in `ai` covers both the system user list and the monitor login log; login logs are served by monitor, matching the gateway `/api/log/**` route.
 | `gateway` | `system` | `GET /api/auth/scope` | `iboot-system/src/test/resources/contracts/auth/scope.yml` |
 | `ai` / `monitor` / `file` / `job` | `system` | `GET /api/auth/scope` | `iboot-system/src/test/resources/contracts/auth/scope.yml` |
 | `gateway` | `auth` | `POST /api/auth/logout` | `iboot-auth/src/test/resources/contracts/auth/logout.yml` |
@@ -39,11 +38,13 @@
 | CLI | `auth` | `GET /api/auth/tokens` | `iboot-auth/src/test/resources/contracts/tokens/list.yml` |
 | CLI | `auth` | `DELETE /api/auth/tokens/{id}` | `iboot-auth/src/test/resources/contracts/tokens/revoke.yml` |
 
+`AdminApiContractTest` in `ai` covers both the system user list and the monitor login log; login logs are served by monitor, matching the gateway `/api/log/**` route.
+
 The JWKS contract uses a fixed test RSA key and asserts the fields resource servers rely on, such as `kid`, `n` and `e`; the kernel `JwkSetProvider` is the consumer. The CLI `GatewayClient` is the PAT consumer.
 
 `auth/scope.yml` is shared by the gateway and the four internal consumers. The contract does not match the `Accept-Version` header because internal clients do not send it; the gateway consumer test still sends it, and extra request headers do not affect stub matching.
 
-The provider base classes are `SystemContractBase` and `AuthContractBase`; both use `@WebMvcTest` to wire controllers and mock application services.
+The provider base classes are `SystemContractBase`, `AuthContractBase`, `JwksContractBase`, `MonitorContractBase` and `JobContractBase`; controllers are wired with `@WebMvcTest` and application services are mocked. JWKS uses a minimal authorization-server configuration without a database or Redis.
 
 ## 3. Toolchain and Versions
 
@@ -75,7 +76,7 @@ mvn -pl iboot-workflow test -Dtest='HttpLeaveQuotaContractTest,HttpLeaveQuotaTra
 mvn -pl iboot-gateway test -Dtest='GatewayContractTest'
 ```
 
-The four scope consumers and workflow all call stubs through real client code; each module asserts only the fields it parses and never copies a response body. The transfer contract asserts only the success response; authentication failures, missing global transactions and insufficient quota are covered by `HttpLeaveQuotaTransferClientTest`.
+The scope consumers, AI tools, JWKS, CLI PAT and workflow all call stubs through real client code; each module asserts only the fields it parses and never copies a response body. The transfer and PAT contracts assert only success responses; error branches are covered by their unit tests.
 
 ## 6. Adding a Contract
 
@@ -98,8 +99,8 @@ response:
 
 ## 7. Continuous Integration
 
-- The PR job in `regress.yml` runs the default `mvn -DskipTests install`, warms Surefire/JUnit dependencies with two existing tests, then installs stubs with `-Pcontract` and runs provider contract tests, `PermissionScopeContractTest` (ai/monitor/file/job), and the workflow quota and transfer consumer tests.
-- The gateway contract test is part of the existing `mvn -pl iboot-gateway test` step.
+- The PR job in `regress.yml` runs the default `mvn -DskipTests install`, warms the existing system/auth/monitor/job/kernel tests, then installs the four providers' stubs with `-Pcontract`.
+- Provider tests cover system, auth (including JWKS and PAT), monitor and job; consumer tests cover scope, AI tools, JWKS, CLI PAT, workflow and gateway.
 - Any contract failure blocks the merge.
 
 ## 8. Troubleshooting
@@ -107,6 +108,8 @@ response:
 - `No tests matching pattern`: provider tests must run with `clean`; incremental builds do not re-register the generated directory.
 - `StubNotFoundException`: install the stubs first and confirm Surefire passes `maven.repo.local` to the test JVM.
 - `NoSuchMethodError: MockHttpServletRequestBuilder.header`: RestAssured is still `5.x`; verify dependency management overrides it to `7.0.0`.
+- After changing a contract, install stubs with `clean`: `mvn -Pcontract -pl <provider> clean install -DskipTests`. A non-clean `convert` can keep the old stub, so consumers keep matching the old response.
+- `iboot-auth/src/test/resources/jwks/test-rsa-key.json` is a test-only private key and must never be reused in a deployment; if a security scan flags it, treat it as a test-key exception. The JWKS contract locks a single key; key rotation is outside its assertions.
 - On a contract failure, inspect the differing field first: `Content-Type` may include `charset`, and `Result` fields `message` and `timestamp` are outside the asserted contract.
 
 ## 9. Maintenance Rules
@@ -114,4 +117,37 @@ response:
 - When a consumer starts relying on a new field, update the contract, the consumer test and the provider implementation in the same PR.
 - Do not encode the full interface structure in contracts; structural snapshots remain with `api-contract-regression`.
 - Contracts live in provider modules; consumers do not copy response bodies.
+- After a contract change, run `clean install` in the provider module to refresh stubs before running consumer tests.
+- Test private keys are for contract tests only; never commit production keys or real tokens.
+- The current stage is closed; new edges or OIDC/portal contracts need a new change.
 - Update the Micro Service Native status in [ROADMAP](../../ROADMAP.md) when the change is complete.
+
+## 10. Stage Closeout and Known Gaps
+
+**Conclusion**: SCC integration is closed for the current stage. Every planned edge has a provider contract and consumer test; `openspec list` has no active changes. New edges or OIDC/portal contracts need a new change.
+
+### 10.1 Explicitly Uncovered Edges
+
+| Edge | Status | Reason / recommendation |
+|---|---|---|
+| Portal/resource servers → auth OIDC token (`/oauth2/token`, `.well-known`) | Uncovered | The portal is a TypeScript consumer; provider tests need the full authorization-server context, so treat it as a separate change |
+| Remaining gateway routes to file/notify/workflow/monitor/job/ai/push | Uncovered | Low value; `api-contract-regression` already covers routing |
+| `auth` `/api/auth/register` | Uncovered | No known in-repository consumer; not needed under CDCT |
+| CLI logout and portal OIDC flow | Not directly covered | Approximated by gateway routing tests and the auth logout contract; strict CDCT would add consumer tests |
+| `workflow → notify` | Uncovered | Outbox + RocketMQ event, not HTTP; no Spring Cloud Stream binder today, so no message contract |
+
+### 10.2 Engineering Trade-offs and Maintenance
+
+- Provider tests require `clean`: incremental builds do not re-register the generated test directory.
+- After a contract change, install stubs with `clean install`; a non-clean `convert` can keep the old stub.
+- SCC plugin Realm workaround: the `contract` profile plus CI pre-warming remains a workaround and is fragile on fresh repositories.
+- Stubs live only in the local repository: `LOCAL` is enough in this monorepo; there is no remote stub repository or contract-version policy for independent releases.
+- Only success paths are asserted: 401/403/400/409 branches are covered by unit tests; this is a deliberate boundary.
+- The JWKS test private key is test-only; the contract locks a single key and does not assert key rotation.
+- Contracts assert what consumers actually read; full structure is owned by `api-contract-regression`.
+
+### 10.3 Recommendations
+
+- To extend further, prioritize OIDC token/portal, then fix the clean/pre-warm trade-off.
+- Do not invest in remaining gateway routes or message contracts.
+- The next Micro Service Native item is M2 EventStorming boundary review.
