@@ -12,7 +12,7 @@
 
 ## 3. 持续集成与文档
 
-- [ ] 3.1 更新 `.github/workflows/regress.yml`：提供者步骤 auth 过滤加入 `OidcTest`；在契约阶段前预热 kernel 的 `JwkSetProviderTest`；新增 kernel 消费者步骤 `-pl iboot-kernel test -Dtest=JwkSetProviderContractTest`；验证：在本地按 CI 顺序执行这些命令全部通过，PR 上的 regress 检查通过。
+- [x] 3.1 更新 `.github/workflows/regress.yml`：提供者步骤 auth 过滤加入 `OidcTest`；在契约阶段前预热 kernel 的 `JwkSetProviderTest`；新增 kernel 消费者步骤 `-pl iboot-kernel test -Dtest=JwkSetProviderContractTest`；验证：在本地按 CI 顺序执行这些命令全部通过，PR 上的 regress 检查通过。
 - [x] 3.2 更新文档 29 中英版：增加 auth → 资源服务器的 JWKS 边、提供者/消费者命令；在 `ROADMAP.md` 的 M1 契约测试状态中补充 JWKS；同步 i18n 锁；验证：`python3 scripts/check_docs_i18n.py` 通过。
 
 ## 4. 集成验证
