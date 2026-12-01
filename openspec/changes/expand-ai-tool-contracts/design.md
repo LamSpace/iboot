@@ -51,7 +51,7 @@
   - `admin/role-list.yml`：断言 `data.data` 行字段与 `data.total`。
   - `admin/role-detail.yml`：`GET /api/role/5`，断言 `data.data.menuIds` 与 `data.data.deptIds`。
 - monitor：
-  - `log/login-list.yml`：`GET /api/log/login/list`，断言分页信封与登录日志字段。
+  - `login-log/login-list.yml`：`GET /api/log/login/list`，断言分页信封与登录日志字段。
 - job：
   - `backup/summary.yml`：`GET /api/monitor/backup/summary`。
   - `backup/trigger.yml`：`POST /api/monitor/backup/records`。
@@ -77,7 +77,7 @@
 ### CI 安装四个桩并预热 monitor/job
 
 - `-Pcontract -pl iboot-system,iboot-auth,iboot-monitor,iboot-job -DskipTests install`。
-- 提供者测试：system 过滤加入 `AdminTest`；monitor 跑 `LogTest`；job 跑 `BackupTest`，均带 `clean`。
+- 提供者测试：system 过滤加入 `AdminTest`；monitor 跑 `Login_logTest`；job 跑 `BackupTest`，均带 `clean`。
 - 在 `-Pcontract` 之前用既有控制器测试预热 monitor/job 的 Surefire/JUnit 依赖，避免 fresh CI 的插件 Realm transport 冲突。
 - AI 消费者测试：`mvn -B -pl iboot-ai test -Dtest='AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest'`。
 

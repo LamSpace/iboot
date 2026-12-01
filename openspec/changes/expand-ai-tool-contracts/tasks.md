@@ -15,8 +15,8 @@
 
 ## 3. monitor 登录日志契约
 
-- [x] 3.1 在 `iboot-monitor/pom.xml` 增加 `spring-cloud-starter-contract-verifier` 测试依赖与 `contract` profile；新增 `MonitorContractBase`（`LogController`，Mock 登录/操作/运行日志应用服务，不启用方法安全）；验证：`mvn -s /home/lam/repo/settings.xml -Pcontract -pl iboot-monitor clean test -Dtest=LogTest` 在契约加入后通过。
-- [x] 3.2 新增 `iboot-monitor/src/test/resources/contracts/log/login-list.yml`，断言分页信封与登录日志字段；验证：`mvn -s /home/lam/repo/settings.xml -Pcontract -pl iboot-monitor clean test -Dtest=LogTest` 通过。
+- [x] 3.1 在 `iboot-monitor/pom.xml` 增加 `spring-cloud-starter-contract-verifier` 测试依赖与 `contract` profile；新增 `MonitorContractBase`（`LogController`，Mock 登录/操作/运行日志应用服务，不启用方法安全）；验证：`mvn -s /home/lam/repo/settings.xml -Pcontract -pl iboot-monitor clean test -Dtest=Login_logTest` 在契约加入后通过。
+- [x] 3.2 新增 `iboot-monitor/src/test/resources/contracts/login-log/login-list.yml`，断言分页信封与登录日志字段；验证：`mvn -s /home/lam/repo/settings.xml -Pcontract -pl iboot-monitor clean test -Dtest=Login_logTest` 通过。
 - [x] 3.3 安装 monitor 桩，在 `iboot-ai` 完成 `AdminApiContractTest` 的 `queryLoginLogs` 场景，断言请求到达 monitor 桩且返回契约信封；验证：先 `mvn -s /home/lam/repo/settings.xml -Pcontract -pl iboot-monitor -DskipTests install`，再 `mvn -s /home/lam/repo/settings.xml -pl iboot-ai test -Dtest=AdminApiContractTest` 通过。
 - [x] 3.4 更新文档 29 中英版：增加登录日志边与 monitor 提供者；验证：`python3 scripts/check_docs_i18n.py` 通过。
 
@@ -29,7 +29,7 @@
 
 ## 5. 持续集成
 
-- [ ] 5.1 更新 `.github/workflows/regress.yml`：桩安装加入 monitor/job；在 `-Pcontract` 前预热 monitor/job 的 Surefire 依赖；提供者步骤加入 `AdminTest`、`LogTest`、`BackupTest`；新增 AI 消费者测试步骤 `AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest`；验证：在本地按 CI 顺序执行这些命令全部通过，PR 上的 regress 检查通过。
+- [ ] 5.1 更新 `.github/workflows/regress.yml`：桩安装加入 monitor/job；在 `-Pcontract` 前预热 monitor/job 的 Surefire 依赖；提供者步骤加入 `AdminTest`、`Login_logTest`、`BackupTest`；新增 AI 消费者测试步骤 `AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest`；验证：在本地按 CI 顺序执行这些命令全部通过，PR 上的 regress 检查通过。
 - [x] 5.2 在 `ROADMAP.md` 的 M1 契约测试状态中补充 AI 工具边（system 管理端、monitor 登录日志、job 备份）；验证：段落与实现一致，`python3 scripts/check_docs_i18n.py` 通过。
 
 ## 6. 集成验证
