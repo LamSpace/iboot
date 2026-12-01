@@ -1,10 +1,8 @@
 name: 查询当前用户数据权限范围
-description: 网关把 /api/auth/scope 路由到系统服务，响应经 CloudEvents 信封返回当前用户范围
+description: ai/monitor/file/job 与网关调用系统服务的 /api/auth/scope，响应经 CloudEvents 信封返回当前用户范围；内部消费者不发送 Accept-Version
 request:
   method: GET
   url: /api/auth/scope
-  headers:
-    Accept-Version: "1"
 response:
   status: 200
   headers:

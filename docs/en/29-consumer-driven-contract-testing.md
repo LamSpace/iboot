@@ -20,8 +20,12 @@
 |---|---|---|---|
 | `workflow` | `system` | `POST /internal/leave/quota/deduct` | `iboot-system/src/test/resources/contracts/leave-quota/deduct.yml` |
 | `workflow` | `system` | `GET /internal/leave/quota` | `iboot-system/src/test/resources/contracts/leave-quota/query.yml` |
+| `workflow` | `system` | `POST /internal/leave/quota/transfer/try` | `iboot-system/src/test/resources/contracts/leave-quota/transfer-try.yml` |
 | `gateway` | `system` | `GET /api/auth/scope` | `iboot-system/src/test/resources/contracts/auth/scope.yml` |
+| `ai` / `monitor` / `file` / `job` | `system` | `GET /api/auth/scope` | `iboot-system/src/test/resources/contracts/auth/scope.yml` |
 | `gateway` | `auth` | `POST /api/auth/logout` | `iboot-auth/src/test/resources/contracts/auth/logout.yml` |
+
+`auth/scope.yml` is shared by the gateway and the four internal consumers. The contract does not match the `Accept-Version` header because internal clients do not send it; the gateway consumer test still sends it, and extra request headers do not affect stub matching.
 
 The provider base classes are `SystemContractBase` and `AuthContractBase`; both use `@WebMvcTest` to wire controllers and mock application services.
 
@@ -36,7 +40,7 @@ The provider base classes are `SystemContractBase` and `AuthContractBase`; both 
 The plugin generates provider tests into `target/generated-test-sources/contracts`. The plugin is loaded only under the `contract` profile so its Realm cannot affect other plugin resolution in the same Maven invocation; generated tests require `clean`:
 
 ```bash
-mvn -Pcontract -pl iboot-system clean test -Dtest='Leave_quotaTest,AuthTest'
+mvn -Pcontract -pl iboot-system clean test -Dtest='Leave_quota*Test,AuthTest'
 mvn -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
 ```
 
@@ -45,9 +49,12 @@ mvn -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
 Consumer tests load provider stubs from the Maven local repository, so first run `mvn -Pcontract -DskipTests install`. The gateway routes through `lb://`, and stub-runner registers instances via `StubRunnerReactiveDiscoveryClient`:
 
 ```bash
-mvn -pl iboot-workflow test -Dtest='HttpLeaveQuotaContractTest'
+mvn -pl iboot-ai,iboot-monitor,iboot-file,iboot-job test -Dtest='PermissionScopeContractTest'
+mvn -pl iboot-workflow test -Dtest='HttpLeaveQuotaContractTest,HttpLeaveQuotaTransferContractTest'
 mvn -pl iboot-gateway test -Dtest='GatewayContractTest'
 ```
+
+The four scope consumers and workflow all call stubs through real client code; each module asserts only the fields it parses and never copies a response body. The transfer contract asserts only the success response; authentication failures, missing global transactions and insufficient quota are covered by `HttpLeaveQuotaTransferClientTest`.
 
 ## 6. Adding a Contract
 
@@ -70,7 +77,7 @@ response:
 
 ## 7. Continuous Integration
 
-- The PR job in `regress.yml` runs the default `mvn -DskipTests install`, warms Surefire/JUnit dependencies with two existing tests, then installs stubs with `-Pcontract` and runs provider and workflow consumer contract tests.
+- The PR job in `regress.yml` runs the default `mvn -DskipTests install`, warms Surefire/JUnit dependencies with two existing tests, then installs stubs with `-Pcontract` and runs provider contract tests, `PermissionScopeContractTest` (ai/monitor/file/job), and the workflow quota and transfer consumer tests.
 - The gateway contract test is part of the existing `mvn -pl iboot-gateway test` step.
 - Any contract failure blocks the merge.
 
