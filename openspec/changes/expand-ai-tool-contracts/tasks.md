@@ -29,7 +29,7 @@
 
 ## 5. 持续集成
 
-- [ ] 5.1 更新 `.github/workflows/regress.yml`：桩安装加入 monitor/job；在 `-Pcontract` 前预热 monitor/job 的 Surefire 依赖；提供者步骤加入 `AdminTest`、`Login_logTest`、`BackupTest`；新增 AI 消费者测试步骤 `AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest`；验证：在本地按 CI 顺序执行这些命令全部通过，PR 上的 regress 检查通过。
+- [x] 5.1 更新 `.github/workflows/regress.yml`：桩安装加入 monitor/job；在 `-Pcontract` 前预热 monitor/job 的 Surefire 依赖；提供者步骤加入 `AdminTest`、`Login_logTest`、`BackupTest`；新增 AI 消费者测试步骤 `AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest`；验证：在本地按 CI 顺序执行这些命令全部通过，PR 上的 regress 检查通过。
 - [x] 5.2 在 `ROADMAP.md` 的 M1 契约测试状态中补充 AI 工具边（system 管理端、monitor 登录日志、job 备份）；验证：段落与实现一致，`python3 scripts/check_docs_i18n.py` 通过。
 
 ## 6. 集成验证
