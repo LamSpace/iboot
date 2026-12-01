@@ -27,7 +27,7 @@
 
 ## 5. 持续集成
 
-- [ ] 5.1 更新 `.github/workflows/regress.yml`：提供者步骤的测试过滤包含新生成的划转测试类；新增 `-pl iboot-ai,iboot-monitor,iboot-file,iboot-job test -Dtest='PermissionScopeContractTest'` 步骤；workflow 消费者步骤加入 `HttpLeaveQuotaTransferContractTest`；验证：在本地按 CI 顺序执行这些命令全部通过，PR 上的 regress 检查通过。
+- [x] 5.1 更新 `.github/workflows/regress.yml`：提供者步骤的测试过滤包含新生成的划转测试类；新增 `-pl iboot-ai,iboot-monitor,iboot-file,iboot-job test -Dtest='PermissionScopeContractTest'` 步骤；workflow 消费者步骤加入 `HttpLeaveQuotaTransferContractTest`；验证：在本地按 CI 顺序执行这些命令全部通过，PR 上的 regress 检查通过。
 - [x] 5.2 更新文档 29 中英版的 CI 章节，并在 `ROADMAP.md` 的 M1 状态中补充新增覆盖边；验证：`python3 scripts/check_docs_i18n.py` 通过，ROADMAP 相关段落与实现一致。
 
 ## 6. 集成验证
