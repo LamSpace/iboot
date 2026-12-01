@@ -33,6 +33,9 @@ server certificate → log search TLS → exposure and loopback binding → plai
 permission matrix", and exits non-zero on any failure. The full script inventory is in
 [`scripts/README.md`](../../scripts/README.en.md).
 
+> Consumer-driven contract tests (SCC) run in PR CI and are not part of `regress.sh`; see
+> [29 Consumer-Driven Contract Testing](./29-consumer-driven-contract-testing.md) for covered edges and commands.
+
 > `equivalence.sh` is not part of `regress.sh` and applies only during a service-migration window: record
 > from the old implementation before the migration and replay after it. The golden files depend on
 > database row IDs, timestamps and backup hashes at recording time; differences after daily regression
