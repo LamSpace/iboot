@@ -186,6 +186,12 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- 消费者驱动契约：验证备份提供者接口 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-contract-verifier</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- 消费者驱动契约：用提供者契约桩验证数据权限范围客户端 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
@@ -226,9 +232,53 @@
                     <!-- 契约桩从 Maven 本地仓库解析；显式传递 settings 中的路径。 -->
                     <systemPropertyVariables>
                         <maven.repo.local>${settings.localRepository}</maven.repo.local>
+                        <spring.cloud.nacos.discovery.enabled>false</spring.cloud.nacos.discovery.enabled>
+                        <spring.cloud.nacos.config.enabled>false</spring.cloud.nacos.config.enabled>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>contract</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.springframework.cloud</groupId>
+                        <artifactId>spring-cloud-contract-maven-plugin</artifactId>
+                        <configuration>
+                            <testFramework>JUNIT5</testFramework>
+                            <baseClassForTests>com.iboot.job.contract.JobContractBase</baseClassForTests>
+                        </configuration>
+                        <!-- 仅在该 profile 中加载 SCC 插件：插件 Realm 的 Maven Resolver
+                             会污染后续模块的插件依赖解析。默认构建不加载。 -->
+                        <executions>
+                            <execution>
+                                <id>convert-contracts</id>
+                                <phase>process-test-resources</phase>
+                                <goals>
+                                    <goal>convert</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>generate-contract-tests</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>generateTests</goal>
+                                </goals>
+                            </execution>
+                            <execution>
+                                <id>generate-contract-stubs</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>generateStubs</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

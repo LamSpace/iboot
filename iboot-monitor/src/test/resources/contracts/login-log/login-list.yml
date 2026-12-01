@@ -1,0 +1,32 @@
+name: 查询登录日志列表
+description: AI 工具代理查询 monitor 登录日志列表，响应经 CloudEvents 信封返回分页结果
+request:
+  method: GET
+  url: /api/log/login/list
+  queryParameters:
+    pageNum: 1
+    pageSize: 10
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    data:
+      code: 200
+      data:
+        total: 1
+        pageNum: 1
+        pageSize: 10
+        data:
+          - id: 1
+            username: admin
+            ipAddress: 127.0.0.1
+            status: 1
+            msg: 登录成功
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

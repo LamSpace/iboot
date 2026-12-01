@@ -1,0 +1,23 @@
+name: 查询备份概览
+description: AI 备份工具查询 job 备份概览，响应经 CloudEvents 信封返回
+request:
+  method: GET
+  url: /api/monitor/backup/summary
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    data:
+      code: 200
+      data:
+        enabled: true
+        totalCount: 1
+        totalSize: 1024
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

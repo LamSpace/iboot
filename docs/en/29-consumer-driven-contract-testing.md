@@ -21,6 +21,16 @@
 | `workflow` | `system` | `POST /internal/leave/quota/deduct` | `iboot-system/src/test/resources/contracts/leave-quota/deduct.yml` |
 | `workflow` | `system` | `GET /internal/leave/quota` | `iboot-system/src/test/resources/contracts/leave-quota/query.yml` |
 | `workflow` | `system` | `POST /internal/leave/quota/transfer/try` | `iboot-system/src/test/resources/contracts/leave-quota/transfer-try.yml` |
+| `ai` | `system` | `GET /api/user/list` | `iboot-system/src/test/resources/contracts/admin/user-list.yml` |
+| `ai` | `system` | `GET /api/dept/list` | `iboot-system/src/test/resources/contracts/admin/dept-list.yml` |
+| `ai` | `system` | `GET /api/menu/list` | `iboot-system/src/test/resources/contracts/admin/menu-list.yml` |
+| `ai` | `system` | `GET /api/role/list` | `iboot-system/src/test/resources/contracts/admin/role-list.yml` |
+| `ai` | `system` | `GET /api/role/{id}` | `iboot-system/src/test/resources/contracts/admin/role-detail.yml` |
+| `ai` | `monitor` | `GET /api/log/login/list` | `iboot-monitor/src/test/resources/contracts/login-log/login-list.yml` |
+| `ai` | `job` | `GET /api/monitor/backup/summary` | `iboot-job/src/test/resources/contracts/backup/summary.yml` |
+| `ai` | `job` | `POST /api/monitor/backup/records` | `iboot-job/src/test/resources/contracts/backup/trigger.yml` |
+
+`AdminApiContractTest` in `ai` covers both the system user list and the monitor login log; login logs are served by monitor, matching the gateway `/api/log/**` route.
 | `gateway` | `system` | `GET /api/auth/scope` | `iboot-system/src/test/resources/contracts/auth/scope.yml` |
 | `ai` / `monitor` / `file` / `job` | `system` | `GET /api/auth/scope` | `iboot-system/src/test/resources/contracts/auth/scope.yml` |
 | `gateway` | `auth` | `POST /api/auth/logout` | `iboot-auth/src/test/resources/contracts/auth/logout.yml` |
@@ -40,8 +50,10 @@ The provider base classes are `SystemContractBase` and `AuthContractBase`; both 
 The plugin generates provider tests into `target/generated-test-sources/contracts`. The plugin is loaded only under the `contract` profile so its Realm cannot affect other plugin resolution in the same Maven invocation; generated tests require `clean`:
 
 ```bash
-mvn -Pcontract -pl iboot-system clean test -Dtest='Leave_quota*Test,AuthTest'
+mvn -Pcontract -pl iboot-system clean test -Dtest='Leave_quota*Test,AuthTest,AdminTest'
 mvn -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
+mvn -Pcontract -pl iboot-monitor clean test -Dtest=Login_logTest
+mvn -Pcontract -pl iboot-job clean test -Dtest=BackupTest
 ```
 
 ## 5. Consumer Verification
@@ -50,6 +62,7 @@ Consumer tests load provider stubs from the Maven local repository, so first run
 
 ```bash
 mvn -pl iboot-ai,iboot-monitor,iboot-file,iboot-job test -Dtest='PermissionScopeContractTest'
+mvn -pl iboot-ai test -Dtest='AdminOrgSnapshotContractTest,AdminApiContractTest,JobApiContractTest'
 mvn -pl iboot-workflow test -Dtest='HttpLeaveQuotaContractTest,HttpLeaveQuotaTransferContractTest'
 mvn -pl iboot-gateway test -Dtest='GatewayContractTest'
 ```

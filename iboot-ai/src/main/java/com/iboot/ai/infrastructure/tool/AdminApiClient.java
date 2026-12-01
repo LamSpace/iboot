@@ -27,10 +27,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * 以调用者身份代理访问 admin 接口。
+ * 以调用者身份代理访问 system 与 monitor 接口。
  *
- * <p>所有请求携带调用者的 Bearer 令牌与固定的 API 版本头，权限与数据范围由 admin 侧校验，
- * 本类不复刻鉴权逻辑。响应以原始 JSON 字符串返回，由 {@link ToolResultTrimmer} 负责裁剪。
+ * <p>用户数据经系统服务，登录日志经监控服务；所有请求携带调用者的 Bearer 令牌与固定的
+ * API 版本头，权限与数据范围由提供者校验，本类不复刻鉴权逻辑。响应以原始 JSON 字符串
+ * 返回，由 {@link ToolResultTrimmer} 负责裁剪。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -44,15 +45,20 @@ public class AdminApiClient {
 
     private static final String VERSION = "1";
 
-    private final RestClient restClient;
+    private final RestClient adminRestClient;
+
+    private final RestClient monitorRestClient;
 
     /**
      * 创建客户端。
      *
-     * @param restClient 指向 admin 的 REST 客户端
+     * @param adminRestClient   指向系统服务的 REST 客户端
+     * @param monitorRestClient 指向监控服务的 REST 客户端
      */
-    public AdminApiClient(@Qualifier("adminRestClient") RestClient restClient) {
-        this.restClient = restClient;
+    public AdminApiClient(@Qualifier("adminRestClient") RestClient adminRestClient,
+                          @Qualifier("monitorRestClient") RestClient monitorRestClient) {
+        this.adminRestClient = adminRestClient;
+        this.monitorRestClient = monitorRestClient;
     }
 
     /**
@@ -72,7 +78,7 @@ public class AdminApiClient {
         params.put("pageSize", pageSize);
         params.put("username", username);
         params.put("status", status);
-        return get(token, "/api/user/list", params);
+        return get(adminRestClient, token, "/api/user/list", params);
     }
 
     /**
@@ -99,10 +105,10 @@ public class AdminApiClient {
         params.put("status", status);
         params.put("beginTime", beginTime);
         params.put("endTime", endTime);
-        return get(token, "/api/log/login/list", params);
+        return get(monitorRestClient, token, "/api/log/login/list", params);
     }
 
-    private String get(String token, String path, Map<String, Object> params) {
+    private String get(RestClient restClient, String token, String path, Map<String, Object> params) {
         requireToken(token);
         try {
             return restClient.get()

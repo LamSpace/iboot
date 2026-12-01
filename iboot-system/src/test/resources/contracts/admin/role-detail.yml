@@ -1,0 +1,29 @@
+name: 查询角色详情
+description: AI 组织快照同步拉取角色详情，包含关联菜单与数据权限部门
+request:
+  method: GET
+  url: /api/role/5
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    data:
+      code: 200
+      data:
+        id: 5
+        roleCode: admin
+        roleName: 管理员
+        dataScope: 1
+        status: 1
+        menuIds:
+          - 100
+        deptIds:
+          - 2
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

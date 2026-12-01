@@ -54,20 +54,28 @@ jobs:
           # 避免契约测试首次运行时的下载触发 SCC 插件 Realm 的 transport 冲突。
           mvn -B -pl iboot-system test -Dtest=AuthControllerScopeTest
           mvn -B -pl iboot-auth test -Dtest=PersonalAccessTokenControllerTest
+          mvn -B -pl iboot-monitor test -Dtest=LogControllerTest
+          mvn -B -pl iboot-job test -Dtest=BackupControllerTest
 
       - name: 安装契约桩
-        run: mvn -B -Pcontract -pl iboot-system,iboot-auth -DskipTests install
+        run: mvn -B -Pcontract -pl iboot-system,iboot-auth,iboot-monitor,iboot-job -DskipTests install
 
       - name: 契约测试（提供者）
         timeout-minutes: 8
         run: |
           # 契约测试源码由插件生成，必须 clean 后再编译，避免增量编译漏掉生成目录。
-          mvn -B -Pcontract -pl iboot-system clean test -Dtest='Leave_quota*Test,AuthTest'
+          mvn -B -Pcontract -pl iboot-system clean test -Dtest='Leave_quota*Test,AuthTest,AdminTest'
           mvn -B -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
+          mvn -B -Pcontract -pl iboot-monitor clean test -Dtest=Login_logTest
+          mvn -B -Pcontract -pl iboot-job clean test -Dtest=BackupTest
 
       - name: 契约测试（消费者：数据权限范围）
         timeout-minutes: 8
         run: mvn -B -pl iboot-ai,iboot-monitor,iboot-file,iboot-job test -Dtest='PermissionScopeContractTest'
+
+      - name: 契约测试（消费者：AI 工具）
+        timeout-minutes: 8
+        run: mvn -B -pl iboot-ai test -Dtest='AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest'
 
       - name: 契约测试（消费者：额度与划转）
         timeout-minutes: 8

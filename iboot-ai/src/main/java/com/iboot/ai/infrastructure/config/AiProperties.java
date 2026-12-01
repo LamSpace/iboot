@@ -175,7 +175,7 @@ public class AiProperties {
     /**
      * 智能体编排配置。
      *
-     * <p>控制智能体能力开关、运行边界与下游 admin 地址；工具结果裁剪与确认有效期也在此配置。
+     * <p>控制智能体能力开关、运行边界与下游 system/monitor/job 地址；工具结果裁剪与确认有效期也在此配置。
      */
     public static class Agent {
 
@@ -194,6 +194,11 @@ public class AiProperties {
          * 下游调度服务基地址，备份相关工具经此地址代理调用。
          */
         private String jobBaseUrl = "http://iboot-job";
+
+        /**
+         * 下游监控服务基地址，登录日志工具经此地址代理调用。
+         */
+        private String monitorBaseUrl = "http://iboot-monitor";
 
         /**
          * 单次运行的最大模型调用步数。
@@ -242,6 +247,24 @@ public class AiProperties {
 
         public void setJobBaseUrl(String jobBaseUrl) {
             this.jobBaseUrl = jobBaseUrl;
+        }
+
+        /**
+         * 返回下游监控服务基地址。
+         *
+         * @return 监控服务基地址
+         */
+        public String getMonitorBaseUrl() {
+            return monitorBaseUrl;
+        }
+
+        /**
+         * 设置下游监控服务基地址。
+         *
+         * @param monitorBaseUrl 监控服务基地址
+         */
+        public void setMonitorBaseUrl(String monitorBaseUrl) {
+            this.monitorBaseUrl = monitorBaseUrl;
         }
 
         public int getMaxSteps() {

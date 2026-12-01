@@ -179,6 +179,8 @@ iboot:
       # 按注册中心的服务名寻址；本地排障时可覆盖为固定地址
       admin-base-url: ${IBOOT_AI_AGENT_ADMIN_BASE_URL:https://iboot-system}
       job-base-url: ${IBOOT_AI_AGENT_JOB_BASE_URL:https://iboot-job}
+      # 登录日志由 monitor 提供；网关同样把 /api/log/** 路由到 monitor
+      monitor-base-url: ${IBOOT_AI_AGENT_MONITOR_BASE_URL:https://iboot-monitor}
       max-steps: ${IBOOT_AI_AGENT_MAX_STEPS:6}
       step-timeout-seconds: ${IBOOT_AI_AGENT_STEP_TIMEOUT_SECONDS:30}
       max-result-chars: ${IBOOT_AI_AGENT_MAX_RESULT_CHARS:2000}
