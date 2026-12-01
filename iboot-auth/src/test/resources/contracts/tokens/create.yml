@@ -1,0 +1,32 @@
+name: 签发个人访问令牌
+description: CLI 以交互式会话签发 PAT，令牌明文只在本次响应返回
+request:
+  method: POST
+  url: /api/auth/tokens
+  headers:
+    Content-Type: application/json
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+  body:
+    name: ci
+    expiresDays: 30
+    scopes:
+      - user:list
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    specversion: "1.0"
+    data:
+      code: 200
+      data:
+        id: 42
+        name: ci
+        scopes:
+          - user:list
+        token: jwt-token
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

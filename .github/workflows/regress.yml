@@ -56,6 +56,7 @@ jobs:
           mvn -B -pl iboot-auth test -Dtest=PersonalAccessTokenControllerTest
           mvn -B -pl iboot-monitor test -Dtest=LogControllerTest
           mvn -B -pl iboot-job test -Dtest=BackupControllerTest
+          mvn -B -pl iboot-kernel test -Dtest=JwkSetProviderTest
 
       - name: 安装契约桩
         run: mvn -B -Pcontract -pl iboot-system,iboot-auth,iboot-monitor,iboot-job -DskipTests install
@@ -65,7 +66,7 @@ jobs:
         run: |
           # 契约测试源码由插件生成，必须 clean 后再编译，避免增量编译漏掉生成目录。
           mvn -B -Pcontract -pl iboot-system clean test -Dtest='Leave_quota*Test,AuthTest,AdminTest'
-          mvn -B -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
+          mvn -B -Pcontract -pl iboot-auth clean test -Dtest='AuthTest,OidcTest,TokensTest'
           mvn -B -Pcontract -pl iboot-monitor clean test -Dtest=Login_logTest
           mvn -B -Pcontract -pl iboot-job clean test -Dtest=BackupTest
 
@@ -76,6 +77,14 @@ jobs:
       - name: 契约测试（消费者：AI 工具）
         timeout-minutes: 8
         run: mvn -B -pl iboot-ai test -Dtest='AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest'
+
+      - name: 契约测试（消费者：JWKS）
+        timeout-minutes: 8
+        run: mvn -B -pl iboot-kernel test -Dtest=JwkSetProviderContractTest
+
+      - name: 契约测试（消费者：CLI PAT）
+        timeout-minutes: 8
+        run: mvn -B -pl iboot-cli test -Dtest=PatContractTest
 
       - name: 契约测试（消费者：额度与划转）
         timeout-minutes: 8

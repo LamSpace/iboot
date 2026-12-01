@@ -1,0 +1,26 @@
+name: 列出个人访问令牌
+description: CLI 列出当前用户的 PAT 元数据，不返回明文
+request:
+  method: GET
+  url: /api/auth/tokens
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    specversion: "1.0"
+    data:
+      code: 200
+      data:
+        - id: 1
+          name: ci
+          scopes:
+            - user:list
+          status: ACTIVE
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

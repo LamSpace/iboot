@@ -1,0 +1,21 @@
+name: 撤销个人访问令牌
+description: CLI 撤销当前用户的一条 PAT
+request:
+  method: DELETE
+  url: /api/auth/tokens/42
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    specversion: "1.0"
+    data:
+      code: 200
+      message: 撤销成功
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*
