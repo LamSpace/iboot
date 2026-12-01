@@ -88,4 +88,19 @@ public class AgentToolConfig {
                 .build();
     }
 
+    /**
+     * 创建指向监控服务的 REST 客户端。
+     *
+     * @param builder    负载均衡构建器
+     * @param properties AI 配置
+     * @return 下游客户端
+     */
+    @Bean("monitorRestClient")
+    public RestClient monitorRestClient(@Qualifier("loadBalancedRestClientBuilder") RestClient.Builder builder,
+                                        AiProperties properties) {
+        return builder
+                .baseUrl(properties.getAgent().getMonitorBaseUrl())
+                .build();
+    }
+
 }

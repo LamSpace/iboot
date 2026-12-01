@@ -389,6 +389,8 @@ IBOOT_AI_AGENT_ENABLED=true
 # Defaults to registry service-name addressing; local troubleshooting may use a fixed address such as https://localhost:8080
 IBOOT_AI_AGENT_ADMIN_BASE_URL=https://iboot-system
 IBOOT_AI_AGENT_JOB_BASE_URL=https://iboot-job
+# Login logs are served by monitor; matches the gateway /api/log/** route
+IBOOT_AI_AGENT_MONITOR_BASE_URL=https://iboot-monitor
 IBOOT_AI_AGENT_MAX_STEPS=6
 IBOOT_AI_AGENT_APPROVAL_TTL_SECONDS=300
 ```

@@ -1,0 +1,32 @@
+name: 查询角色列表
+description: AI 组织快照同步分页拉取 system 角色列表
+request:
+  method: GET
+  url: /api/role/list
+  queryParameters:
+    pageNum: 1
+    pageSize: 200
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    data:
+      code: 200
+      data:
+        total: 1
+        pageNum: 1
+        pageSize: 200
+        data:
+          - id: 5
+            roleCode: admin
+            roleName: 管理员
+            dataScope: 1
+            status: 1
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

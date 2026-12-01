@@ -771,6 +771,8 @@ iboot:
     agent:
       enabled: ${IBOOT_AI_AGENT_ENABLED:false}
       admin-base-url: ${IBOOT_AI_AGENT_ADMIN_BASE_URL:https://iboot-system}
+      job-base-url: ${IBOOT_AI_AGENT_JOB_BASE_URL:https://iboot-job}
+      monitor-base-url: ${IBOOT_AI_AGENT_MONITOR_BASE_URL:https://iboot-monitor}
       max-steps: ${IBOOT_AI_AGENT_MAX_STEPS:6}
       step-timeout-seconds: ${IBOOT_AI_AGENT_STEP_TIMEOUT_SECONDS:30}
       max-result-chars: ${IBOOT_AI_AGENT_MAX_RESULT_CHARS:2000}
@@ -781,6 +783,8 @@ iboot:
 | Configuration | Description |
 |---|---|
 | `admin-base-url` | Base address used by the tool proxy to call iboot-system; can be the gateway address or a Nacos service name |
+| `job-base-url` | Base address used by backup tools to call iboot-job |
+| `monitor-base-url` | Base address used by the login log tool to call iboot-monitor; matches the gateway `/api/log/**` route |
 | `max-steps` | Maximum model invocation steps per run; exceeding it ends with `step_limit` |
 | `step-timeout-seconds` | Read timeout for a single downstream call |
 | `max-result-chars` / `max-result-rows` | Truncation limits before tool results enter the model context |

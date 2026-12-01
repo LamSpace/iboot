@@ -42,15 +42,20 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
  */
 class AdminApiClientTest {
 
-    private MockRestServiceServer server;
+    private MockRestServiceServer adminServer;
+
+    private MockRestServiceServer monitorServer;
 
     private AdminApiClient client;
 
     @BeforeEach
     void setUp() {
-        RestClient.Builder builder = RestClient.builder();
-        server = MockRestServiceServer.bindTo(builder).build();
-        client = new AdminApiClient(builder.baseUrl("http://admin.test").build());
+        RestClient.Builder adminBuilder = RestClient.builder();
+        adminServer = MockRestServiceServer.bindTo(adminBuilder).build();
+        RestClient.Builder monitorBuilder = RestClient.builder();
+        monitorServer = MockRestServiceServer.bindTo(monitorBuilder).build();
+        client = new AdminApiClient(adminBuilder.baseUrl("http://admin.test").build(),
+                monitorBuilder.baseUrl("http://monitor.test").build());
     }
 
     /**
@@ -58,7 +63,7 @@ class AdminApiClientTest {
      */
     @Test
     void queryUsersSendsTokenAndPaging() {
-        server.expect(requestTo("http://admin.test/api/user/list?pageNum=1&pageSize=10&username=ali&status=1"))
+        adminServer.expect(requestTo("http://admin.test/api/user/list?pageNum=1&pageSize=10&username=ali&status=1"))
                 .andExpect(header("Authorization", "Bearer tk-1"))
                 .andExpect(header("Accept-Version", "1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":[]}", MediaType.APPLICATION_JSON));
@@ -66,7 +71,7 @@ class AdminApiClientTest {
         String body = client.queryUsers("tk-1", "ali", 1, 1, 10);
 
         assertThat(body).contains("\"code\":200");
-        server.verify();
+        adminServer.verify();
     }
 
 
@@ -75,14 +80,14 @@ class AdminApiClientTest {
      */
     @Test
     void queryLoginLogsSendsFilters() {
-        server.expect(requestTo("http://admin.test/api/log/login/list?pageNum=1&pageSize=10"
+        monitorServer.expect(requestTo("http://monitor.test/api/log/login/list?pageNum=1&pageSize=10"
                         + "&username=ali&ipAddress=10.0.0.1&status=0"))
                 .andExpect(header("Authorization", "Bearer tk-1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":[]}", MediaType.APPLICATION_JSON));
 
         client.queryLoginLogs("tk-1", "ali", "10.0.0.1", 0, null, null, 1, 10);
 
-        server.verify();
+        monitorServer.verify();
     }
 
     /**
@@ -93,6 +98,6 @@ class AdminApiClientTest {
         assertThatThrownBy(() -> client.queryUsers(null, null, null, 1, 10))
                 .isInstanceOf(AdminApiException.class)
                 .hasMessage("缺少登录令牌");
-        server.verify();
+        adminServer.verify();
     }
 }

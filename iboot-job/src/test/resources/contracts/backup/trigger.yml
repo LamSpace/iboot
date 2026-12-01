@@ -1,0 +1,23 @@
+name: 触发备份
+description: AI 备份工具触发 job 手动备份，响应经 CloudEvents 信封返回运行中的记录
+request:
+  method: POST
+  url: /api/monitor/backup/records
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    data:
+      code: 200
+      data:
+        backupNo: B20261101-1
+        triggerType: MANUAL
+        status: RUNNING
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

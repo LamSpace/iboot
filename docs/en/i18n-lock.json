@@ -58,8 +58,8 @@
     {
       "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "c293357f7fb5f9c3b994a7e79ef21873e1f80794f6d7857e81f6f5770051fac0",
-      "enSha256": "48b33257630cf3e0df881cf24fd350efa0d65a6f546c02887022283f66bd8beb"
+      "sourceSha256": "ad5929957b867ad0afdbf8b80c375162063052a2decf1ce1ec88e1faaaa88177",
+      "enSha256": "ec35452c10ae74ffc4cb78c37f2ec46c36cc8788da5c7ba1416328eb88c1e3d0"
     },
     {
       "source": "docs/zh/08-部署指南.md",
@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "d5e400d3e863af82c1581936684310b2f8a7498d26abda91a74c9c99175d7186",
-      "enSha256": "d677bbe05b0cc62e7b13cea2513b2d5fb8e76adb9407403086f2b72a2515bed5"
+      "sourceSha256": "85ad402ddb556294f2450c79fb8b6645eb8500dde6596fd0fb2d46f85840bba8",
+      "enSha256": "193e779200054397eee014eda862eb47836c2e9e17040fbf660c3a569fd28d79"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",
@@ -166,8 +166,8 @@
     {
       "source": "docs/zh/29-消费者驱动契约测试.md",
       "en": "docs/en/29-consumer-driven-contract-testing.md",
-      "sourceSha256": "b36e47fb068bb2e356d3adab7c95ee5b133ddf98eabd4fb7941cb55d92ab1bfc",
-      "enSha256": "0b64973727cf7bfcea4d0a41579b8913e51fe106537919f33cf0b0f1a8cf665d"
+      "sourceSha256": "7d73eadb271db9ae7ee0a0fa9315a6cc0a040f721f583a4f478d49c91fd9d32a",
+      "enSha256": "ad2046a6e447bcbc24b1b9e6fa826f35b019e4338ff7c98adb0d81a2f3b07965"
     },
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
