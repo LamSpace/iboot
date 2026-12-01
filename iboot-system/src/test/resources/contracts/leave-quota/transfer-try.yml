@@ -1,0 +1,28 @@
+name: 额度划转 Try
+description: workflow 在全局事务中调用 system 执行额度划转 Try，必须携带内部令牌与全局事务标识
+request:
+  method: POST
+  url: /internal/leave/quota/transfer/try
+  headers:
+    Content-Type: application/json
+    X-Internal-Token: test-internal-token
+    TX_XID: 127.0.0.1:8091:1
+  body:
+    transferId: t-1
+    fromUserId: 1
+    toUserId: 2
+    year: 2026
+    count: 1
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    code: 200
+    data:
+      transferId: t-1
+      status: TRYING
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

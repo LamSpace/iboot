@@ -166,8 +166,8 @@
     {
       "source": "docs/zh/29-消费者驱动契约测试.md",
       "en": "docs/en/29-consumer-driven-contract-testing.md",
-      "sourceSha256": "dfb543a70210dd508fc9fb55ded117f3cad20e64df29b5ff0c9c544f2a1a9dd2",
-      "enSha256": "851c74c3feef3b8dad2fcac9ab714a1978b350b3dd50f9caa797528ae5c00719"
+      "sourceSha256": "b36e47fb068bb2e356d3adab7c95ee5b133ddf98eabd4fb7941cb55d92ab1bfc",
+      "enSha256": "0b64973727cf7bfcea4d0a41579b8913e51fe106537919f33cf0b0f1a8cf665d"
     },
     {
       "source": "docs/zh/23-微服务底座操作指南.md",

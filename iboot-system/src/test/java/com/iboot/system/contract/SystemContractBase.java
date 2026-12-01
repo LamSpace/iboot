@@ -21,11 +21,13 @@ import com.iboot.kernel.security.JwtTokenUtil;
 import com.iboot.system.application.service.AuthApplicationService;
 import com.iboot.system.application.service.BusinessMetricsService;
 import com.iboot.system.application.service.LeaveQuotaApplicationService;
+import com.iboot.system.application.service.tcc.LeaveQuotaTransferTccAction;
 import com.iboot.system.common.util.MonitorUtils;
 import com.iboot.system.domain.system.model.LeaveQuota;
 import com.iboot.system.infrastructure.config.ApiVersionConfig;
 import com.iboot.system.interfaces.controller.AuthController;
 import com.iboot.system.interfaces.controller.InternalLeaveQuotaController;
+import com.iboot.system.interfaces.controller.InternalLeaveQuotaTransferController;
 import com.iboot.system.interfaces.dto.response.UserScopeResponse;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,14 +55,15 @@ import static org.mockito.Mockito.when;
 /**
  * 系统服务契约验证基类。
  *
- * <p>由 Spring Cloud Contract 生成的提供者测试继承；只装配额度与权限范围两个控制器，
- * 应用服务用 Mock 替代，因此验证的是路径、请求头、状态码与响应结构，不需要数据库、
- * 注册中心或消息队列。
+ * <p>由 Spring Cloud Contract 生成的提供者测试继承；只装配额度、权限范围与额度划转
+ * 三个控制器，应用服务与 TCC 动作用 Mock 替代，因此验证的是路径、请求头、状态码与
+ * 响应结构，不需要数据库、注册中心或消息队列。
  *
  * @author iBoot Team
  * @since 1.0.0
  */
-@WebMvcTest(controllers = {InternalLeaveQuotaController.class, AuthController.class})
+@WebMvcTest(controllers = {InternalLeaveQuotaController.class, AuthController.class,
+        InternalLeaveQuotaTransferController.class})
 @Import({ApiVersionConfig.class, MonitorUtils.class, SystemContractBase.SecurityTestConfig.class})
 @TestPropertySource(properties = {
         "iboot.leave-quota.internal-token=test-internal-token",
@@ -79,6 +82,12 @@ public abstract class SystemContractBase {
      */
     @MockitoBean
     protected AuthApplicationService authApplicationService;
+
+    /**
+     * 额度划转 TCC 动作。
+     */
+    @MockitoBean
+    protected LeaveQuotaTransferTccAction leaveQuotaTransferTccAction;
 
     /**
      * 业务指标服务。
@@ -124,6 +133,8 @@ public abstract class SystemContractBase {
                 .thenReturn(new UserScopeResponse(101L, "rag_dept", false, 4, 2L,
                         List.of(2L, 3L), List.of(2L, 3L, 4L),
                         List.of("ai:kb:query"), List.of("ROLE_RAG_DEPT")));
+        when(leaveQuotaTransferTccAction.tryTransfer(anyString(), anyLong(), anyLong(), anyInt(), anyInt()))
+                .thenReturn(true);
     }
 
     /**

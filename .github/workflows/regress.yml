@@ -62,12 +62,16 @@ jobs:
         timeout-minutes: 8
         run: |
           # 契约测试源码由插件生成，必须 clean 后再编译，避免增量编译漏掉生成目录。
-          mvn -B -Pcontract -pl iboot-system clean test -Dtest='Leave_quotaTest,AuthTest'
+          mvn -B -Pcontract -pl iboot-system clean test -Dtest='Leave_quota*Test,AuthTest'
           mvn -B -Pcontract -pl iboot-auth clean test -Dtest='AuthTest'
 
-      - name: 契约测试（消费者）
+      - name: 契约测试（消费者：数据权限范围）
         timeout-minutes: 8
-        run: mvn -B -pl iboot-workflow test -Dtest='HttpLeaveQuotaContractTest'
+        run: mvn -B -pl iboot-ai,iboot-monitor,iboot-file,iboot-job test -Dtest='PermissionScopeContractTest'
+
+      - name: 契约测试（消费者：额度与划转）
+        timeout-minutes: 8
+        run: mvn -B -pl iboot-workflow test -Dtest='HttpLeaveQuotaContractTest,HttpLeaveQuotaTransferContractTest'
 
       - name: 网关集成测试
         timeout-minutes: 8
