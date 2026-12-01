@@ -145,3 +145,97 @@
 
 - **WHEN** 提供者移除 Try 响应中的 `status` 或改变成功状态码
 - **THEN** 提供者构建失败，指出对应契约与不满足的字段或状态码
+
+### Requirement: AI 工具调用的下游接口必须有契约
+
+系统 SHALL 为 AI 智能体工具调用的 system、monitor、job 管理端接口维护消费者驱动契约。
+
+- system 管理端 MUST 覆盖用户列表、部门列表、菜单列表、角色列表与角色详情；角色详情契约 MUST 断言 `menuIds` 与 `deptIds`。
+- monitor MUST 覆盖登录日志列表；job MUST 覆盖备份概览与触发备份。
+- AI 消费者测试 MUST 用对应提供者的桩调用真实客户端，并断言客户端解析出的字段。
+- 提供者删除或改名消费者依赖的字段时，提供者构建 MUST 失败。
+
+#### Scenario: 知识图谱同步解析组织快照
+
+- **WHEN** AI 用 system 契约桩拉取部门、菜单、角色与用户数据
+- **THEN** `AdminOrgSnapshotClient` 解析出部门层级、角色 `menuIds`/`deptIds` 与用户 `roleIds`
+
+#### Scenario: 备份工具调用 job 契约
+
+- **WHEN** AI 用 job 契约桩调用备份概览与触发备份
+- **THEN** 客户端返回契约声明的响应信封，不抛异常
+
+#### Scenario: 提供者删除组织字段
+
+- **WHEN** 提供者从角色详情中移除 `menuIds` 或从用户列表移除 `roleIds`
+- **THEN** 提供者构建失败，指出对应契约与缺失字段
+
+### Requirement: 消费者调用目标必须与提供者服务一致
+
+跨服务消费者 SHALL 调用契约声明的提供者服务；目标服务与契约不一致时，契约测试 MUST 失败。
+
+- 登录日志 MUST 由 monitor 提供；AI 客户端 MUST 使用 monitor 基地址发起调用。
+- 网关对同一路径的路由 MUST 指向同一提供者服务。
+
+#### Scenario: 登录日志寻址一致
+
+- **WHEN** AI 查询登录日志
+- **THEN** 请求到达 monitor 的登录日志契约桩，而不是 system
+
+#### Scenario: 目标服务与契约不一致
+
+- **WHEN** 消费者把登录日志发往 system，而契约由 monitor 发布
+- **THEN** 消费者契约测试失败，指出目标服务与契约提供者不一致
+
+### Requirement: JWKS 端点必须有消费者驱动契约
+
+系统 SHALL 为 auth 的 `/oauth2/jwks` 维护契约，覆盖资源服务器验签所依赖的 JWK 字段。
+
+- 契约 MUST 断言 `keys` 数组以及 `kty`、`kid`、`use`、`alg`、`n`、`e`。
+- 提供者测试 MUST 在固定测试签名密钥下验证真实端点，不依赖数据库、Redis 或完整 OAuth2 授权流程。
+- 消费者测试 MUST 用 `JwkSetProvider` 从契约桩解析公钥，并断言 `kid` 命中。
+- 契约 MUST NOT 断言可选字段（如 `x5c`）或密钥轮换后的额外密钥。
+
+#### Scenario: 资源服务器解析 JWKS
+
+- **WHEN** 资源服务器用 auth 的 JWKS 契约桩构造 `JwkSetProvider`
+- **THEN** `resolve("test-kid")` 返回非空公钥，且缓存大小为 1
+
+#### Scenario: 提供者删除必需 JWK 字段
+
+- **WHEN** 提供者从 JWKS 响应中移除 `kid`、`n` 或 `e`
+- **THEN** 提供者构建失败，指出对应契约与缺失字段
+
+#### Scenario: 新增额外密钥不破坏契约
+
+- **WHEN** 提供者在 `keys` 中新增一把未被消费者依赖的密钥
+- **THEN** 既有契约仍然通过
+
+### Requirement: PAT 管理接口必须有消费者驱动契约
+
+系统 SHALL 为 auth 的个人访问令牌接口维护契约，覆盖 CLI 实际调用的签发、列表与撤销。
+
+- 契约 MUST 断言 CloudEvents + `Result` 信封，以及 CLI 读取的 `id`、`name`、`scopes`、`token`、`status` 字段。
+- 提供者测试 MUST 在交互式会话的安全上下文中执行，不依赖 PAT 本身。
+- 消费者测试 MUST 用 auth 桩构造真实 `GatewayClient`，并断言 `ApiResponse` 的解析结果。
+- 使用 PAT 管理 PAT 被拒绝属于授权分支，由控制器测试覆盖，不纳入契约。
+
+#### Scenario: CLI 签发个人访问令牌
+
+- **WHEN** CLI 用 auth 桩向 `/api/auth/tokens` 发送签发请求
+- **THEN** `ApiResponse` 成功，且 `data.token` 与契约一致
+
+#### Scenario: CLI 列出个人访问令牌
+
+- **WHEN** CLI 用 auth 桩查询 `/api/auth/tokens`
+- **THEN** `ApiResponse` 成功，列表项包含契约中的 `name` 与 `status`
+
+#### Scenario: CLI 撤销个人访问令牌
+
+- **WHEN** CLI 用 auth 桩删除 `/api/auth/tokens/42`
+- **THEN** `ApiResponse` 成功，且消息为撤销成功
+
+#### Scenario: 提供者删除 CLI 依赖的字段
+
+- **WHEN** 提供者从签发响应中移除 `token`，或从列表响应中移除 `status`
+- **THEN** 提供者构建失败，指出对应契约与缺失字段
