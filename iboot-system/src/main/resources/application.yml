@@ -262,6 +262,12 @@ seata:
 
 # SSE 推送配置
 iboot:
+  # 审计分片：默认关闭，维护窗口通过 IBOOT_AUDIT_ENABLED=true 打开
+  audit:
+    enabled: ${IBOOT_AUDIT_ENABLED:false}
+    worker-id: ${IBOOT_AUDIT_WORKER_ID:6}
+    legacy-table: sys_operate_log_legacy
+    legacy-max-id: ${IBOOT_AUDIT_LEGACY_MAX_ID:1000000000000}
   # 操作审计：审计表已归 iboot-monitor 所有，管理端与其它服务一样跨 schema 写入，
   # 避免切换后管理端的审计记录落在旧表而日志页看不到。
   logging:

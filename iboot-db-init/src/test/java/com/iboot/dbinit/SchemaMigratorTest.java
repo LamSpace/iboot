@@ -60,12 +60,12 @@ class SchemaMigratorTest {
         MysqlDataSource dataSource = dataSource();
 
         MigrateResult first = migrateWithRetry(dataSource);
-        assertThat(first.migrationsExecuted).isEqualTo(20);
-        assertThat(countTables(dataSource)).isEqualTo(82);
+        assertThat(first.migrationsExecuted).isEqualTo(21);
+        assertThat(countTables(dataSource)).isEqualTo(86);
 
         MigrateResult second = migrateWithRetry(dataSource);
         assertThat(second.migrationsExecuted).isZero();
-        assertThat(countTables(dataSource)).isEqualTo(82);
+        assertThat(countTables(dataSource)).isEqualTo(86);
 
         assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.tables "
                 + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_user_pat'")).isEqualTo(1);
@@ -76,8 +76,24 @@ class SchemaMigratorTest {
                 + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_user_pat' "
                 + "AND column_name = 'scopes'")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.columns "
-                + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_operate_log' "
+                + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_operate_log_0' "
                 + "AND column_name = 'auth_type' AND column_default = 'SESSION'")).isEqualTo(1);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.tables "
+                + "WHERE table_schema = 'iboot_test' AND table_name IN "
+                + "('sys_operate_log_0','sys_operate_log_1','sys_operate_log_2','sys_operate_log_3')"))
+                .isEqualTo(4);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.tables "
+                + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_operate_log_legacy'"))
+                .isEqualTo(1);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.tables "
+                + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_operate_log'")).isZero();
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.columns "
+                + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_operate_log_0' "
+                + "AND column_name = 'id' AND extra LIKE '%auto_increment%'")).isZero();
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.statistics "
+                + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_operate_log_0' "
+                + "AND index_name IN ('idx_operator_name', 'idx_operate_time', "
+                + "'idx_operate_dept_id', 'idx_deleted')")).isEqualTo(4);
 
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_user")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_menu")).isGreaterThan(100);
@@ -226,6 +242,47 @@ class SchemaMigratorTest {
 
         assertThat(count(scoped, "SELECT COUNT(*) FROM sys_config "
                 + "WHERE config_key = 'sys.file.storageType' AND config_value = 'silo'")).isEqualTo(1);
+    }
+
+    /**
+     * V21 必须把迁移前的记录留在 legacy，分片表保持为空。
+     *
+     * @throws SQLException 初始化或查询失败时抛出
+     */
+    @Test
+    void keepsExistingOperateLogRowsInLegacyAfterShardingMigration() throws SQLException {
+        String schema = "iboot_shard_" + System.nanoTime();
+        Flyway.configure()
+                .dataSource(dataSource())
+                .locations("classpath:db/migration")
+                .schemas(schema)
+                .defaultSchema(schema)
+                .createSchemas(true)
+                .baselineOnMigrate(true)
+                .baselineVersion("0")
+                .cleanDisabled(true)
+                .target(MigrationVersion.fromVersion("20"))
+                .load()
+                .migrate();
+
+        MysqlDataSource scoped = dataSource(schema);
+        try (Connection connection = scoped.getConnection();
+             Statement statement = connection.createStatement()) {
+            statement.executeUpdate("INSERT INTO sys_operate_log (title, status, operate_time) "
+                    + "VALUES ('migration-check', 1, NOW())");
+        }
+        int oldId = count(scoped, "SELECT MAX(id) FROM sys_operate_log");
+
+        SchemaMigrator.migrate(scoped, schema);
+
+        assertThat(count(scoped, "SELECT COUNT(*) FROM information_schema.tables "
+                + "WHERE table_schema = '" + schema + "' AND table_name = 'sys_operate_log'")).isZero();
+        assertThat(count(scoped, "SELECT COUNT(*) FROM sys_operate_log_legacy WHERE id = " + oldId))
+                .isEqualTo(1);
+        assertThat(count(scoped, "SELECT COUNT(*) FROM sys_operate_log_0")).isZero();
+        assertThat(count(scoped, "SELECT COUNT(*) FROM sys_operate_log_1")).isZero();
+        assertThat(count(scoped, "SELECT COUNT(*) FROM sys_operate_log_2")).isZero();
+        assertThat(count(scoped, "SELECT COUNT(*) FROM sys_operate_log_3")).isZero();
     }
 
     private MigrateResult migrateWithRetry(MysqlDataSource dataSource) {

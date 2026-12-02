@@ -37,7 +37,7 @@ engineering capabilities with acceptance criteria, one by one.
 | **Agent Native** | AI is a first-class execution unit of the system, not an add-on | Chat, RAG, governed tool orchestration and the knowledge graph are in place | Skill library (SKILL), MCP client, Agent Graph |
 | **Cloud Native** | The runtime environment is defined by declarative configuration, reproducible and auditable | The full local Compose environment is in place | Helmfile + ACK, HPA, Argo CD, GraalVM Native |
 | **Security Native** | Every call is verified; being on the internal network grants no trust | OAuth2/OIDC, mTLS/SPIFFE, OPA and certificate rotation are complete | Token Exchange, multi-client sessions, WeChat Mini Program identity |
-| **Micro Service Native** | Service boundaries are driven by the domain model, and boundary quality is verifiable | The split, governance, Seata AT/TCC, outbox, contract tests and the EventStorming boundary review are complete (both changes implemented and archived) | Sharding |
+| **Micro Service Native** | Service boundaries are driven by the domain model, and boundary quality is verifiable | The split, governance, Seata AT/TCC, outbox, contract tests and the EventStorming boundary review are complete; audit-log sharding (M3b-2) is implemented and passed the maintenance-window/rollback rehearsal | Shard expansion and legacy cleanup |
 | **SRE Native** | Alerts and operations are driven by SLOs and error budgets | Metrics, logs, tracing, alerting and backup drills are complete | SLI/SLO, burn-rate alerts, trace-log correlation, cost visibility |
 
 The complete entries, trigger conditions and acceptance criteria are in

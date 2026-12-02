@@ -14,7 +14,8 @@
 - 服务账号 MUST 只拥有共享只读表的 `SELECT`，以及登记为本服务写表的 `INSERT`、`UPDATE`、`DELETE`。
 - 服务账号 MUST NOT 拥有其它服务写表的 `INSERT`、`UPDATE`、`DELETE`，MUST NOT 拥有 `iboot` 库级 DML。
 - Flowable 表 `ACT_*`、`FLW_*` MUST 只授予 workflow；Quartz 表 `QRTZ_*` MUST 只授予 job。
-- 所有数据服务 MAY 对共享审计表 `sys_operate_log` 执行 `INSERT`；只有 system 与 monitor 可以更新或删除审计记录。
+- 所有数据服务 MAY 对逻辑审计表的 4 张哈希分片执行 `INSERT`；只有 system 与 monitor 可以
+  对分片与 legacy 节点执行 `UPDATE`/`DELETE`；写入方 MUST NOT 向 legacy 节点写入。
 - 账号创建 MUST 在业务表创建前完成；表级授权 MUST 在建表完成后执行，且 MUST 可重复执行。
 - 共享业务账号 MUST NOT 再注入业务服务；保留时只能作为兼容工具账号，并由回归断言服务未使用它。
 - 监控 exporter MUST 使用独立只读账号；MUST NOT 复用服务账号或 root。
@@ -113,6 +114,12 @@
 - **WHEN** 编排缺少 `MYSQL_MIGRATOR_PASSWORD` 或 `MYSQL_PROVISIONER_PASSWORD`
 - **THEN** 启动在拉起容器前失败
 - **AND** 输出指出缺失的变量
+
+#### Scenario: 审计分片按所有者授权
+
+- **WHEN** file 服务尝试删除任一分片或写入 legacy
+- **THEN** MySQL 拒绝操作
+- **AND** monitor 可以删除分片与 legacy 中的审计记录
 
 ### Requirement: Redis 必须认证
 

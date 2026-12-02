@@ -92,4 +92,49 @@ class AuditIdShardingAlgorithmTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("分片数");
     }
+
+    /**
+     * 旧 id 命中 legacy，阈值边界与新 id 走哈希分片。
+     */
+    @Test
+    void routesLegacyAndNewIds() {
+        AuditIdShardingAlgorithm algorithm = new AuditIdShardingAlgorithm();
+        Properties properties = new Properties();
+        properties.setProperty("shard-count", "4");
+        properties.setProperty("legacy-table", "sys_operate_log_legacy");
+        properties.setProperty("legacy-max-id", "1000");
+        algorithm.init(properties);
+
+        assertThat(algorithm.route("sys_operate_log", 999, 4))
+                .isEqualTo("sys_operate_log_legacy");
+        assertThat(algorithm.route("sys_operate_log", 1000, 4))
+                .isEqualTo("sys_operate_log_" + AuditIdShardingAlgorithm.shardIndex(1000, 4));
+    }
+
+    /**
+     * 未配置 legacy 时所有 id 都走哈希分片。
+     */
+    @Test
+    void routesAllIdsWhenLegacyIsAbsent() {
+        AuditIdShardingAlgorithm algorithm = new AuditIdShardingAlgorithm();
+        Properties properties = new Properties();
+        properties.setProperty("shard-count", "4");
+        algorithm.init(properties);
+
+        assertThat(algorithm.route("sys_operate_log", 1, 4))
+                .isEqualTo("sys_operate_log_" + AuditIdShardingAlgorithm.shardIndex(1, 4));
+    }
+
+    /**
+     * 非法的 legacy 阈值必须显式失败。
+     */
+    @Test
+    void rejectsInvalidLegacyThreshold() {
+        AuditIdShardingAlgorithm algorithm = new AuditIdShardingAlgorithm();
+        Properties properties = new Properties();
+        properties.setProperty("legacy-max-id", "0");
+        assertThatThrownBy(() -> algorithm.init(properties))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("legacy-max-id");
+    }
 }

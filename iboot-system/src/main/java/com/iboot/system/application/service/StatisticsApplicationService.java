@@ -18,7 +18,7 @@ package com.iboot.system.application.service;
 
 import com.iboot.system.domain.system.model.Dept;
 import com.iboot.system.infrastructure.persistence.mapper.LoginLogMapper;
-import com.iboot.system.infrastructure.persistence.mapper.OperateLogMapper;
+import com.iboot.system.infrastructure.audit.mapper.OperateLogMapper;
 import com.iboot.system.interfaces.dto.response.StatisticsResponse.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

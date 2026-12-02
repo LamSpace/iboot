@@ -106,6 +106,12 @@ jwt:
 # 授权服务器：签发者地址必须等于浏览器访问授权服务器所用的公开来源。
 # 宿主机开发默认是 Vite 的 HTTPS 地址；Docker 全量部署由 compose 覆盖为 https://localhost。
 iboot:
+  # 审计分片：默认关闭，维护窗口通过 IBOOT_AUDIT_ENABLED=true 打开
+  audit:
+    enabled: ${IBOOT_AUDIT_ENABLED:false}
+    worker-id: ${IBOOT_AUDIT_WORKER_ID:8}
+    legacy-table: sys_operate_log_legacy
+    legacy-max-id: ${IBOOT_AUDIT_LEGACY_MAX_ID:1000000000000}
   auth:
     server:
       issuer: ${IBOOT_AUTH_ISSUER:https://localhost:5173}

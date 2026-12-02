@@ -44,6 +44,26 @@ class AuditDataSourcePropertiesTest {
         assertThat(properties.getWorkerId()).isNull();
         assertThat(properties.getMaximumPoolSize()).isEqualTo(5);
         assertThat(properties.getMinimumIdle()).isEqualTo(1);
+        assertThat(properties.getLegacyTable()).isNull();
+        assertThat(properties.getLegacyMaxId()).isEqualTo(1_000_000_000_000L);
+    }
+
+    /**
+     * legacy 表名与阈值不合法时必须在启动前失败。
+     */
+    @Test
+    void rejectsInvalidLegacySettings() {
+        AuditDataSourceProperties badTable = validProperties();
+        badTable.setLegacyTable("bad-name");
+        assertThatThrownBy(badTable::validate)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("legacy-table");
+
+        AuditDataSourceProperties badThreshold = validProperties();
+        badThreshold.setLegacyMaxId(0);
+        assertThatThrownBy(badThreshold::validate)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("legacy-max-id");
     }
 
     /**
