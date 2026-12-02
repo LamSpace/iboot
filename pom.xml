@@ -65,12 +65,15 @@
         <mybatis-spring-boot.version>4.0.1</mybatis-spring-boot.version>
         <mysql-connector.version>9.1.0</mysql-connector.version>
         <pagehelper.version>2.1.1</pagehelper.version>
+        <!-- 审计分片：ShardingSphere-JDBC，版本需与 Boot 4 兼容性 Spike 保持一致 -->
+        <shardingsphere.version>5.5.3</shardingsphere.version>
 
         <!-- JWT -->
         <jjwt.version>0.13.0</jjwt.version>
 
         <!-- Apache Commons -->
-        <commons-lang3.version>3.14.0</commons-lang3.version>
+        <!-- 与 Boot 4 依赖管理对齐；ShardingSphere 5.5.3 需要 commons-lang3 3.18+ 的 Strings -->
+        <commons-lang3.version>3.19.0</commons-lang3.version>
         <commons-io.version>2.20.0</commons-io.version>
         <commons-collections4.version>4.4</commons-collections4.version>
         <commons-codec.version>1.16.1</commons-codec.version>
@@ -286,6 +289,37 @@
                 <groupId>com.github.pagehelper</groupId>
                 <artifactId>pagehelper-spring-boot-starter</artifactId>
                 <version>${pagehelper.version}</version>
+            </dependency>
+            <!-- 审计分片：6 个模块必须显式声明，不能依赖 shardingsphere-jdbc 的传递依赖 -->
+            <dependency>
+                <groupId>org.apache.shardingsphere</groupId>
+                <artifactId>shardingsphere-jdbc</artifactId>
+                <version>${shardingsphere.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.shardingsphere</groupId>
+                <artifactId>shardingsphere-sharding-core</artifactId>
+                <version>${shardingsphere.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.shardingsphere</groupId>
+                <artifactId>shardingsphere-infra-data-source-pool-hikari</artifactId>
+                <version>${shardingsphere.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.shardingsphere</groupId>
+                <artifactId>shardingsphere-standalone-mode-repository-memory</artifactId>
+                <version>${shardingsphere.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.shardingsphere</groupId>
+                <artifactId>shardingsphere-authority-simple</artifactId>
+                <version>${shardingsphere.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.shardingsphere</groupId>
+                <artifactId>shardingsphere-parser-sql-engine-mysql</artifactId>
+                <version>${shardingsphere.version}</version>
             </dependency>
 
             <!-- Monitoring -->
