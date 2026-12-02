@@ -184,8 +184,8 @@
     {
       "source": "docs/zh/spike/README.md",
       "en": "docs/en/spike/README.md",
-      "sourceSha256": "8b14788cc66898a3737cf49fb1edb632051338c7be3a023f7262128e5651a7af",
-      "enSha256": "400fb1f3c94badc4bcf244f2e9d5bb8c74f69c23d573568a5f02573ad0690f9e"
+      "sourceSha256": "85b0bed0e64c9aec559152656ffcde0a1d0d3a9484d4d15e9aba119eef5869a7",
+      "enSha256": "caa11883fa0fa2d079323586100a2ce819773e47779b929089d7e779d3f1bc2a"
     },
     {
       "source": "docs/zh/spike/graph-1.4-report.md",
@@ -258,6 +258,12 @@
       "en": "docs/en/30-service-boundary-review.md",
       "sourceSha256": "d41058cfb67ffac96088c3a8f6427553d2d0a1a1ac0d9a84d356f789fdd7259c",
       "enSha256": "e4449a938d382814d68550a9c1ae36f0bb0c90cc8af7d1dbdee9ce6446f57691"
+    },
+    {
+      "source": "docs/zh/spike/sharding-boot4-report.md",
+      "en": "docs/en/spike/sharding-boot4-report.md",
+      "sourceSha256": "fb313189f3d171069e5dfff09661dd692dd65f676d071915e5afd8c6de3b5bff",
+      "enSha256": "9755a6efc6135cca706d5154543b23eae4855a5d382a6d03d1f1b6b82997d4aa"
     }
   ],
   "pending": [],
@@ -304,6 +310,7 @@
     "docker/README.md": "docker/README.en.md",
     "scripts/README.md": "scripts/README.en.md",
     "docs/zh/29-消费者驱动契约测试.md": "docs/en/29-consumer-driven-contract-testing.md",
-    "docs/zh/30-微服务边界复盘.md": "docs/en/30-service-boundary-review.md"
+    "docs/zh/30-微服务边界复盘.md": "docs/en/30-service-boundary-review.md",
+    "docs/zh/spike/sharding-boot4-report.md": "docs/en/spike/sharding-boot4-report.md"
   }
 }

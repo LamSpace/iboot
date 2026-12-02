@@ -22,6 +22,7 @@ still keep the original commands.
 | [Phase 2.0 Gate Spike Report](./microservice-2-0-spike-report.md) | `2026-10-31-add-microservice-foundation` | Go: Spring Cloud Alibaba 2025.1.0.0 / Nacos 3.1.1 / Sentinel and cross-service TraceID all pass | gate-a / gate-b under `spike/`, deleted |
 | [Seata 2.5.0 Compatibility Spike Report](./seata-2.5-spike-report.md) | `2026-11-10-add-seata-at-leave-quota` | Go: Seata 2.5.0 AT works on Boot 4 / JDK 25; Druid auto-proxying and undo_log rollback verified | Merged into `iboot-system` / `iboot-workflow` |
 | [Seata TCC Spike Report](./seata-tcc-spike-report.md) | `2026-11-10-add-seata-tcc-quota-transfer` | Go: non-proxied data source, TCC over HTTP, coordinator callbacks and single-TCC-branch rollback all pass | Merged into `iboot-system` / `iboot-workflow` |
+| [ShardingSphere-JDBC 5.5.3 + Spring Boot 4 Compatibility Spike Report](./sharding-boot4-report.md) | `spike-sharding-boot4` | Go (with conditions): JDBC 5.5.3 works on Boot 4 / JDK 25; add 6 modules explicitly, and `HASH_MOD` is not valid for explicit `tables` | Temporary project `spike/sharding-boot4/`, deleted after verification |
 | [TLS and Zero Trust Spike Report](./tls-zero-trust-spike-report.md) | — (B0 preliminary research; later change `add-edge-tls`) | Conditional Go: L1 works; Nacos needs a `file:` path and `JAVA_TOOL_OPTIONS`; RocketMQ encrypts but does not authenticate or enforce; Seata has no native TLS | Temporary CA, containers and scripts deleted |
 
 ## Usage Conventions
