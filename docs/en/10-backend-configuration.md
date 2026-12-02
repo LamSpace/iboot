@@ -982,17 +982,11 @@ the schema is managed centrally by `iboot-db-init`.
 | `spring.elasticsearch.uris` | `https://localhost:9200` | Content search index `iboot-content-v1`; requires HTTPS + credentials |
 | `spring.mail.*` | empty | Email channel; considered disabled when the host or credentials are missing |
 
-The admin side adds two configuration items for calling the notification service:
-
-| Configuration | Default | Description |
-|---|---|---|
-| `iboot.notification.base-url` | `https://localhost:8084` | Internal endpoint address; defaults to 8084 directly and can be changed to a Nacos service name (for example `http://iboot-notify`) |
-| `iboot.notification.internal-token` | empty | Must match the same-named configuration in `iboot-notify` exactly |
+Approval task notifications are delivered by `iboot-workflow` through the outbox and RocketMQ; the admin
+side no longer configures the notification service's internal endpoint.
 
 Metrics: the `application` tag for `push_connection_active`, `push_event_sent` and `push_event_failed`
-changes from `iboot-system` to `iboot-notify`; the admin side adds
-`notification_trigger_failed_total`, recording notification registrations that fail after retries are
-exhausted.
+changes from `iboot-system` to `iboot-notify`.
 
 ### 10.26 Sentinel Governance Configuration
 

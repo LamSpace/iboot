@@ -331,8 +331,3 @@ iboot:
       max-wait: 5000
       validation-query: SELECT 1
       test-while-idle: true
-
-  notification:
-    # 通知登记：由 iboot-notify 承接，内部端点不经网关
-    base-url: ${IBOOT_NOTIFY_BASE_URL:https://localhost:8084}
-    internal-token: ${IBOOT_NOTIFY_INTERNAL_TOKEN:}

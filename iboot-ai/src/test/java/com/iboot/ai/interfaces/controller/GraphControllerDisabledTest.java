@@ -18,6 +18,7 @@ package com.iboot.ai.interfaces.controller;
 
 import com.iboot.ai.application.service.graph.GraphSyncService;
 import com.iboot.ai.infrastructure.graph.Neo4jGraphRepository;
+import com.iboot.ai.infrastructure.security.PermissionScopeClient;
 import com.iboot.kernel.security.JwtTokenUtil;
 import com.iboot.ai.interfaces.advisor.AiExceptionHandler;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -65,6 +66,9 @@ class GraphControllerDisabledTest {
 
     @MockitoBean
     private RedisTemplate<String, Object> redisTemplate;
+
+    @MockitoBean
+    private PermissionScopeClient scopeClient;
 
     @Test
     void syncReturnsGraphDisabled() throws Exception {

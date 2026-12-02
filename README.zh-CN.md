@@ -46,7 +46,7 @@
 | **Agent Native** | 流式对话、知识库 RAG（BM25 + kNN + RRF）、受控工具编排、组织/RBAC 知识图谱 | 技能库（SKILL）、MCP 客户端、Agent Graph、跨服务 Agent 化 |
 | **Cloud Native** | Compose 全量本地环境、共享镜像模板、一键部署脚本 | Helmfile + ACK、HPA、GitOps（Argo CD）、GraalVM Native |
 | **Security Native** | OAuth2/OIDC + PKCE、mTLS/SPIFFE、OPA、每服务凭据、证书轮换、CLI/PAT | Token Exchange（RFC 8693）、多客户端会话、微信小程序身份接入 |
-| **Micro Service Native** | 业务服务拆分、Nacos 发现、Sentinel 治理、Seata AT/TCC、outbox + RocketMQ、契约/路由回归 | 消费者驱动契约测试、EventStorming 边界复盘、分库分表 |
+| **Micro Service Native** | 业务服务拆分、Nacos 发现、Sentinel 治理、Seata AT/TCC、outbox + RocketMQ、消费者驱动契约测试、EventStorming 边界复盘 | 分库分表 |
 | **SRE Native** | 指标、日志、链路追踪、告警、备份与恢复演练 | SLI/SLO、燃烧率告警、Trace-Log 联动、成本与弹性观测 |
 
 完整路线、触发条件、版本矩阵与风险登记见 [ROADMAP](ROADMAP.md)。

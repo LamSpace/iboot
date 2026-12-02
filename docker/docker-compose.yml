@@ -123,7 +123,6 @@ x-app-env: &app-env
   IBOOT_AUTH_REDIRECT_URI: https://localhost/callback
   IBOOT_AUTH_LOGOUT_REDIRECT_URI: https://localhost/login
   IBOOT_AUTH_COOKIE_SECURE: "true"
-  IBOOT_NOTIFY_BASE_URL: https://iboot-notify:8084
   # 内部 TLS：证书目录与 JVM 信任库（Druid/MinIO/Neo4j 等非 Spring 客户端也使用）
   IBOOT_TLS_CERT_DIR: /certs
   IBOOT_INTERNAL_TLS_ENABLED: "true"

@@ -11,9 +11,9 @@
 
 - Only request headers, status codes and response fields that consumers actually use are asserted; new provider fields do not fail a contract.
 - Contracts live in the same repository as the provider and are reviewed in the same change; breaking a contract fails the provider build instead of waiting for full-stack regression.
-- `workflow → notify` is an outbox + RocketMQ event and is out of scope here; message contracts are not covered by this page.
+- `workflow → notify` is an outbox + RocketMQ event and does not use SCC; its message payload is covered by a shared-payload contract test (see §10.1).
 - Full interface snapshots and runtime regression remain independent and are not replaced by this mechanism.
-- The current stage covers quota, data-scope, AI tools, JWKS, PAT and gateway authentication routes; OIDC token/portal, remaining gateway routes, message contracts, remote stub repositories and key rotation are explicit non-goals.
+- The current stage covers quota, data-scope, AI tools, JWKS, PAT and gateway authentication routes; OIDC token/portal, remaining gateway routes, remote stub repositories and key rotation are explicit non-goals.
 
 ## 2. Service Edges and Contract Locations
 
@@ -134,7 +134,7 @@ response:
 | Remaining gateway routes to file/notify/workflow/monitor/job/ai/push | Uncovered | Low value; `api-contract-regression` already covers routing |
 | `auth` `/api/auth/register` | Uncovered | No known in-repository consumer; not needed under CDCT |
 | CLI logout and portal OIDC flow | Not directly covered | Approximated by gateway routing tests and the auth logout contract; strict CDCT would add consumer tests |
-| `workflow → notify` | Uncovered | Outbox + RocketMQ event, not HTTP; no Spring Cloud Stream binder today, so no message contract |
+| `workflow → notify` | Covered (shared payload) | Outbox + RocketMQ event, not HTTP; no SCC messaging DSL; producer and consumer share the `contracts/messaging/approval-todo.json` contract test |
 
 ### 10.2 Engineering Trade-offs and Maintenance
 
@@ -149,5 +149,5 @@ response:
 ### 10.3 Recommendations
 
 - To extend further, prioritize OIDC token/portal, then fix the clean/pre-warm trade-off.
-- Do not invest in remaining gateway routes or message contracts.
-- The next Micro Service Native item is M2 EventStorming boundary review.
+- Do not invest in remaining gateway routes; do not introduce the SCC messaging DSL for the message contract, use a shared payload test instead.
+- The M2 EventStorming boundary review is complete; see [30 Service Boundary Review](./30-service-boundary-review.md). Both boundary changes are implemented and archived.
