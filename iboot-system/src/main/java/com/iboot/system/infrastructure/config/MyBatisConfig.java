@@ -37,7 +37,8 @@ import javax.sql.DataSource;
  * @see com.iboot.system.infrastructure.interceptor.DataScopeInterceptor
  */
 @Configuration
-@MapperScan("com.iboot.system.infrastructure.persistence.mapper")
+@MapperScan(basePackages = "com.iboot.system.infrastructure.persistence.mapper",
+        sqlSessionFactoryRef = "sqlSessionFactory")
 public class MyBatisConfig {
 
     /**
@@ -75,7 +76,7 @@ public class MyBatisConfig {
 
         // 设置 mapper xml 文件位置
         sessionFactory
-                .setMapperLocations(new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/**/*.xml"));
+                .setMapperLocations(new PathMatchingResourcePatternResolver().getResources("classpath*:mapper/*.xml"));
 
         return sessionFactory.getObject();
     }

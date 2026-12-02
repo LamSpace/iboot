@@ -331,7 +331,7 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 
 | ID | 内容 | 技术 / 约束 | 时机 | 验收判据 |
 |---|---|---|---|---|
-| M3 | 分库分表 | ShardingSphere-JDBC；先 `sys_operate_log`；服务边界与表级所有权是前置；Boot 4 兼容性 Spike 已完成（Go 有条件：需显式 6 个模块、独立审计数据源；报告 [docs/zh/spike](<./docs/zh/spike/sharding-boot4-report.md>)） | 进行中：M3b-1 内核审计数据源已实现（默认关闭，4 片哈希 + Snowflake，`CLASS_BASED` 算法避免 Snowflake 低位集中），M3b-2 待迁移分片表并切换读路径 | 分片路由正确；现有查询/测试通过；无跨分片 join |
+| M3 | 分库分表 | ShardingSphere-JDBC；先 `sys_operate_log`；服务边界与表级所有权是前置；Boot 4 兼容性 Spike 已完成（Go 有条件：需显式 6 个模块、独立审计数据源；报告 [docs/zh/spike](<./docs/zh/spike/sharding-boot4-report.md>)） | 已完成：M3b-1 内核审计数据源与 M3b-2 读写切换已实现，2026-12-02 维护窗口与回滚演练通过；legacy 保留一个发布/保留周期后清理 | 分片路由正确；现有查询/测试通过；无跨分片 join |
 | M4 | Spring Batch | 批处理（报表、备份、对账）；与 Quartz 职责划清 | 后续 | 一个批处理作业可重启/重试；不与 Quartz 重叠 |
 | M5 | 多租户 SaaS 化 | `tenant_id` + MyBatis 插件 + Nacos 命名空间隔离；横切改造，会让每张表都背租户改动 | 触发条件 | 租户隔离测试通过；无跨租户数据 |
 | M6 | Dubbo RPC | 内网热点调用替换；等待 Boot 4 兼容版本（见 R2） | 触发条件 | 出现 Boot 4 兼容版本后重评 |

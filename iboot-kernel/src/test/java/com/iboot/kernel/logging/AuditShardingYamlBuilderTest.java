@@ -46,8 +46,27 @@ class AuditShardingYamlBuilderTest {
         assertThat(yaml).contains(
                 "algorithmClassName: com.iboot.kernel.logging.AuditIdShardingAlgorithm");
         assertThat(yaml).contains("shard-count: 4");
+        assertThat(yaml).doesNotContain("legacy-table");
         assertThat(yaml).contains("worker-id: 7");
         assertThat(yaml).contains("type: SNOWFLAKE");
+    }
+
+    /**
+     * 配置 legacy 时必须追加实际数据节点并把阈值传入算法。
+     */
+    @Test
+    void buildsLegacyNode() {
+        AuditDataSourceProperties properties = properties();
+        properties.setLegacyTable("sys_operate_log_legacy");
+        properties.setLegacyMaxId(1000L);
+
+        String yaml = AuditShardingYamlBuilder.build(properties, "jdbc:mysql://db:3306/iboot",
+                "iboot_audit", "secret");
+
+        assertThat(yaml).contains("actualDataNodes: 'ds_0.sys_operate_log_${0..3},"
+                + "ds_0.sys_operate_log_legacy'");
+        assertThat(yaml).contains("legacy-table: sys_operate_log_legacy");
+        assertThat(yaml).contains("legacy-max-id: 1000");
     }
 
     /**

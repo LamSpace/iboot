@@ -458,33 +458,55 @@ CREATE TABLE `sys_login_log` (
 
 #### 7.6.2 Operation Log Table (sys_operate_log)
 
-Stores user operation logs.
+Stores user operation logs. Since V21 the logical table `sys_operate_log` is carried by four
+hash shards, and records written before the migration remain in the read-only
+`sys_operate_log_legacy`. Old ids route to legacy; new Snowflake ids route to the shards by
+MurmurHash3. The physical shard `id` is no longer auto-increment; the audit data source
+generates it. Legacy keeps `AUTO_INCREMENT`.
+
+Shard DDL (all four tables share the same structure):
 
 ```sql
-CREATE TABLE `sys_operate_log` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'Log ID',
-  `title` varchar(64) DEFAULT NULL COMMENT 'Module title',
-  `business_type` varchar(64) DEFAULT NULL COMMENT 'Business type',
-  `method` varchar(255) DEFAULT NULL COMMENT 'Method name',
-  `request_method` varchar(10) DEFAULT NULL COMMENT 'Request method',
-  `operator_type` tinyint(4) DEFAULT 1 COMMENT 'Operator category',
-  `oper_name` varchar(64) DEFAULT NULL COMMENT 'Operator',
-  `dept_name` varchar(64) DEFAULT NULL COMMENT 'Department name',
-  `oper_url` varchar(255) DEFAULT NULL COMMENT 'Request URL',
-  `oper_ip` varchar(128) DEFAULT NULL COMMENT 'Host address',
-  `oper_location` varchar(255) DEFAULT NULL COMMENT 'Operation location',
-  `oper_param` varchar(2048) DEFAULT NULL COMMENT 'Request parameters',
-  `json_result` varchar(2048) DEFAULT NULL COMMENT 'Response parameters',
-  `status` tinyint(4) DEFAULT 1 COMMENT 'Operation status',
-  `error_msg` varchar(2048) DEFAULT NULL COMMENT 'Error message',
-  `oper_time` datetime DEFAULT NULL COMMENT 'Operation time',
-  `cost_time` bigint(20) DEFAULT NULL COMMENT 'Duration (milliseconds)',
+CREATE TABLE `sys_operate_log_0` (
+  `id` bigint NOT NULL COMMENT 'Log ID',
+  `title` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Module title',
+  `business_type` tinyint DEFAULT NULL COMMENT 'Business type: 0-other, 1-insert, 2-update, 3-delete',
+  `method` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Method name',
+  `request_method` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Request method',
+  `operator_type` tinyint DEFAULT NULL COMMENT 'Operator type: 0-other, 1-backend, 2-mobile',
+  `operator_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Operator',
+  `dept_name` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Department name',
+  `dept_id` bigint DEFAULT NULL COMMENT 'Operator department ID',
+  `url` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Request URL',
+  `ip` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Host address',
+  `location` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'Operation location',
+  `param` text COLLATE utf8mb4_unicode_ci COMMENT 'Request parameters',
+  `result` text COLLATE utf8mb4_unicode_ci COMMENT 'Response parameters',
+  `status` tinyint NOT NULL COMMENT 'Operation status: 0-failure, 1-success',
+  `error_msg` text COLLATE utf8mb4_unicode_ci COMMENT 'Error message',
+  `operate_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Operation time',
+  `deleted` tinyint NOT NULL DEFAULT '0' COMMENT 'Deleted flag: 0-no, 1-yes',
+  `cost_time` bigint DEFAULT NULL COMMENT 'Duration (milliseconds)',
+  `auth_type` varchar(16) NOT NULL DEFAULT 'SESSION' COMMENT 'Auth type: SESSION/PAT',
   PRIMARY KEY (`id`),
-  KEY `idx_oper_name` (`oper_name`),
-  KEY `idx_oper_time` (`oper_time`),
-  KEY `idx_business_type` (`business_type`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='Operation log table';
+  KEY `idx_operator_name` (`operator_name`),
+  KEY `idx_operate_time` (`operate_time`),
+  KEY `idx_operate_dept_id` (`dept_id`),
+  KEY `idx_deleted` (`deleted`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='Operation log shard';
 ```
+
+- Logical table: `sys_operate_log`, not a physical table; routed by ShardingSphere.
+- Hash shards: `sys_operate_log_0..3`, four identical tables.
+- Transitional node: `sys_operate_log_legacy`, pre-migration records, read-only; kept for one
+  release/retention cycle before cleanup.
+- Writers: eight services through the kernel audit data source; only system/monitor may update
+  or delete.
+- Readers: the monitor log page and system dashboard/statistics; queries and exports cover all
+  four shards and legacy.
+- Backups: `tableStats` will contain `sys_operate_log_0..3` and `sys_operate_log_legacy`;
+  `scripts/regress/golden/job-equivalence.json` is a historical backup record and is not
+  re-recorded for sharding.
 
 ### 7.7 File Management Module
 

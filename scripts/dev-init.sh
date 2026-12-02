@@ -7,6 +7,7 @@
 #   dev-init.sh --frontend   同时安装前端依赖并启动开发服务器
 #   dev-init.sh --status     查看中间件、后端与前端的状态
 #   dev-init.sh --stop       停止后端与前端（中间件保留）
+#   dev-init.sh --skip-init  跳过 db-init 与表级授权，仅启动后端（回滚演练使用）
 #   dev-init.sh --down       停止服务并移除中间件容器（数据卷保留）
 #   dev-init.sh --purge      停止服务并移除中间件容器与数据卷（数据不可恢复）
 #
@@ -25,6 +26,9 @@
 
 set -uo pipefail
 
+# M3b-2：db-init 会先执行 V21；本地开发默认启用审计分片数据源
+export IBOOT_AUDIT_ENABLED="${IBOOT_AUDIT_ENABLED:-true}"
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
@@ -41,12 +45,14 @@ SERVICES=("iboot-monitor:8087" "iboot-system:8080" "iboot-auth:8083" "iboot-file
 
 FORCE_BUILD=0
 WITH_FRONTEND=0
+SKIP_INIT=0
 ACTION="up"
 
 for arg in "$@"; do
     case "$arg" in
         --build)    FORCE_BUILD=1 ;;
         --frontend) WITH_FRONTEND=1 ;;
+        --skip-init) SKIP_INIT=1 ;;
         --status)   ACTION="status" ;;
         --stop)     ACTION="stop" ;;
         --down)     ACTION="down" ;;
@@ -915,7 +921,11 @@ case "$ACTION" in
             "$ROOT/scripts/spire-svid-sync.sh" --setup || fail 'SPIRE SVID 初始化失败'
         fi
         build_backend
-        run_db_init
+        if [ "$SKIP_INIT" -eq 1 ]; then
+            log '=== 3. 初始化数据库 === 已跳过（--skip-init）'
+        else
+            run_db_init
+        fi
         start_backend
         start_host_loopback_relay
         wait_backend || fail '服务未在预期时间内就绪'

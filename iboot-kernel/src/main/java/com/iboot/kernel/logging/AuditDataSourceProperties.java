@@ -101,6 +101,16 @@ public class AuditDataSourceProperties {
     private int minimumIdle = 1;
 
     /**
+     * 过渡 legacy 节点表名；为空时不追加 legacy 节点。
+     */
+    private String legacyTable;
+
+    /**
+     * 旧记录 id 阈值；小于该值的 id 路由 legacy 节点。
+     */
+    private long legacyMaxId = 1_000_000_000_000L;
+
+    /**
      * 校验启用分片数据源所需的参数。
      *
      * @throws IllegalStateException 任一参数缺失或不合法时抛出，消息指出具体字段
@@ -119,6 +129,12 @@ public class AuditDataSourceProperties {
         }
         requireIdentifier(databaseName, "iboot.audit.database-name");
         requireIdentifier(table, "iboot.audit.table");
+        if (StringUtils.hasText(legacyTable)) {
+            requireIdentifier(legacyTable, "iboot.audit.legacy-table");
+        }
+        if (legacyMaxId <= 0) {
+            throw new IllegalStateException("iboot.audit.legacy-max-id 必须大于 0：" + legacyMaxId);
+        }
         if (maximumPoolSize < 1) {
             throw new IllegalStateException("iboot.audit.maximum-pool-size 必须大于 0");
         }
@@ -312,5 +328,41 @@ public class AuditDataSourceProperties {
      */
     public void setMinimumIdle(int minimumIdle) {
         this.minimumIdle = minimumIdle;
+    }
+
+    /**
+     * 返回过渡 legacy 节点表名。
+     *
+     * @return legacy 表名；未配置时为 {@code null}
+     */
+    public String getLegacyTable() {
+        return legacyTable;
+    }
+
+    /**
+     * 设置过渡 legacy 节点表名。
+     *
+     * @param legacyTable legacy 表名
+     */
+    public void setLegacyTable(String legacyTable) {
+        this.legacyTable = legacyTable;
+    }
+
+    /**
+     * 返回旧记录 id 阈值。
+     *
+     * @return 小于该值的 id 路由 legacy
+     */
+    public long getLegacyMaxId() {
+        return legacyMaxId;
+    }
+
+    /**
+     * 设置旧记录 id 阈值。
+     *
+     * @param legacyMaxId 旧记录 id 阈值
+     */
+    public void setLegacyMaxId(long legacyMaxId) {
+        this.legacyMaxId = legacyMaxId;
     }
 }

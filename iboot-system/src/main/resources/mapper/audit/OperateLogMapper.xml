@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.iboot.monitor.infrastructure.persistence.mapper.OperateLogMapper">
+<mapper namespace="com.iboot.system.infrastructure.audit.mapper.OperateLogMapper">
 
-    <resultMap id="OperateLogResultMap" type="com.iboot.monitor.infrastructure.persistence.po.OperateLogPO">
+    <resultMap id="OperateLogResultMap" type="com.iboot.system.infrastructure.persistence.po.OperateLogPO">
         <id property="id" column="id"/>
         <result property="title" column="title"/>
         <result property="businessType" column="business_type"/>
@@ -25,14 +25,13 @@
         <result property="deleted" column="deleted"/>
     </resultMap>
 
-    <insert id="insert" parameterType="com.iboot.monitor.infrastructure.persistence.po.OperateLogPO"
+    <insert id="insert" parameterType="com.iboot.system.infrastructure.persistence.po.OperateLogPO"
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO sys_operate_log (title, business_type, method, request_method, operator_type, operator_name,
                                      dept_name, url, ip, location, param, result, status, error_msg, operate_time,
-                                     cost_time, auth_type)
+                                     cost_time)
         VALUES (#{title}, #{businessType}, #{method}, #{requestMethod}, #{operatorType}, #{operatorName}, #{deptName},
-                #{url}, #{ip}, #{location}, #{param}, #{result}, #{status}, #{errorMsg}, #{operateTime}, #{costTime},
-                #{authType})
+                #{url}, #{ip}, #{location}, #{param}, #{result}, #{status}, #{errorMsg}, #{operateTime}, #{costTime})
     </insert>
 
     <select id="selectById" resultMap="OperateLogResultMap">
@@ -105,8 +104,8 @@
 
     <select id="count" resultType="long">
         SELECT COUNT(*)
-        FROM sys_operate_log ol
-        WHERE ol.deleted = 0
+        FROM sys_operate_log
+        WHERE deleted = 0
     </select>
 
     <select id="countByCondition" resultType="long">

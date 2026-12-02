@@ -64,6 +64,10 @@ final class AuditShardingYamlBuilder {
         String table = properties.getTable();
         String algorithm = "audit_id";
         int lastShard = properties.getShardCount() - 1;
+        String actualDataNodes = "ds_0." + table + "_${0.." + lastShard + "}";
+        if (StringUtils.hasText(properties.getLegacyTable())) {
+            actualDataNodes += ",ds_0." + properties.getLegacyTable();
+        }
 
         StringBuilder yaml = new StringBuilder(1024);
         yaml.append("databaseName: ").append(quote(properties.getDatabaseName())).append('\n');
@@ -80,8 +84,7 @@ final class AuditShardingYamlBuilder {
         yaml.append("  - !SHARDING\n");
         yaml.append("    tables:\n");
         yaml.append("      ").append(table).append(":\n");
-        yaml.append("        actualDataNodes: 'ds_0.")
-                .append(table).append("_${0..").append(lastShard).append("}'\n");
+        yaml.append("        actualDataNodes: '").append(actualDataNodes).append("'\n");
         yaml.append("        tableStrategy:\n");
         yaml.append("          standard:\n");
         yaml.append("            shardingColumn: id\n");
@@ -96,6 +99,10 @@ final class AuditShardingYamlBuilder {
         yaml.append("          strategy: STANDARD\n");
         yaml.append("          algorithmClassName: com.iboot.kernel.logging.AuditIdShardingAlgorithm\n");
         yaml.append("          shard-count: ").append(properties.getShardCount()).append('\n');
+        if (StringUtils.hasText(properties.getLegacyTable())) {
+            yaml.append("          legacy-table: ").append(properties.getLegacyTable()).append('\n');
+            yaml.append("          legacy-max-id: ").append(properties.getLegacyMaxId()).append('\n');
+        }
         yaml.append("    keyGenerators:\n");
         yaml.append("      snowflake:\n");
         yaml.append("        type: SNOWFLAKE\n");

@@ -14,10 +14,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package com.iboot.system.infrastructure.persistence.mapper;
+package com.iboot.monitor.infrastructure.audit.mapper;
 
-import com.iboot.system.common.annotation.DataScope;
-import com.iboot.system.infrastructure.persistence.po.OperateLogPO;
+import com.iboot.monitor.common.annotation.DataScope;
+import com.iboot.monitor.infrastructure.persistence.po.OperateLogPO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -111,10 +111,14 @@ public interface OperateLogMapper {
                                             @Param("endTime") LocalDateTime endTime);
 
     /**
-     * 统计操作日志总数
+     * 统计操作日志总数（受数据权限控制）
+     *
+     * <p>与 {@link #selectPage} 使用同一别名与同一范围：否则受限用户会看到
+     * 「列表为空但总数不为零」的分页。
      *
      * @return 总数
      */
+    @DataScope(deptAlias = "ol", userAlias = "ol")
     long count();
 
     /**

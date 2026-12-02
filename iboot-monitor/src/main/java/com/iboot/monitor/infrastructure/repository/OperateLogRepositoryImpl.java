@@ -18,7 +18,7 @@ package com.iboot.monitor.infrastructure.repository;
 
 import com.iboot.kernel.logging.OperateLog;
 import com.iboot.monitor.domain.monitor.repository.OperateLogRepository;
-import com.iboot.monitor.infrastructure.persistence.mapper.OperateLogMapper;
+import com.iboot.monitor.infrastructure.audit.mapper.OperateLogMapper;
 import com.iboot.monitor.infrastructure.persistence.po.OperateLogPO;
 import org.springframework.stereotype.Repository;
 

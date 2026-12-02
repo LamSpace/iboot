@@ -30,9 +30,16 @@ reg_expect_jq "返回的用户名为 $REG_USER" ".data.username == \"$REG_USER\"
 reg_log "== 3. 文件上传与下载（经网关，/api/file/** 已迁至 iboot-file） =="
 REG_GATEWAY="${REG_GATEWAY:-https://localhost:5173}"
 # 记录文件操作审计的基线，稍后确认本次链路确实新增了记录
-# 审计表由 iboot-monitor 拥有，所有服务同库写入该表
-operate_log_before=$(docker exec -e MYSQL_PWD="${MYSQL_ROOT_PASSWORD:?缺少 MYSQL_ROOT_PASSWORD}" iboot-mysql mysql --default-character-set=utf8mb4 -uroot iboot -N -e "
-    SELECT COUNT(*) FROM sys_operate_log WHERE url LIKE '/api/file/%'" 2>/dev/null | tail -1)
+# 审计表由 iboot-monitor 拥有，新记录写入 4 张分片表，旧记录保留在 legacy 节点
+sum_operate_log_count() {
+    docker exec -e MYSQL_PWD="${MYSQL_ROOT_PASSWORD:?缺少 MYSQL_ROOT_PASSWORD}" iboot-mysql mysql --default-character-set=utf8mb4 -uroot iboot -N -e "
+        SELECT (SELECT COUNT(*) FROM sys_operate_log_0 WHERE url LIKE '/api/file/%')
+             + (SELECT COUNT(*) FROM sys_operate_log_1 WHERE url LIKE '/api/file/%')
+             + (SELECT COUNT(*) FROM sys_operate_log_2 WHERE url LIKE '/api/file/%')
+             + (SELECT COUNT(*) FROM sys_operate_log_3 WHERE url LIKE '/api/file/%')
+             + (SELECT COUNT(*) FROM sys_operate_log_legacy WHERE url LIKE '/api/file/%')" 2>/dev/null | tail -1
+}
+operate_log_before=$(sum_operate_log_count)
 operate_log_before="${operate_log_before:-0}"
 echo "iBoot 回归冒烟 $(date +%s)" > "$WORK/smoke.txt"
 upload=$(reg_curl -H "Authorization: Bearer $REG_TOKEN" \
@@ -64,9 +71,7 @@ fi
 # 操作日志由内核异步写入共享审计表；给 file 服务的记录一点落库时间
 operate_log_count="$operate_log_before"
 for _ in $(seq 1 10); do
-    operate_log_count=$(docker exec -e MYSQL_PWD="${MYSQL_ROOT_PASSWORD:?缺少 MYSQL_ROOT_PASSWORD}" iboot-mysql mysql --default-character-set=utf8mb4 -uroot iboot -N -e "
-        SELECT COUNT(*) FROM sys_operate_log
-        WHERE url LIKE '/api/file/%'" 2>/dev/null | tail -1)
+    operate_log_count=$(sum_operate_log_count)
     if [ "${operate_log_count:-0}" -gt "${operate_log_before:-0}" ]; then break; fi
     sleep 1
 done

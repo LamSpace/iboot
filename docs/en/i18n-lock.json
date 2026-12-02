@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "738a885e5035ea54999773952df6bd48c3831887001c0b821bd8e18f05cf7779",
-      "enSha256": "0bb28445a3581e4334acc9cb471f7efee74f964a4c705e8e3bdb1c5d9f2c346a"
+      "sourceSha256": "6700263a1b9f6203b392e908df78a182386a58ff659f7ebf32201fd09cf0d353",
+      "enSha256": "15b7826050acc7b0fa2caff441dc8211f0f83fbaa5faf99459e8b4352b5dfe17"
     },
     {
       "source": "docs/zh/05-快速开始.md",
@@ -46,8 +46,8 @@
     {
       "source": "docs/zh/07-数据库设计.md",
       "en": "docs/en/07-database-design.md",
-      "sourceSha256": "08afeb5286e137352ab41957a37b08d3d02884d6f9613530642bf10e223ff329",
-      "enSha256": "1d31c0dc468011e3419cabba68d383aa1efad6fa6760158f03d5c82e6fce97ff"
+      "sourceSha256": "ad7cdda10f8e3b90714649e8ebd2123d4c505ac5b0a2a379ce5f2591c44cf0e3",
+      "enSha256": "436f66741ef34ce20f22f06bf9eecb1dff735098fd3da9f1f784d6055a8ed06c"
     },
     {
       "source": "docs/zh/09-后端技术架构详解.md",
@@ -172,8 +172,8 @@
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "58eeb31dcb8a56d6ad765a5ebad9cff100af38211d7b3aeb48107566cc113040",
-      "enSha256": "16bc78644284526566e814159a9d6f63d405a3cb49c7c12d9ae92ed718ea3ee4"
+      "sourceSha256": "e1539fd8ab6fbc478cdf80498b83210f9c36b8c72ffc9dbde3049b02381e2c80",
+      "enSha256": "d346f10ba6c6f2df134718f1ab48df5cad2ef2687704960a61191f57d6c16452"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",

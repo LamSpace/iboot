@@ -19,6 +19,7 @@ package com.iboot.kernel.logging;
 import org.apache.shardingsphere.sharding.api.sharding.standard.PreciseShardingValue;
 import org.apache.shardingsphere.sharding.api.sharding.standard.RangeShardingValue;
 import org.apache.shardingsphere.sharding.api.sharding.standard.StandardShardingAlgorithm;
+import org.springframework.util.StringUtils;
 
 import java.util.Collection;
 import java.util.Properties;
@@ -29,6 +30,9 @@ import java.util.Properties;
  * <p>不能直接用 {@code id % N}：Snowflake 主键的低位是毫秒内序列，跨毫秒插入时序列归零，
  * 而时间戳与工作节点位都按 4 对齐，连续插入会集中到同一个分片。这里先用 MurmurHash3
  * finalizer 混合高低位，再对分片数取模，保证连续生成的主键仍能均匀分布。
+ *
+ * <p>可选的 legacy 节点用于 M3b-2 过渡：小于 {@code legacy-max-id} 的旧自增 id 路由到
+ * legacy，新 Snowflake id 仍走 4 个哈希分片。未配置 legacy 时行为与纯分片形态一致。
  *
  * <p>范围查询（例如按主键区间扫描）无法从单个值推导分片，直接返回全部分片由
  * ShardingSphere 合并；审计读路径以按 id 精确查询和时间范围查询为主，范围主键很少出现。
@@ -54,24 +58,50 @@ public final class AuditIdShardingAlgorithm implements StandardShardingAlgorithm
     private int shardCount;
 
     /**
-     * 读取配置的分片数。
+     * 过渡 legacy 节点表名；为空时不启用 legacy 路由。
+     */
+    private String legacyTable;
+
+    /**
+     * 旧记录 id 阈值；小于该值的 id 路由 legacy。
+     */
+    private long legacyMaxId = 1_000_000_000_000L;
+
+    /**
+     * 读取配置的分片数与 legacy 参数。
      *
-     * @param props 算法属性，包含 {@code shard-count}
-     * @throws IllegalArgumentException 分片数不是正整数时抛出
+     * @param props 算法属性，包含 {@code shard-count}、可选的 {@code legacy-table}
+     *              与 {@code legacy-max-id}
+     * @throws IllegalArgumentException 分片数或阈值不是合法整数时抛出
      */
     @Override
     public void init(Properties props) {
         String value = props.getProperty("shard-count");
-        if (value == null) {
-            return;
-        }
-        try {
-            int configured = Integer.parseInt(value);
-            if (configured > 1) {
-                this.shardCount = configured;
+        if (value != null) {
+            try {
+                int configured = Integer.parseInt(value);
+                if (configured > 1) {
+                    this.shardCount = configured;
+                }
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("分片数不是合法整数：" + value, e);
             }
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("分片数不是合法整数：" + value, e);
+        }
+        String configuredLegacy = props.getProperty("legacy-table");
+        if (StringUtils.hasText(configuredLegacy)) {
+            this.legacyTable = configuredLegacy.trim();
+        }
+        String configuredMaxId = props.getProperty("legacy-max-id");
+        if (configuredMaxId != null) {
+            try {
+                long parsed = Long.parseLong(configuredMaxId);
+                if (parsed <= 0) {
+                    throw new IllegalArgumentException("legacy-max-id 必须大于 0：" + parsed);
+                }
+                this.legacyMaxId = parsed;
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("legacy-max-id 不是合法整数：" + configuredMaxId, e);
+            }
         }
     }
 
@@ -86,13 +116,28 @@ public final class AuditIdShardingAlgorithm implements StandardShardingAlgorithm
     @Override
     public String doSharding(Collection<String> availableTargetNames,
                              PreciseShardingValue<Long> shardingValue) {
-        int count = shardCount > 0 ? shardCount : availableTargetNames.size();
-        int index = shardIndex(shardingValue.getValue(), count);
-        String target = shardingValue.getLogicTableName() + "_" + index;
+        String target = route(shardingValue.getLogicTableName(), shardingValue.getValue(),
+                availableTargetNames.size());
         if (!availableTargetNames.contains(target)) {
             throw new IllegalStateException("审计日志分片目标不存在：" + target);
         }
         return target;
+    }
+
+    /**
+     * 计算逻辑主键对应的物理表名。
+     *
+     * @param logicTable     逻辑表名
+     * @param id             主键
+     * @param availableCount 可用物理表数量，仅在未配置分片数时作为回退
+     * @return 物理表名
+     */
+    String route(String logicTable, long id, int availableCount) {
+        if (StringUtils.hasText(legacyTable) && id < legacyMaxId) {
+            return legacyTable;
+        }
+        int count = shardCount > 0 ? shardCount : availableCount;
+        return logicTable + "_" + shardIndex(id, count);
     }
 
     /**

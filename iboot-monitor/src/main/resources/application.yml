@@ -102,6 +102,12 @@ jwt:
   legacy-enabled: false
 
 iboot:
+  # 审计分片：默认关闭，维护窗口通过 IBOOT_AUDIT_ENABLED=true 打开
+  audit:
+    enabled: ${IBOOT_AUDIT_ENABLED:false}
+    worker-id: ${IBOOT_AUDIT_WORKER_ID:4}
+    legacy-table: sys_operate_log_legacy
+    legacy-max-id: ${IBOOT_AUDIT_LEGACY_MAX_ID:1000000000000}
   logging:
     # 审计表归本服务所有，写入本 schema
     operate-log-table: sys_operate_log

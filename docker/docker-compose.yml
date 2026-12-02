@@ -10,6 +10,8 @@
 
 x-app-env: &app-env
   TZ: Asia/Shanghai
+  # M3b-2：db-init 先执行 V21；Docker 全量部署默认启用，回滚演练可用环境变量关闭
+  IBOOT_AUDIT_ENABLED: "${IBOOT_AUDIT_ENABLED:-true}"
   MYSQL_HOST: mysql
   MYSQL_PORT: "3306"
   # 每服务身份由各服务块覆盖；默认清空，避免继承 env_file 中的共享或其它服务凭据。

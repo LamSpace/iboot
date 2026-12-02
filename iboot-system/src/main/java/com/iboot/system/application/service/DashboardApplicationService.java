@@ -17,7 +17,7 @@
 package com.iboot.system.application.service;
 
 import com.iboot.system.infrastructure.persistence.mapper.LoginLogMapper;
-import com.iboot.system.infrastructure.persistence.mapper.OperateLogMapper;
+import com.iboot.system.infrastructure.audit.mapper.OperateLogMapper;
 import com.iboot.system.infrastructure.persistence.po.LoginLogPO;
 import com.iboot.system.infrastructure.persistence.po.OperateLogPO;
 import com.iboot.system.interfaces.dto.response.DashboardSummaryResponse;
