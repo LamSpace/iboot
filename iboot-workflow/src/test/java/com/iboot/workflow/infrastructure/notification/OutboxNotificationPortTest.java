@@ -16,6 +16,7 @@
 
 package com.iboot.workflow.infrastructure.notification;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iboot.workflow.application.service.notification.NotificationCommand;
 import com.iboot.workflow.domain.notification.model.NotificationEventType;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.io.InputStream;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,6 +79,20 @@ class OutboxNotificationPortTest {
     }
 
     @Test
+    void serializesPayloadMatchingSharedContract() throws Exception {
+        port.enqueue(contractCommand());
+
+        ArgumentCaptor<NotificationOutboxEvent> captor = ArgumentCaptor.forClass(NotificationOutboxEvent.class);
+        verify(repository).save(captor.capture());
+        ObjectMapper objectMapper = new ObjectMapper();
+        try (InputStream fixture = getClass().getResourceAsStream("/contracts/messaging/approval-todo.json")) {
+            assertThat(fixture).isNotNull();
+            JsonNode expected = objectMapper.readTree(fixture);
+            assertThat(objectMapper.readTree(captor.getValue().getPayload())).isEqualTo(expected);
+        }
+    }
+
+    @Test
     void propagatesPersistenceFailureToRollBackCallerTransaction() {
         when(repository.save(any(NotificationOutboxEvent.class)))
                 .thenThrow(new IllegalStateException("db down"));
@@ -89,5 +105,13 @@ class OutboxNotificationPortTest {
     private NotificationCommand command(String eventId) {
         return new NotificationCommand(eventId, NotificationEventType.APPROVAL_TODO,
                 "APPROVAL_TODO", 2L, Map.of("taskName", "ANNUAL"));
+    }
+
+    private NotificationCommand contractCommand() {
+        return new NotificationCommand("approval-todo-pid-1", NotificationEventType.APPROVAL_TODO,
+                "APPROVAL_TODO", 2L, Map.of(
+                        "taskName", "ANNUAL",
+                        "initiator", "alice",
+                        "applyTime", "2026-10-28 10:00 ~ 2026-10-29 10:00"));
     }
 }

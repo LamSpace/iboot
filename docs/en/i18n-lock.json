@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "b2fd604a7937d3d96690a20b48a0c9c61f75e1a5501767e7e8fa26504dcd2743",
-      "enSha256": "9ff8c7c1a2a8f93c0dca30fa3ba6060cdb30b3978dfa7ae3967ed3024ae11841"
+      "sourceSha256": "738a885e5035ea54999773952df6bd48c3831887001c0b821bd8e18f05cf7779",
+      "enSha256": "0bb28445a3581e4334acc9cb471f7efee74f964a4c705e8e3bdb1c5d9f2c346a"
     },
     {
       "source": "docs/zh/05-快速开始.md",
@@ -16,8 +16,8 @@
     {
       "source": "docs/zh/README.md",
       "en": "docs/en/README.md",
-      "sourceSha256": "2ad3c4de824e2c5eb96d93abd64b868978d09c935d169b2bbf181c5c5de9dc3e",
-      "enSha256": "1cde30cea1e05f9c9b7e2c505968cc4cd25151651c614c9ccbb771346dc56cc6"
+      "sourceSha256": "5d3899198436f9486788482b53016a2b03c0c3aa5dbefc20e1b5e46b65e99a6e",
+      "enSha256": "26b988c4b7368728f393a311421a88b2a49207f4ed719e0348d63454fd146942"
     },
     {
       "source": "docs/zh/02-技术栈.md",
@@ -58,8 +58,8 @@
     {
       "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "ad5929957b867ad0afdbf8b80c375162063052a2decf1ce1ec88e1faaaa88177",
-      "enSha256": "ec35452c10ae74ffc4cb78c37f2ec46c36cc8788da5c7ba1416328eb88c1e3d0"
+      "sourceSha256": "038343edebc98f36f5dc684c21f1c16b3219e820ea53e540b106df2e07742a6c",
+      "enSha256": "276bca247964b2b563a1a97db5e5006a99301a813accecbe46672a61c968f3cc"
     },
     {
       "source": "docs/zh/08-部署指南.md",
@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "85ad402ddb556294f2450c79fb8b6645eb8500dde6596fd0fb2d46f85840bba8",
-      "enSha256": "193e779200054397eee014eda862eb47836c2e9e17040fbf660c3a569fd28d79"
+      "sourceSha256": "22f62ababc62090b30ade97cdc3cbd2bc447e6f697fc832c50f93d2a176a4c3d",
+      "enSha256": "827cc364504fed4892b9283ae5c8fb71be1685916c5a98fe4a1c2813138974ca"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",
@@ -166,14 +166,14 @@
     {
       "source": "docs/zh/29-消费者驱动契约测试.md",
       "en": "docs/en/29-consumer-driven-contract-testing.md",
-      "sourceSha256": "6be08f04568f7a06354bd2067d791f2958d59c5ce1fea395816e03694208e637",
-      "enSha256": "971277ca8de6f014254be5fb291e2311b90541da7ad3a73176c9abf6b8ce232d"
+      "sourceSha256": "32949716772f2d805eee81202bf4a01ad1edeb19348de5ed21c4664e14c235c2",
+      "enSha256": "919665347cfd6abae84a023b6b5295750131fe3b4fd1c1dd4981f814f61f10ad"
     },
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "5f40b435bf02b15d56184350c7d36c89caa8f33cbf28a6e20ce93be95fcbf18a",
-      "enSha256": "47c9be9bd83f9224fcc245bc3ddf91ed34f86a4339f5ed4c3a8fd8303fd8d9b6"
+      "sourceSha256": "ec994cd45e0f2e2dabc6fe99f6ff972f524735bbb63fe64bea10be015b7948a6",
+      "enSha256": "2f573c79024d455bace8cedb3e65f929bc919a6b7bd98b31da720c1de77a2423"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",
@@ -252,6 +252,12 @@
       "en": "scripts/README.en.md",
       "sourceSha256": "189440ff347853f1951067232860ae9836fa761eb6ea2a595669fbb257943a1b",
       "enSha256": "59e6d75b5b05000f6c81743b36e9e8121c09e6622ae15dfecf568aa1eb6c4555"
+    },
+    {
+      "source": "docs/zh/30-微服务边界复盘.md",
+      "en": "docs/en/30-service-boundary-review.md",
+      "sourceSha256": "d41058cfb67ffac96088c3a8f6427553d2d0a1a1ac0d9a84d356f789fdd7259c",
+      "enSha256": "e4449a938d382814d68550a9c1ae36f0bb0c90cc8af7d1dbdee9ce6446f57691"
     }
   ],
   "pending": [],
@@ -297,6 +303,7 @@
     "docs/zh/spike/tls-zero-trust-spike-report.md": "docs/en/spike/tls-zero-trust-spike-report.md",
     "docker/README.md": "docker/README.en.md",
     "scripts/README.md": "scripts/README.en.md",
-    "docs/zh/29-消费者驱动契约测试.md": "docs/en/29-consumer-driven-contract-testing.md"
+    "docs/zh/29-消费者驱动契约测试.md": "docs/en/29-consumer-driven-contract-testing.md",
+    "docs/zh/30-微服务边界复盘.md": "docs/en/30-service-boundary-review.md"
   }
 }

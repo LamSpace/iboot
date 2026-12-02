@@ -430,10 +430,13 @@ exceptions with an explicit override method.
 | `iboot-ai` | `iboot-job` | Backup status queries and triggers | Service name + load balancing | No |
 | `iboot-job` | `iboot-system` | Data scope for the job list | Service name + load balancing | No |
 | `iboot-monitor` | `iboot-system` | Data scope for the log list | Service name + load balancing | No |
-| `iboot-workflow` | `iboot-notify` | Approval notification registration | Service name + load balancing | No |
 | `iboot-workflow` | `iboot-system` | Deduct quota on approval (with `TX_XID`) | Service name + load balancing | No |
 | `iboot-workflow` | `iboot-system` | Quota transfer TCC Try (with `TX_XID`) | Service name + load balancing | No |
 | `iboot-kernel` | `iboot-auth` | JWKS public key retrieval | Fixed address, overridden at deployment | **Yes** |
+
+Approval task notifications are not in this table: they are written to `biz_notification_outbox` inside
+the approval transaction, delivered to RocketMQ by the relay after commit, and consumed asynchronously by
+notify; there is no synchronous service-discovery call.
 
 **JWKS exception**: public-key retrieval happens at service startup or first signature verification, when
 the caller may not yet have a complete service-discovery context; also, load-balancing clients treat any

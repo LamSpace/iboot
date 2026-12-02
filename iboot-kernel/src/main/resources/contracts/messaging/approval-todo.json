@@ -1,0 +1,11 @@
+{
+  "eventId": "approval-todo-pid-1",
+  "eventType": "APPROVAL_TODO",
+  "templateCode": "APPROVAL_TODO",
+  "recipientId": 2,
+  "params": {
+    "taskName": "ANNUAL",
+    "initiator": "alice",
+    "applyTime": "2026-10-28 10:00 ~ 2026-10-29 10:00"
+  }
+}

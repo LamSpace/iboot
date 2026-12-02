@@ -25,7 +25,7 @@ import org.springframework.web.client.RestClient;
  * 请假额度客户端配置。
  *
  * <p>复用带负载均衡与超时的构建器，复制一份后加上 XID 拦截器，只影响额度调用，
- * 不改变通知等其它服务间调用的行为。
+ * 不改变其它服务间调用的行为。
  *
  * @author iBoot Team
  * @since 1.0.0

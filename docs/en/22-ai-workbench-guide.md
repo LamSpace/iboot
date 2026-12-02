@@ -552,7 +552,7 @@ docker compose --profile graph up -d neo4j
 | `IBOOT_AI_GRAPH_QUERY_MAX_ROWS` | `50` | Maximum rows returned by one query |
 | `IBOOT_AI_GRAPH_QUERY_TIMEOUT_SECONDS` | `10` | Query timeout in seconds |
 
-3. Log in to the portal as a **super administrator** to obtain a JWT (the caller must have both `ai:graph:use` and iboot-system's `dept:list` / `user:list` / `role:list` / `menu:list`).
+3. Log in to the portal as a **super administrator** to obtain a JWT; full sync is restricted to superadmins and also requires `ai:graph:use`. Read queries require only `ai:graph:use`, with admin-side RBAC and data scope applied unchanged.
 
 **Trigger sync**
 
@@ -570,7 +570,7 @@ Response example:
 
 Sync rules:
 
-- Context calls iboot-system with **the caller's own login state**; the system stores no service account, and system-side RBAC and data scope apply unchanged.
+- Context calls iboot-system with **the caller's own login state**; the system stores no service account. Full sync is restricted to superadmins; a non-superadmin receives 403 before any admin read and the graph stays unchanged.
 - A full snapshot is taken first, then replaced atomically in one transaction; on failure the old graph stays unchanged.
 - Repeated runs are idempotent: the same snapshot produces no duplicate nodes; entities deleted from the snapshot are removed together with their relationships.
 - Sync is single-flight; concurrent requests return "a sync is already running".
@@ -676,7 +676,7 @@ curl -X PUT https://localhost:8081/api/ai/agent/agents/<AGENT_ID> \
 |---|---|---|---|
 | `graph_disabled` | 503 | Graph capability not enabled | Set `IBOOT_AI_GRAPH_ENABLED=true` and restart |
 | `graph_unavailable` | 503 | Graph database or permission scope unavailable | Check the Neo4j container and iboot-system `/api/auth/scope` |
-| `graph_access_denied` | 403 | Missing `ai:graph:use` or `user:list` for querying others | Grant in the system service and log in again |
+| `graph_access_denied` | 403 | Missing `ai:graph:use`, `user:list` for querying others, or a non-superadmin triggering graph sync | Grant in the system service and log in again; use a superadmin account for full sync |
 | `graph_sync_failed` | 502 | Sync failed (downstream error, insufficient permission, page limit exceeded) | Grant permissions per the message or raise `IBOOT_AI_GRAPH_SYNC_MAX_PAGES` |
 | `invalid_request` | 400 | Missing or invalid template parameters | Fill parameters per §13.2 |
 
@@ -684,7 +684,7 @@ curl -X PUT https://localhost:8081/api/ai/agent/agents/<AGENT_ID> \
 
 | Symptom | Cause | Handling |
 |---|---|---|
-| Sync returns 502 and mentions missing permission | Caller is not a super-admin or lacks `dept:list` | Sync with a super-administrator account |
+| Non-superadmin sync returns 403 | Full sync is restricted to superadmins | Use a superadmin account; a newly promoted superadmin may retry after up to 60 seconds of scope-cache delay |
 | Sync returns 502 and mentions exceeding the page count | Organization size exceeds `page-size × max-pages` | Raise `IBOOT_AI_GRAPH_SYNC_MAX_PAGES` |
 | Status shows never synced | Sync has not been triggered | Call `POST /api/ai/graph/sync` |
 | Agent cannot see graph tools | Graph capability off, or tools not in the agent allow-list | Enable graph capability and update `toolAllowlist` (§13.4) |

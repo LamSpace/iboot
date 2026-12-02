@@ -20,6 +20,9 @@ import com.iboot.ai.application.service.graph.GraphSyncService;
 import com.iboot.ai.domain.graph.GraphStatus;
 import com.iboot.ai.domain.graph.GraphSyncSummary;
 import com.iboot.ai.infrastructure.graph.Neo4jGraphRepository;
+import com.iboot.ai.infrastructure.security.PermissionScope;
+import com.iboot.ai.infrastructure.security.PermissionScopeClient;
+import com.iboot.ai.infrastructure.security.PermissionScopeUnavailableException;
 import com.iboot.kernel.security.JwtTokenUtil;
 import com.iboot.ai.interfaces.advisor.AiExceptionHandler;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -35,8 +38,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -70,8 +77,12 @@ class GraphControllerTest {
     @MockitoBean
     private RedisTemplate<String, Object> redisTemplate;
 
+    @MockitoBean
+    private PermissionScopeClient scopeClient;
+
     @Test
-    void syncsWithGraphPermission() throws Exception {
+    void syncsAsSuperAdmin() throws Exception {
+        when(scopeClient.fetchCurrentUserScope()).thenReturn(scope(true));
         when(syncService.sync("test-token"))
                 .thenReturn(new GraphSyncSummary("sync-1", Instant.parse("2026-10-28T10:00:00Z"),
                         3, 2, 1, 4, 9, 1));
@@ -82,6 +93,33 @@ class GraphControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.departments").value(3))
                 .andExpect(jsonPath("$.removed").value(1));
+    }
+
+    @Test
+    void rejectsNonSuperAdminSyncBeforeReadingAdmin() throws Exception {
+        when(scopeClient.fetchCurrentUserScope()).thenReturn(scope(false));
+
+        mockMvc.perform(post("/api/ai/graph/sync")
+                        .with(authentication(auth("ai:graph:use")))
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("graph_access_denied"));
+
+        verify(syncService, never()).sync(anyString());
+    }
+
+    @Test
+    void failsClosedWhenScopeUnavailable() throws Exception {
+        when(scopeClient.fetchCurrentUserScope())
+                .thenThrow(new PermissionScopeUnavailableException("scope down"));
+
+        mockMvc.perform(post("/api/ai/graph/sync")
+                        .with(authentication(auth("ai:graph:use")))
+                        .header("Authorization", "Bearer test-token"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("retrieval_unavailable"));
+
+        verify(syncService, never()).sync(anyString());
     }
 
     @Test
@@ -101,6 +139,11 @@ class GraphControllerTest {
         mockMvc.perform(get("/api/ai/graph/status")
                         .with(authentication(auth("ai:chat"))))
                 .andExpect(status().isForbidden());
+    }
+
+    private PermissionScope scope(boolean superAdmin) {
+        return new PermissionScope(1L, "tester", superAdmin, 1, 1L,
+                List.of(1L), List.of(1L), List.of("ai:graph:use"), List.of());
     }
 
     private Authentication auth(String... authorities) {

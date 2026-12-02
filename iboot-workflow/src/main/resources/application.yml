@@ -149,10 +149,6 @@ iboot:
       - /druid/**
       - /actuator/**
       - /error
-  # 通知登记：按注册中心服务名寻址 notify 的内部端点；密钥缺失时登记失败关闭
-  notification:
-    base-url: ${IBOOT_NOTIFICATION_BASE_URL:https://iboot-notify}
-    internal-token: ${IBOOT_NOTIFY_INTERNAL_TOKEN:}
   # 请假额度：审批通过时调用 system 的内部扣减端点；密钥缺失时失败关闭
   leave-quota:
     base-url: ${IBOOT_SYSTEM_BASE_URL:https://iboot-system}

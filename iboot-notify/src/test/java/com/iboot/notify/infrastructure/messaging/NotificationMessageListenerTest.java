@@ -16,6 +16,7 @@
 
 package com.iboot.notify.infrastructure.messaging;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iboot.kernel.web.BusinessException;
 import com.iboot.notify.application.service.notification.NotificationApplicationService;
@@ -29,6 +30,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
@@ -62,12 +65,8 @@ class NotificationMessageListenerTest {
     }
 
     @Test
-    void consumesMessageAndRegistersCommand() {
-        ConsumeResult result = listener.consume(message("""
-                {"eventId":"approval-todo-pid-1","eventType":"APPROVAL_TODO",
-                 "templateCode":"APPROVAL_TODO","recipientId":2,
-                 "params":{"taskName":"ANNUAL","initiator":"alice"}}
-                """));
+    void consumesMessageAndRegistersCommand() throws Exception {
+        ConsumeResult result = listener.consume(message(sharedPayload()));
 
         assertThat(result).isEqualTo(ConsumeResult.SUCCESS);
         ArgumentCaptor<NotificationCommand> captor = ArgumentCaptor.forClass(NotificationCommand.class);
@@ -77,8 +76,19 @@ class NotificationMessageListenerTest {
         assertThat(command.getEventType()).isEqualTo(NotificationEventType.APPROVAL_TODO);
         assertThat(command.getTemplateCode()).isEqualTo("APPROVAL_TODO");
         assertThat(command.getRecipientId()).isEqualTo(2L);
-        assertThat(command.getParams()).containsEntry("taskName", "ANNUAL");
+        assertThat(command.getParams())
+                .containsEntry("taskName", "ANNUAL")
+                .containsEntry("initiator", "alice")
+                .containsEntry("applyTime", "2026-10-28 10:00 ~ 2026-10-29 10:00");
         assertThat(counter("notification_consume_success_total")).isEqualTo(1.0);
+    }
+
+    @Test
+    void sharedPayloadEventTypeIsKnownToConsumer() throws Exception {
+        JsonNode payload = new ObjectMapper().readTree(sharedPayload());
+
+        assertThat(NotificationEventType.from(payload.path("eventType").asText()))
+                .isEqualTo(NotificationEventType.APPROVAL_TODO);
     }
 
     @Test
@@ -117,6 +127,13 @@ class NotificationMessageListenerTest {
         verify(service, times(2)).enqueue(captor.capture());
         assertThat(captor.getAllValues()).extracting(NotificationCommand::getEventId)
                 .containsOnly("approval-todo-pid-3");
+    }
+
+    private String sharedPayload() throws IOException {
+        try (InputStream fixture = getClass().getResourceAsStream("/contracts/messaging/approval-todo.json")) {
+            assertThat(fixture).isNotNull();
+            return new String(fixture.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     private double counter(String name) {

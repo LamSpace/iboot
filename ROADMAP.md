@@ -53,7 +53,7 @@
 | **Agent Native** | AI 是系统的一等执行单元 | 对话、RAG、编排、图谱已落地；技能库、MCP、图编排、知识编译未开始 |
 | **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 已就位；K8s/Helm/CI/CD 未开始 |
 | **Security Native** | 每次调用都被验证 | B0–B6 已完成；Token Exchange、多客户端会话未开始 |
-| **Micro Service Native** | 边界由领域模型驱动且可验证 | 拆分与治理已完成；契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘未开始 |
+| **Micro Service Native** | 边界由领域模型驱动且可验证 | 拆分与治理已完成；契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘已完成（两条链路，报告 docs/zh/30），两个边界变更单已实施并归档 |
 | **SRE Native** | 告警和运维动作由 SLO/错误预算驱动 | 可观测栈与 SLI/SLO 基线已完成；燃烧率与 Runbook 未开始 |
 
 跨线依赖：
@@ -61,7 +61,7 @@
 - Cloud Native 是 SRE 上云与 Security 网格化的运行底座。
 - Security Native 的 Token Exchange、多客户端会话可先于 Cloud Native 落地。
 - Agent Native 的跨服务 Agent 化依赖 Micro Service Native 的边界与 Security Native 的授权。
-- Micro Service Native 的契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘（M2）不依赖基础设施，可独立开始。
+- Micro Service Native 的契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘（M2）已完成两条链路，报告见 [docs/zh/30](<./docs/zh/30-微服务边界复盘.md>)，两个边界变更单已实施并归档。
 
 历史阶段对照（保留已完成记录，不丢失旧编号的上下文）：
 
@@ -324,13 +324,13 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 | 分布式事务 | Seata AT：审批通过与请假额度扣减的跨服务原子提交与回滚；Seata TCC：管理员额度划转的冻结/确认/取消 | `iboot-workflow`、`iboot-system` | [docs/zh/23 §16/§17](<./docs/zh/23-微服务底座操作指南.md>) |
 | 可靠事件投递 | 审批待办事件经本地 outbox 与 RocketMQ 可靠投递，消费幂等、失败重试与死信可查 | `iboot-workflow`、`iboot-notify` | [docs/zh/23 §14](<./docs/zh/23-微服务底座操作指南.md>) |
 | 服务发现与契约 | Nacos 注册发现；CloudEvents 响应信封；API 版本头 | 全部服务 | [docs/zh/13](<./docs/zh/13-CloudEvents 集成.md>)、[docs/zh/23](<./docs/zh/23-微服务底座操作指南.md>) |
-| 契约测试 | Spring Cloud Contract 覆盖 workflow→system 请假额度扣减/查询/划转、gateway→auth/system 路由、ai/monitor/file/job→system 数据权限范围、ai→system 管理端、ai→monitor 登录日志、ai→job 备份、auth→资源服务器 JWKS 与 CLI→auth PAT；提供者破坏性变更使构建失败，PR 门禁拦截；阶段收口，OIDC token/门户、gateway 其余路由与消息契约为明确非目标 | `iboot-system`、`iboot-auth`、`iboot-workflow`、`iboot-gateway`、`iboot-ai`、`iboot-monitor`、`iboot-file`、`iboot-job`、`iboot-kernel`、`iboot-cli` | [docs/zh/29](<./docs/zh/29-消费者驱动契约测试.md>) |
+| 契约测试 | Spring Cloud Contract 覆盖 workflow→system 请假额度扣减/查询/划转、gateway→auth/system 路由、ai/monitor/file/job→system 数据权限范围、ai→system 管理端、ai→monitor 登录日志、ai→job 备份、auth→资源服务器 JWKS 与 CLI→auth PAT；提供者破坏性变更使构建失败，PR 门禁拦截；阶段收口；OIDC token/门户与 gateway 其余路由为明确非目标；workflow→notify 消息契约由共享载荷测试覆盖 | `iboot-system`、`iboot-auth`、`iboot-workflow`、`iboot-gateway`、`iboot-ai`、`iboot-monitor`、`iboot-file`、`iboot-job`、`iboot-kernel`、`iboot-cli` | [docs/zh/29](<./docs/zh/29-消费者驱动契约测试.md>) |
+| 边界复盘 | M2 EventStorming：请假审批与额度/通知链、AI 智能体工具链；输出事件/命令/聚合、跨服务调用清单与热点判断；两个确认问题已实施并归档，M2 验收判据已满足 | `iboot-workflow`、`iboot-system`、`iboot-notify`、`iboot-ai`、`iboot-monitor`、`iboot-job` | [docs/zh/30](<./docs/zh/30-微服务边界复盘.md>) |
 
 ### 7.3 未完成路线
 
 | ID | 内容 | 技术 / 约束 | 时机 | 验收判据 |
 |---|---|---|---|---|
-| M2 | EventStorming 边界复盘 | 选 1–2 条核心链路，输出事件/命令/聚合与跨服务调用清单；发现的边界问题有后续变更单 | 下一步 | 复盘报告落地；边界问题有后续变更单；无未处置的分布式单体信号 |
 | M3 | 分库分表 | ShardingSphere-JDBC；先 `sys_operate_log`；服务边界与表级所有权是前置；Boot 4 兼容需验证 | 后续 | 分片路由正确；现有查询/测试通过；无跨分片 join |
 | M4 | Spring Batch | 批处理（报表、备份、对账）；与 Quartz 职责划清 | 后续 | 一个批处理作业可重启/重试；不与 Quartz 重叠 |
 | M5 | 多租户 SaaS 化 | `tenant_id` + MyBatis 插件 + Nacos 命名空间隔离；横切改造，会让每张表都背租户改动 | 触发条件 | 租户隔离测试通过；无跨租户数据 |
