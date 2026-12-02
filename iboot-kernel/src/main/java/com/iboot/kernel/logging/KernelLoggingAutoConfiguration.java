@@ -24,7 +24,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
@@ -47,6 +50,7 @@ import java.util.concurrent.ThreadPoolExecutor;
  */
 @AutoConfiguration
 @ConditionalOnClass(JdbcTemplate.class)
+@EnableConfigurationProperties(AuditDataSourceProperties.class)
 public class KernelLoggingAutoConfiguration {
 
     /**
@@ -71,12 +75,37 @@ public class KernelLoggingAutoConfiguration {
     }
 
     /**
+     * 审计分片数据源提供者。
+     *
+     * <p>仅在 {@code iboot.audit.enabled=true} 时创建。提供者内部持有 ShardingSphere 数据源与
+     * JDBC 模板，但不把它们注册成 {@link DataSource} 或 {@link JdbcTemplate} Bean，避免改变
+     * 宿主主数据源与主模板的自动配置结果。
+     *
+     * @param properties 审计分片配置
+     * @param environment 配置环境，用于回退主数据源参数
+     * @param applicationName 应用名，用于错误日志
+     * @return 审计数据源提供者
+     */
+    @Bean(destroyMethod = "close")
+    @ConditionalOnProperty(prefix = "iboot.audit", name = "enabled", havingValue = "true")
+    @ConditionalOnMissingBean
+    public AuditDataSourceProvider auditDataSourceProvider(
+            AuditDataSourceProperties properties,
+            Environment environment,
+            @Value("${spring.application.name:unknown}") String applicationName) {
+        return AuditDataSourceProvider.create(properties, environment, applicationName);
+    }
+
+    /**
      * 操作日志记录器。
      *
      * <p>写入目标由 {@code iboot.logging.operate-log-table} 指定；格式非法时让启动失败，
-     * 避免运行期写入未知表后静默丢日志。
+     * 避免运行期写入未知表后静默丢日志。启用审计分片数据源时，写入改走审计数据源的
+     * JDBC 模板与逻辑表名，不再使用宿主主数据源；审计数据源不可用时跳过写入，不回退到
+     * 主数据源，避免把记录写进不存在的逻辑表。
      *
-     * @param dataSourceProvider 数据源，可缺省
+     * @param dataSourceProvider 主数据源，可缺省
+     * @param auditDataSourceProvider 审计分片数据源，可缺省
      * @param executor 日志专用线程池
      * @param meterRegistryProvider 指标注册表，可缺省
      * @param operateLogTable 审计表名，默认 {@code sys_operate_log}
@@ -88,20 +117,28 @@ public class KernelLoggingAutoConfiguration {
     @ConditionalOnMissingBean
     public OperateLogRecorder operateLogRecorder(
             ObjectProvider<DataSource> dataSourceProvider,
+            ObjectProvider<AuditDataSourceProvider> auditDataSourceProvider,
             @Qualifier("operateLogTaskExecutor") Executor executor,
             ObjectProvider<MeterRegistry> meterRegistryProvider,
             @Value("${iboot.logging.operate-log-table:sys_operate_log}") String operateLogTable,
             @Value("${spring.application.name:unknown}") String applicationName) {
-        DataSource dataSource = dataSourceProvider.getIfAvailable();
+        AuditDataSourceProvider audit = auditDataSourceProvider.getIfAvailable();
+        JdbcTemplate jdbcTemplate;
         String tableName;
         try {
-            tableName = OperateLogRecorder.requireValidTableName(operateLogTable);
+            if (audit != null) {
+                jdbcTemplate = audit.getJdbcTemplate();
+                tableName = OperateLogRecorder.requireValidTableName(audit.getTable());
+            } else {
+                DataSource dataSource = dataSourceProvider.getIfAvailable();
+                jdbcTemplate = dataSource == null ? null : new JdbcTemplate(dataSource);
+                tableName = OperateLogRecorder.requireValidTableName(operateLogTable);
+            }
         } catch (IllegalArgumentException e) {
             throw new IllegalStateException(e.getMessage(), e);
         }
         return new OperateLogRecorder(
-                dataSource == null ? null : new JdbcTemplate(dataSource),
-                executor, tableName, meterRegistryProvider.getIfAvailable(), applicationName);
+                jdbcTemplate, executor, tableName, meterRegistryProvider.getIfAvailable(), applicationName);
     }
 
     /**

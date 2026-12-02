@@ -1217,6 +1217,18 @@ before.
 | Gateway routes | `/api/log/**`, `/api/online/**`, `/api/monitor/{server,redis,silo}/**`, order 27; backup paths remain with job | Long-term |
 | Old admin implementation | ✅ Deleted (`remove-monitor-from-admin`): 5 controllers, 7 application services, 7 DTO/VOs, 2 repository interfaces and implementations, `ElasticsearchConfig`; the admin side also removed Elasticsearch and OSHI dependencies | Done |
 | dashboard / statistics | Stay in the system service and read the two log tables owned by the monitoring service (`LoginLogMapper` / `OperateLogMapper`) | Accepted long-term (see §11.12): switching to remote calls would make dashboards fail when the monitoring service fails |
+| Audit sharded data source | M3b-1: the kernel provides an optional audit data source, disabled by default; when enabled, the logical table `sys_operate_log` routes to 4 physical shards, and the audit pool is independent of the primary data source and Seata | M3b-2 migrates the shard tables and enables it everywhere |
+
+**Audit sharded data source (M3b-1)**
+
+The kernel adds `iboot.audit.*`, with `enabled=false` by default, so existing services behave exactly
+as before. When enabled, `AuditDataSourceProvider` builds a ShardingSphere-JDBC data source; the logical
+table `sys_operate_log` routes to 4 physical shards by primary-key hash, and Snowflake generates the
+primary key. The URL, username and password fall back to the primary data source, and every instance
+must configure a unique `worker-id`. The data source is not registered as a `DataSource` or
+`JdbcTemplate` bean, so it does not change the primary data source or template injected into business
+code. Creating the shard tables, migrating data, switching the monitor/system read paths and enabling
+the switch belong to M3b-2.
 
 **Admin side after deletion**
 

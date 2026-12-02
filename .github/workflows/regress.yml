@@ -58,6 +58,10 @@ jobs:
           mvn -B -pl iboot-job test -Dtest=BackupControllerTest
           mvn -B -pl iboot-kernel test -Dtest=JwkSetProviderTest
 
+      - name: 审计分片集成测试
+        timeout-minutes: 8
+        run: mvn -B -pl iboot-kernel test -Dtest=AuditShardingIT
+
       - name: 安装契约桩
         run: mvn -B -Pcontract -pl iboot-system,iboot-auth,iboot-monitor,iboot-job -DskipTests install
 
