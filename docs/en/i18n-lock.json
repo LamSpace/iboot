@@ -46,8 +46,8 @@
     {
       "source": "docs/zh/07-数据库设计.md",
       "en": "docs/en/07-database-design.md",
-      "sourceSha256": "ad7cdda10f8e3b90714649e8ebd2123d4c505ac5b0a2a379ce5f2591c44cf0e3",
-      "enSha256": "436f66741ef34ce20f22f06bf9eecb1dff735098fd3da9f1f784d6055a8ed06c"
+      "sourceSha256": "04d82f98bbfcf9e1438b49b94dd07a661672de7a4adfc4f3bda3f37ff654da92",
+      "enSha256": "766ec0447857d5f40c2ead0c4f675f2a39049175d349a2df0e5b79513607f52b"
     },
     {
       "source": "docs/zh/09-后端技术架构详解.md",
@@ -172,8 +172,8 @@
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "e1539fd8ab6fbc478cdf80498b83210f9c36b8c72ffc9dbde3049b02381e2c80",
-      "enSha256": "d346f10ba6c6f2df134718f1ab48df5cad2ef2687704960a61191f57d6c16452"
+      "sourceSha256": "312bae117e69a11fc842a286086786ac3ca982d0d5206e77a4dcd0eba93519f7",
+      "enSha256": "52c70b8705727bdfb03cca1884aad56db61702621e8f05bf5e629152a1421ad7"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",

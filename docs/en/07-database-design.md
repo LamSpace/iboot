@@ -499,7 +499,8 @@ CREATE TABLE `sys_operate_log_0` (
 - Logical table: `sys_operate_log`, not a physical table; routed by ShardingSphere.
 - Hash shards: `sys_operate_log_0..3`, four identical tables.
 - Transitional node: `sys_operate_log_legacy`, pre-migration records, read-only; kept for one
-  release/retention cycle before cleanup.
+  release/retention cycle, then retired with the runbook in the microservice foundation guide
+  (section 11.10; no backfill by default).
 - Writers: eight services through the kernel audit data source; only system/monitor may update
   or delete.
 - Readers: the monitor log page and system dashboard/statistics; queries and exports cover all
