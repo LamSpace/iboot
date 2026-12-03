@@ -787,13 +787,15 @@ Delivery semantics and troubleshooting:
 | @timestamp | String | ISO8601 timestamp | 2026-03-11T10:30:00.123 |
 | level | String | Log level | INFO, ERROR, WARN, DEBUG |
 | message | String | Log message | User login successful |
-| logger | String | Logger | com.iboot.system.application.service.AuthApplicationService |
-| thread | String | Thread name | http-nio-8080-exec-1 |
+| logger_name | String | Logger | com.iboot.system.application.service.AuthApplicationService |
+| thread_name | String | Thread name | http-nio-8080-exec-1 |
 | app | String | Application name | iboot-system |
-| trace_id | String | Trace ID (optional) | abc123def456 |
-| span_id | String | Span ID (optional) | 789xyz |
-| user_id | String | User ID (business field) | 1001 |
-| duration_ms | Number | Duration (business field) | 150 |
+| traceId | String | Trace ID (optional) | abc123def456 |
+| spanId | String | Span ID (optional) | 789xyz |
+| tags | Object | Structured arguments/tags (optional) | {"userId":"1001"} |
+| event | Object | Original event (optional) | {"duration_ms":150} |
+
+The centralized log JSON emits only the fields in the table above; `LogstashEncoder` disables logger context, so `KAFKA_*`, `LOG_HOME` and other configuration or connection credentials MUST NOT enter logs. Historical context-field cleanup and leaked-credential rotation are covered by [32 Log Sanitization and Credential Rotation](./32-log-sanitization-and-credential-rotation.md).
 
 **Logging code example:**
 

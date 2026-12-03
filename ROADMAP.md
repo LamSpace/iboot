@@ -368,6 +368,7 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 | SLI/SLO 基线 | gateway 与 system 的可用性/延迟 SLI、28 天 SLO、错误预算、低流量标注与 SLO 看板 | `iboot-gateway`、`iboot-system` | [docs/zh/11 §11.23–11.26](<./docs/zh/11-可观测性设计.md#slo-基线>) |
 | 燃烧率告警与 Runbook | 三档多窗口燃烧率（1h+5m / 6h+30m / 1d+6h）、1000 请求护栏、SRE 路由与抑制、每条告警有 Runbook | `iboot-gateway`、`iboot-system` | [docs/zh/31](<./docs/zh/31-SLO 燃烧率告警与 Runbook.md>)、[docs/zh/11 §11.27](<./docs/zh/11-可观测性设计.md#slo-基线>) |
 | Trace-Log 关联 | Tempo↔Elasticsearch 双向跳转、`iboot-trace-log` 看板、六条 SLO 告警的 `trace_url`、真实请求回归 | 全部服务 | [docs/zh/11](<./docs/zh/11-可观测性设计.md#分布式追踪tracing>) |
+| 日志字段最小化与清理 | LogstashEncoder 关闭 logger context、MDC 仅白名单；历史 context 字段清理、Kafka 日志凭据轮换与回归 | 全部服务 | [docs/zh/32](<./docs/zh/32-日志敏感字段清理与凭据轮换.md>)、[docs/zh/11 §11.12](<./docs/zh/11-可观测性设计.md>) |
 | 可靠日志管道 | 服务日志经 Kafka 缓冲（24h）后由 Logstash 写入 ES，索引与字段不变 | 全部服务 | [docs/zh/11 §11.11.1](<./docs/zh/11-可观测性设计.md>)、[docs/zh/23 §15](<./docs/zh/23-微服务底座操作指南.md>) |
 | 运维控制台 | 独立 SBA 控制台，经 Nacos 发现全部实例，支持单实例巡检与运行期日志级别调整 | `iboot-ops` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
 | 日志与监控 | 操作/登录/运行日志、在线会话、服务与中间件资源检查 | `iboot-monitor` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
@@ -467,6 +468,7 @@ Spring Cloud Contract 5.0.3 与 RestAssured 7.0.0 已完成 Boot 4 验证并落�
 | R21 | Argo CD、契约测试增加维护成本 | Cloud Native / Micro Service Native | 先做单集群与核心契约边；判据不成立就回退到 Helmfile/CI |
 | R22 | 五条线并行分散时间与本机内存 | 全线 | 按线排优先级；同时最多推进两条线；沿用按需 profiles |
 | R23 | LLM Wiki 编译偏置、陈旧与 token 成本：摘要丢失细节、源文档更新后页面滞后、编译消耗大量 token | Agent Native | 强制 source 引用；文档变更触发增量重编译；评测门禁要求综合类提升且单事实不退化；编译走后台批处理并纳入 R6 配额 |
+| R24 | 日志 logger context 泄漏连接凭据：`springProperty scope="context"` 被 `LogstashEncoder` 序列化，凭据进入 Kafka/ES | SRE Native / Security Native | 关闭 context 序列化并限制 MDC 白名单；历史字段清理脚本；轮换 Kafka 日志凭据；`log-hygiene.sh` 回归守门 |
 
 ---
 

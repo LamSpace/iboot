@@ -217,6 +217,9 @@ printf '\n===== 12l. SLO 基线 =====\n'
 printf '\n===== 12m. Trace-Log 关联 =====\n'
 "$HERE/trace-log.sh" || fail "Trace-Log 关联检查未通过"
 
+printf '\n===== 12n. 日志安全 =====\n'
+"$HERE/log-hygiene.sh" || fail "日志安全检查未通过"
+
 printf '\n===== 13. 权限矩阵 =====\n'
 "$HERE/permission-matrix.sh" || fail "权限矩阵未通过"
 
