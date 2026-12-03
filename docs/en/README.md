@@ -67,6 +67,7 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | [29 Consumer-Driven Contract Testing](./29-consumer-driven-contract-testing.md) | Consumer-driven contracts, provider build-time verification, stub-based consumer tests and the CI gate |
 | [30 Service Boundary Review](./30-service-boundary-review.md) | M2 EventStorming: events/commands/aggregates, cross-service call inventory and boundary hotspots for two core chains |
 | [31 SLO Burn-Rate Alerts and Runbook](./31-slo-burn-rate-alerts-runbook.md) | Burn-rate tiers, alert criteria, Alertmanager routing, diagnosis and recovery, local drills |
+| [32 Log Sanitization and Credential Rotation](./32-log-sanitization-and-credential-rotation.md) | Log context leakage, historical field cleanup, Kafka credential rotation and old-buffer handling |
 
 ### Historical Evidence
 

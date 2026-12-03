@@ -16,8 +16,8 @@
     {
       "source": "docs/zh/README.md",
       "en": "docs/en/README.md",
-      "sourceSha256": "a7e5b1b997d882087f3bb031463f713d7c768ba8cdf3e5021ae30a722801a1d8",
-      "enSha256": "38432712b3a60c78f4038537f18fe834d8e375f0677e47840f4e47db46f96dcd"
+      "sourceSha256": "710d542cf4e90f42704649fd486101a9feada3e282a271ddac116bca8c03ccfa",
+      "enSha256": "ae6b88216363e5fc94ef8061a864d4079b5f5346e0207afdfd319b704070ca3e"
     },
     {
       "source": "docs/zh/02-技术栈.md",
@@ -118,8 +118,8 @@
     {
       "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "aba2fbc29919362dcabe0d2d5c3a1ec84331fe01f851f50c3c351ad1aa916085",
-      "enSha256": "7a18660fec30e71ba82780b449859e86a9908b8da8322615c2f7c5182f7eb351"
+      "sourceSha256": "e9b00d8914d9a7acf3482bc2db9e58ca5365f9aed68b0f17e1552a9ff1f359d9",
+      "enSha256": "4f67b551163df942c577649e611841b9c1a913eee80b6a4e88bd9b603df75aa6"
     },
     {
       "source": "docs/zh/20-多渠道通知操作指南.md",
@@ -266,6 +266,12 @@
       "enSha256": "1461580301c08b1072c783e4a083c0655d6f8337db8d9e344e6d714f8dff06f4"
     },
     {
+      "source": "docs/zh/32-日志敏感字段清理与凭据轮换.md",
+      "en": "docs/en/32-log-sanitization-and-credential-rotation.md",
+      "sourceSha256": "97e8ce656a766d2aa8ca260545b6eb86d4e49437bcbeda6aa43e32d0c7afd8d9",
+      "enSha256": "7223cb91dbecd69049897b0b3d56ebe4b6a97818117e8788dc04d4b5cf8c4fdf"
+    },
+    {
       "source": "docs/zh/spike/sharding-boot4-report.md",
       "en": "docs/en/spike/sharding-boot4-report.md",
       "sourceSha256": "fb313189f3d171069e5dfff09661dd692dd65f676d071915e5afd8c6de3b5bff",
@@ -318,6 +324,7 @@
     "docs/zh/29-消费者驱动契约测试.md": "docs/en/29-consumer-driven-contract-testing.md",
     "docs/zh/30-微服务边界复盘.md": "docs/en/30-service-boundary-review.md",
     "docs/zh/31-SLO 燃烧率告警与 Runbook.md": "docs/en/31-slo-burn-rate-alerts-runbook.md",
+    "docs/zh/32-日志敏感字段清理与凭据轮换.md": "docs/en/32-log-sanitization-and-credential-rotation.md",
     "docs/zh/spike/sharding-boot4-report.md": "docs/en/spike/sharding-boot4-report.md"
   }
 }
