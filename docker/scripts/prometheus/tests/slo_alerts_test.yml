@@ -1,0 +1,107 @@
+# 燃烧率告警的合成数据测试：promtool test rules tests/slo_alerts_test.yml
+#
+# 覆盖：
+# - 双窗口高燃烧率触发快速档；
+# - 仅长窗口高、短窗口正常时不触发；
+# - 长窗口请求数不足 1000 时抑制；
+# - 无流量不产生告警；
+# - 尖峰退出窗口后告警关闭；
+# - 延迟档使用 1% 误差预算。
+rule_files:
+  - ../rules/slo.yml
+  - ../alerts/slo-alerts.yml
+evaluation_interval: 1m
+
+tests:
+  - name: availability-fast-burn-fires
+    interval: 1m
+    input_series:
+      # 980 成功 + 20 个 5xx / 分钟：可用性 0.98，燃烧率 20x，持续 2h。
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="200"}'
+        values: '0+980x130'
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="500"}'
+        values: '0+20x130'
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: SloAvailabilityFastBurn
+        exp_alerts:
+          - exp_labels:
+              application: iboot-gateway
+              severity: critical
+              slo: availability
+              team: sre
+            exp_annotations:
+              summary: "iboot-gateway 可用性快速燃烧（14.4x）"
+              description: "iboot-gateway 过去 1h 可用性燃烧率为 20.0x，超过 14.4x；5m 窗口同样超阈值，错误预算正在快速消耗。"
+              runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#sloavailabilityfastburn"
+
+  - name: availability-fast-burn-requires-short-window
+    interval: 1m
+    input_series:
+      # 尖峰只发生在 1h 窗口的前 20 分钟，最近 5 分钟无错误：
+      # 1h 燃烧率仍高于阈值，但 5m 窗口正常，快速档不得触发。
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="200"}'
+        values: '0+960x20 19200x100'
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="500"}'
+        values: '0+40x20 800x100'
+    alert_rule_test:
+      - eval_time: 31m
+        alertname: SloAvailabilityFastBurn
+        exp_alerts: []
+
+  - name: low-traffic-suppresses-fast-burn
+    interval: 1m
+    input_series:
+      # 3 分钟内 918 个请求、18 个 5xx：燃烧率约 19.6x，但长窗口请求数不足 1000。
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="200"}'
+        values: '0+300x3 900x120'
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="500"}'
+        values: '0+6x3 18x120'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SloAvailabilityFastBurn
+        exp_alerts: []
+
+  - name: no-traffic-does-not-alert
+    interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: SloAvailabilityFastBurn
+        exp_alerts: []
+
+  - name: fast-burn-resolves-after-spike
+    interval: 1m
+    input_series:
+      # 尖峰持续 10 分钟后停止；2h 时 1h 窗口已无增量，告警应关闭。
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="200"}'
+        values: '0+980x10 9800x120'
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/system/users",status="500"}'
+        values: '0+20x10 200x120'
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: SloAvailabilityFastBurn
+        exp_alerts: []
+
+  - name: latency-fast-burn-fires
+    interval: 1m
+    input_series:
+      # 每分钟 1000 个请求，其中 850 个 ≤1s：延迟达标率 0.85，
+      # 燃烧率 (1-0.85)/0.01 = 15x，持续触发快速档。
+      - series: 'http_server_requests_seconds_count{application="iboot-gateway",uri="/api/report",status="200"}'
+        values: '0+1000x130'
+      - series: 'http_server_requests_seconds_bucket{application="iboot-gateway",uri="/api/report",status="200",le="1.0"}'
+        values: '0+850x130'
+    alert_rule_test:
+      - eval_time: 2h
+        alertname: SloLatencyFastBurn
+        exp_alerts:
+          - exp_labels:
+              application: iboot-gateway
+              severity: critical
+              slo: latency
+              team: sre
+            exp_annotations:
+              summary: "iboot-gateway 延迟快速燃烧（14.4x）"
+              description: "iboot-gateway 过去 1h 延迟燃烧率为 15.0x，超过 14.4x；5m 窗口同样超阈值，慢请求预算正在快速消耗。"
+              runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#slolatencyfastburn"

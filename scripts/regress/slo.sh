@@ -22,6 +22,9 @@ THANOS="${SLO_THANOS_URL:-https://localhost:19192}"
 WAIT_SECONDS="${SLO_WAIT_SECONDS:-90}"
 GRAFANA="${GRAFANA_URL:-https://localhost:3000}"
 RULE_FILE="$ROOT/docker/scripts/prometheus/rules/slo.yml"
+ALERT_FILE="$ROOT/docker/scripts/prometheus/alerts/slo-alerts.yml"
+RUNBOOK_ZH="$ROOT/docs/zh/31-SLO 燃烧率告警与 Runbook.md"
+RUNBOOK_EN="$ROOT/docs/en/31-slo-burn-rate-alerts-runbook.md"
 DASH_FILE="$ROOT/docker/scripts/grafana/provisioning/dashboards/custom/iboot-slo-dashboard.json"
 
 if [ -f "$CA" ]; then
@@ -32,17 +35,36 @@ else
     exit 1
 fi
 
-# 1. 静态产物：规则文件与看板文件必须存在且可解析。
+# 1. 静态产物：规则文件、告警文件、Runbook 与看板文件必须存在且可解析。
 if [ -f "$RULE_FILE" ]; then
     rules="$(grep -c 'record: slo:' "$RULE_FILE" 2>/dev/null || true)"
-    if [ "$rules" -eq 6 ]; then
-        reg_pass "SLO 录制规则文件存在且包含 6 条规则"
+    if [ "$rules" -eq 13 ]; then
+        reg_pass "SLO 录制规则文件存在且包含 13 条规则"
     else
-        reg_fail "SLO 录制规则数量异常：期望 6，实际 ${rules:-0}"
+        reg_fail "SLO 录制规则数量异常：期望 13，实际 ${rules:-0}"
     fi
 else
     reg_fail "缺少 SLO 录制规则：$RULE_FILE"
 fi
+
+if [ -f "$ALERT_FILE" ]; then
+    alerts="$(grep -c 'alert: Slo' "$ALERT_FILE" 2>/dev/null || true)"
+    if [ "$alerts" -eq 6 ]; then
+        reg_pass "SLO 燃烧率告警文件存在且包含 6 条告警"
+    else
+        reg_fail "SLO 燃烧率告警数量异常：期望 6，实际 ${alerts:-0}"
+    fi
+else
+    reg_fail "缺少 SLO 燃烧率告警：$ALERT_FILE"
+fi
+
+for runbook in "$RUNBOOK_ZH" "$RUNBOOK_EN"; do
+    if [ -f "$runbook" ]; then
+        reg_pass "燃烧率 Runbook 存在：${runbook#$ROOT/}"
+    else
+        reg_fail "缺少燃烧率 Runbook：${runbook#$ROOT/}"
+    fi
+done
 
 if [ -f "$DASH_FILE" ] && python3 -m json.tool "$DASH_FILE" >/dev/null 2>&1; then
     reg_pass "SLO 看板 JSON 可解析"
@@ -114,6 +136,30 @@ for rule in groups[0].get("rules", []):
 ' 2>/dev/null || echo "无法读取 /api/v1/rules"
 }
 
+# 读取 Prometheus 的 slo-burn-rate 告警组健康度；输出单行结果供断言。
+alert_group_state() {
+    local body
+    body="$(curl -sS --max-time 10 --cacert "$CA" "$PROM/api/v1/rules" 2>&1 || true)"
+    printf '%s' "$body" | python3 -c '
+import json, sys
+
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    print("unparseable")
+    sys.exit(0)
+
+groups = [g for g in data.get("data", {}).get("groups", []) if g.get("name") == "slo-burn-rate"]
+if not groups:
+    print("missing")
+    sys.exit(0)
+
+rules = groups[0].get("rules", [])
+bad = [r.get("name") for r in rules if r.get("health") != "ok"]
+print("count=%d bad=%s" % (len(rules), ",".join(bad) if bad else "none"))
+' 2>/dev/null || echo "unreadable"
+}
+
 # 输出一次性的分层诊断：源指标是否存在、规则是否健康、查询原始响应。
 diagnose_slo() {
     local expr="$1" body="$2" source
@@ -160,6 +206,14 @@ for app in iboot-gateway iboot-system; do
     check_series "$app" "slo:availability:ratio1h"
     check_series "$app" "slo:latency:ratio1h"
 done
+
+alert_state="$(alert_group_state)"
+if [ "$alert_state" = "count=6 bad=none" ]; then
+    reg_pass "Prometheus 中 slo-burn-rate 告警组 6 条规则健康"
+else
+    reg_fail "slo-burn-rate 告警组异常：${alert_state}"
+    slo_rule_state | sed 's/^/      /'
+fi
 
 # 3. 看板已供给：优先查 Grafana API，缺少口令时回退到文件检查（上方已做）。
 if [ -n "${GRAFANA_ADMIN_PASSWORD:-}" ]; then

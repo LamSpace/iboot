@@ -3,7 +3,7 @@
 > 本文只保留**尚未完成**的路线与**仍然生效**的约束；已完成能力见五条 Native 线的「已完成」与 [§3 业务能力基线](#3-业务能力基线)，
 > 用户视角的功能清单与启动方式见 [README](README.md)，每次交付的完整过程见 `openspec/changes/archive/`。
 > 项目性质：技术栈练习项目，在可运行的管理系统之上把 **Agent / Cloud / Security / Micro Service / SRE Native** 五种能力做成系统默认属性。
-> 每个条目都带验收判据，判据不成立的条目不进路线图。最近更新：2026-11-29
+> 每个条目都带验收判据，判据不成立的条目不进路线图。最近更新：2026-12-03
 
 ## 目录
 
@@ -54,7 +54,7 @@
 | **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 已就位；K8s/Helm/CI/CD 未开始 |
 | **Security Native** | 每次调用都被验证 | B0–B6 已完成；Token Exchange、多客户端会话未开始 |
 | **Micro Service Native** | 边界由领域模型驱动且可验证 | 拆分与治理已完成；契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘已完成（两条链路，报告 docs/zh/30），两个边界变更单已实施并归档 |
-| **SRE Native** | 告警和运维动作由 SLO/错误预算驱动 | 可观测栈与 SLI/SLO 基线已完成；燃烧率与 Runbook 未开始 |
+| **SRE Native** | 告警和运维动作由 SLO/错误预算驱动 | 可观测栈、SLI/SLO 基线与燃烧率告警/Runbook 已完成；Trace-Log 关联未开始 |
 
 跨线依赖：
 
@@ -366,6 +366,7 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 |---|---|---|---|
 | 可观测性 | Actuator + Micrometer + Prometheus/Grafana + ELK + Tempo 链路追踪 | 全部服务 | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
 | SLI/SLO 基线 | gateway 与 system 的可用性/延迟 SLI、28 天 SLO、错误预算、低流量标注与 SLO 看板 | `iboot-gateway`、`iboot-system` | [docs/zh/11 §11.23–11.26](<./docs/zh/11-可观测性设计.md#slo-基线>) |
+| 燃烧率告警与 Runbook | 三档多窗口燃烧率（1h+5m / 6h+30m / 1d+6h）、1000 请求护栏、SRE 路由与抑制、每条告警有 Runbook | `iboot-gateway`、`iboot-system` | [docs/zh/31](<./docs/zh/31-SLO 燃烧率告警与 Runbook.md>)、[docs/zh/11 §11.27](<./docs/zh/11-可观测性设计.md#slo-基线>) |
 | 可靠日志管道 | 服务日志经 Kafka 缓冲（24h）后由 Logstash 写入 ES，索引与字段不变 | 全部服务 | [docs/zh/11 §11.11.1](<./docs/zh/11-可观测性设计.md>)、[docs/zh/23 §15](<./docs/zh/23-微服务底座操作指南.md>) |
 | 运维控制台 | 独立 SBA 控制台，经 Nacos 发现全部实例，支持单实例巡检与运行期日志级别调整 | `iboot-ops` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
 | 日志与监控 | 操作/登录/运行日志、在线会话、服务与中间件资源检查 | `iboot-monitor` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
@@ -377,12 +378,14 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 
 | ID | 内容 | 技术 / 约束 | 时机 | 验收判据 |
 |---|---|---|---|---|
-| R2 | 燃烧率告警 + Runbook | 多窗口（1h/6h/3d）燃烧率；Alertmanager 路由；每条告警有 Runbook | 下一步 | 模拟错误尖峰触发燃烧率告警；Runbook 可执行；恢复后告警关闭 |
 | R3 | Trace-Log 关联 | 结构化日志注入 trace_id/span_id；Grafana/ELK 跳转；不新增中间件 | 下一步 | 从告警一次跳到 Trace，再跳到关联日志 |
 | R4 | 可观测上云 | 指标 ARMS 托管 Prometheus 或 kube-prometheus-stack；日志 Logtail→SLS（本地 ELK 保留）；追踪 Tempo/ARMS；SLS 需采集白名单 | 后续（C3 后） | 云上 Grafana 看到同一套业务面板；采集白名单与成本可见 |
 | R5 | 成本与弹性观测 | HPA、节点/容器成本、账单看板；与 C6 联动 | 后续（C6/R4 后） | 压测扩容与账单变化同屏可见 |
 | R6 | 混沌工程 | Chaos Mesh：Pod kill、网络延迟；仅在 SLO 基线稳定后 | 触发条件 | 故障注入后 SLO 告警正确；自愈验证 |
 | R7 | Flink 日志/行为流 | Flink 消费 Kafka 日志 topic；仅在有真实流分析场景时启动 | 触发条件 | 有真实流分析场景再启动 |
+
+本地保留 24h，燃烧率告警的慢速档使用 1d 长窗口；3d 需 Prometheus 保留 ≥3d 或可评估 3d 的规则运行时，
+届时另起变更补充，不扩大本地保留来伪算。
 
 ### 8.4 明确不做 / 触发条件
 

@@ -1929,12 +1929,15 @@ Error budget:
 
 ### 11.24 Recording Rules and Data Tiering
 
-`docker/scripts/prometheus/rules/slo.yml` records six short-window rules:
+`docker/scripts/prometheus/rules/slo.yml` records 13 short-window rules:
 
 | Rule | Window |
 |---|---|
 | `slo:availability:ratio1h` / `ratio6h` / `ratio1d` | 1h / 6h / 1d |
+| `slo:availability:ratio5m` / `ratio30m` | 5m / 30m (burn-rate short-window confirmation) |
 | `slo:latency:ratio1h` / `ratio6h` / `ratio1d` | 1h / 6h / 1d |
+| `slo:latency:ratio5m` / `ratio30m` | 5m / 30m (burn-rate short-window confirmation) |
+| `slo:requests:count1h` / `count6h` / `count1d` | 1h / 6h / 1d (low-traffic guard) |
 
 Both Prometheus configurations load `rules/*.yml` in `rule_files`. Rules produce empty values or NaN
 without traffic and do not fake 100%.
@@ -1977,6 +1980,24 @@ Limitations:
 Rollback: remove `rules/slo.yml` and `rules/*.yml` from both configurations and hot-reload Prometheus; remove
 the dashboard JSON. No data migration.
 
+### 11.27 Burn-Rate Alerts and Runbook
+
+Above the SLO baseline, three multi-window burn-rate tiers consume the `slo:*` recording series directly; no new data source is added.
+
+| Tier | Long window | Short window | Threshold | severity | Action |
+|---|---|---|---|---|---|
+| Fast | 1h | 5m | 14.4x | critical | Act immediately |
+| Medium | 6h | 30m | 6x | warning | Act this shift |
+| Slow | 1d | 6h | 1x | warning | Schedule work |
+
+- Availability budget 0.1%, latency budget 1%; both the long and short windows must exceed the threshold.
+- The long window must contain at least 1000 requests; below that volume no alert fires, avoiding low-traffic noise.
+- `team="sre"` routes to the existing webhook; critical inhibits warning for the same application and SLI; resolved notifications are sent on recovery.
+- Local retention is 24h, so the longest window is 1d; 3d requires larger retention or Thanos Ruler and is not enabled yet.
+- Full criteria, diagnosis and recovery steps are in [31 SLO Burn-Rate Alerts and Runbook](./31-slo-burn-rate-alerts-runbook.md).
+
+Rollback: remove `alerts/slo-alerts.yml`, the new rules in `rules/slo.yml`, and the SRE route/inhibition in Alertmanager, then hot-reload.
+
 ---
 
 ## Appendix
@@ -1990,8 +2011,10 @@ the dashboard JSON. No data migration.
 | `docker/docker-compose.yml` | Docker component orchestration |
 | `docker/scripts/prometheus/prometheus.yml` | Prometheus scrape configuration |
 | `docker/scripts/prometheus/alerts/iboot-alerts.yml` | Prometheus alert rules |
+| `docker/scripts/prometheus/alerts/slo-alerts.yml` | SLO burn-rate alert rules |
 | `docker/scripts/prometheus/rules/slo.yml` | SLO short-window recording rules |
 | `docker/scripts/prometheus/tests/slo_test.yml` | SLO recording-rule unit tests |
+| `docker/scripts/prometheus/tests/slo_alerts_test.yml` | Burn-rate alert unit tests |
 | `docker/scripts/grafana/provisioning/` | Grafana data sources and dashboards |
 | `docker/scripts/grafana/provisioning/dashboards/custom/iboot-slo-dashboard.json` | SLO overview dashboard |
 | `docker/scripts/elk/logstash.conf` | Logstash log processing |
