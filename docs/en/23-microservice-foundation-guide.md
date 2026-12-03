@@ -1245,6 +1245,50 @@ On 2026-12-02 the development stack completed both the maintenance-window and ro
 (9 and 8 assertions passed). Docker Desktop restricts file mounts inside the read-only `/certs`
 mount, so the rehearsal used the same Compose middleware with host services.
 
+**Legacy retirement (run after the retention period)**
+
+`sys_operate_log_legacy` holds only pre-cutover records and receives no new writes. Retire it once
+with the runbook below; **do not backfill by default**:
+
+- Trigger: the cutover date 2026-12-02 plus one release/retention cycle. The maintainer confirms the
+  exact date before running (switch date + 90 days, i.e. after 2027-03-02, is the suggested default)
+  and verifies that `MAX(operate_time)` in legacy is earlier than the retention deadline.
+- Why no backfill: during the retention period legacy is already in `actualDataNodes`, so reads,
+  exports, statistics and cleanup cover it. At expiry those rows are past retention, so moving them
+  into shards buys nothing. Backfill only if pre-cutover history must be kept longer: add a one-off
+  Java migration that reuses `AuditIdShardingAlgorithm.shardIndex`, writes in batches, and verifies
+  that `legacy.count` equals the sum of the four shard increments, then drop in a later release.
+- Pre-checks:
+
+```sql
+SELECT COUNT(*), MIN(id), MAX(id), MIN(operate_time), MAX(operate_time)
+FROM sys_operate_log_legacy;
+-- Must be 0: rows with id >= 10^12 would hash to a shard after the drop and "disappear"
+SELECT COUNT(*) FROM sys_operate_log_legacy WHERE id >= 1000000000000;
+```
+
+- Maintenance window: stop all backends → archive with
+  `mysqldump --single-transaction iboot sys_operate_log_legacy` and record the checksum → apply V22
+  `DROP TABLE sys_operate_log_legacy` → release the code without legacy support → on startup verify
+  writes, the log page, detail, export, dashboard and statistics; `SHOW TABLES LIKE
+  'sys_operate_log%'` must list only the four shards.
+- Removed together: the legacy parameters and branch in `AuditDataSourceProperties` /
+  `AuditShardingYamlBuilder` / `AuditIdShardingAlgorithm`, `legacy-table` / `legacy-max-id` in the
+  eight services, `IBOOT_AUDIT_LEGACY_MAX_ID` in `.env.example`, the legacy DELETE grants for
+  system/monitor, the legacy count in `smoke.sh`, and the zh/en 07 and 23 docs plus the
+  `operation-logging` main spec.
+- Rollback: restore the dump and roll back the image. V22 has no down migration, so do not re-run it
+  after restoring the table; the archived dump is the only data rollback source and must not be
+  skipped.
+- Known issue: `DELETE /api/log/operate/clean` passes `null`, the mapper renders
+  `operate_time < NULL`, and zero rows are deleted (the portal still reports success). Do not rely
+  on that endpoint for retirement; archive with the dump. Fix the defect with the retirement change
+  or as a separate item.
+- Change record: when executing, open an OpenSpec change (suggested name
+  `retire-operate-log-legacy`), sync the `operation-logging` main spec, and turn the checks above
+  into tasks. This runbook records only the trigger and steps; it does not create an active change
+  in advance.
+
 **Admin side after deletion**
 
 After `remove-monitor-from-admin`, the admin side has no entry for logs, sessions or resource checks:
