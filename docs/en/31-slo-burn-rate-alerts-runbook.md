@@ -43,10 +43,11 @@ Local Prometheus retains only `24h`, so a `3d` window can only extrapolate from 
 
 1. In Alertmanager, confirm the `severity`, `team="sre"`, `application` and `slo` labels.
 2. Open the Grafana `iBoot SLO Overview` dashboard, confirm attainment, remaining budget and burn-rate trend, and rule out load tests and low traffic.
-3. Locate by application and SLI: first the 5xx status distribution or slow-request distribution, then logs, traces and recent deployments.
-4. Apply the smallest mitigation: roll back, restart the unhealthy instance, rate-limit or circuit-break, scale out, or degrade.
-5. Confirm the burn rate has fallen below the threshold, the alert is inactive, and one short window passes without recurrence.
-6. Record the timeline, root cause, budget consumption and follow-up improvements.
+3. Open the alert's `trace_url` to query traces filtered by `application`, select a trace, jump to the logs of the same request, and use `traceId` to return to the trace.
+4. Locate by application and SLI: first the 5xx status distribution or slow-request distribution, then logs, traces and recent deployments.
+5. Apply the smallest mitigation: roll back, restart the unhealthy instance, rate-limit or circuit-break, scale out, or degrade.
+6. Confirm the burn rate has fallen below the threshold, the alert is inactive, and one short window passes without recurrence.
+7. Record the timeline, root cause, budget consumption and follow-up improvements.
 
 ## 4. Alert Response
 

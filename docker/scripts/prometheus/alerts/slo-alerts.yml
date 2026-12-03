@@ -31,6 +31,7 @@ groups:
           summary: "{{ $labels.application }} 可用性快速燃烧（14.4x）"
           description: "{{ $labels.application }} 过去 1h 可用性燃烧率为 {{ $value | printf \"%.1f\" }}x，超过 14.4x；5m 窗口同样超阈值，错误预算正在快速消耗。"
           runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#sloavailabilityfastburn"
+          trace_url: "https://localhost:3000/d/iboot-trace-log?orgId=1&var-service={{ $labels.application }}&from=now-1h&to=now"
 
       - alert: SloAvailabilityMediumBurn
         expr: |
@@ -54,6 +55,7 @@ groups:
           summary: "{{ $labels.application }} 可用性中速燃烧（6x）"
           description: "{{ $labels.application }} 过去 6h 可用性燃烧率为 {{ $value | printf \"%.1f\" }}x，超过 6x；30m 窗口同样超阈值，预算正在持续消耗。"
           runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#sloavailabilitymediumburn"
+          trace_url: "https://localhost:3000/d/iboot-trace-log?orgId=1&var-service={{ $labels.application }}&from=now-1h&to=now"
 
       - alert: SloAvailabilitySlowBurn
         expr: |
@@ -77,6 +79,7 @@ groups:
           summary: "{{ $labels.application }} 可用性慢速燃烧（1x）"
           description: "{{ $labels.application }} 过去 1d 可用性燃烧率为 {{ $value | printf \"%.1f\" }}x，超过 1x；6h 窗口同样超阈值，预算消耗速度已高于可持续水平。"
           runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#sloavailabilityslowburn"
+          trace_url: "https://localhost:3000/d/iboot-trace-log?orgId=1&var-service={{ $labels.application }}&from=now-1h&to=now"
 
       # ==================== 延迟 ====================
       - alert: SloLatencyFastBurn
@@ -101,6 +104,7 @@ groups:
           summary: "{{ $labels.application }} 延迟快速燃烧（14.4x）"
           description: "{{ $labels.application }} 过去 1h 延迟燃烧率为 {{ $value | printf \"%.1f\" }}x，超过 14.4x；5m 窗口同样超阈值，慢请求预算正在快速消耗。"
           runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#slolatencyfastburn"
+          trace_url: "https://localhost:3000/d/iboot-trace-log?orgId=1&var-service={{ $labels.application }}&from=now-1h&to=now"
 
       - alert: SloLatencyMediumBurn
         expr: |
@@ -124,6 +128,7 @@ groups:
           summary: "{{ $labels.application }} 延迟中速燃烧（6x）"
           description: "{{ $labels.application }} 过去 6h 延迟燃烧率为 {{ $value | printf \"%.1f\" }}x，超过 6x；30m 窗口同样超阈值，慢请求预算正在持续消耗。"
           runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#slolatencymediumburn"
+          trace_url: "https://localhost:3000/d/iboot-trace-log?orgId=1&var-service={{ $labels.application }}&from=now-1h&to=now"
 
       - alert: SloLatencySlowBurn
         expr: |
@@ -147,3 +152,4 @@ groups:
           summary: "{{ $labels.application }} 延迟慢速燃烧（1x）"
           description: "{{ $labels.application }} 过去 1d 延迟燃烧率为 {{ $value | printf \"%.1f\" }}x，超过 1x；6h 窗口同样超阈值，慢请求预算消耗速度已高于可持续水平。"
           runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#slolatencyslowburn"
+          trace_url: "https://localhost:3000/d/iboot-trace-log?orgId=1&var-service={{ $labels.application }}&from=now-1h&to=now"

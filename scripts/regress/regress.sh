@@ -214,6 +214,9 @@ echo "===== 12k. 跨主机 CA 编排 ====="
 printf '\n===== 12l. SLO 基线 =====\n'
 "$HERE/slo.sh" || fail "SLO 基线检查未通过"
 
+printf '\n===== 12m. Trace-Log 关联 =====\n'
+"$HERE/trace-log.sh" || fail "Trace-Log 关联检查未通过"
+
 printf '\n===== 13. 权限矩阵 =====\n'
 "$HERE/permission-matrix.sh" || fail "权限矩阵未通过"
 

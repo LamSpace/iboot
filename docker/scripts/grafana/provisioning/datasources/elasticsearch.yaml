@@ -20,4 +20,11 @@ datasources:
       timeField: "@timestamp"
       logMessageField: message
       logLevelField: level
+      # Logs → Trace：日志中的 traceId 直接打开 Tempo 链路。
+      # $${__value.raw} 避免 provisioning 把变量当环境变量展开。
+      dataLinks:
+        - datasourceUid: tempo
+          field: traceId
+          url: '$${__value.raw}'
+          urlDisplayLabel: '查看 Trace'
     editable: true
