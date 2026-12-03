@@ -121,10 +121,10 @@ public interface OperateLogRepository {
     /**
      * 清理指定日期之前的日志
      * <p>
-     * 用于定期清理历史日志数据，释放存储空间
+     * 用于定期清理历史日志数据，释放存储空间；{@code beforeDate} 为 {@code null} 时清理全部记录。
      * </p>
      *
-     * @param beforeDate 清理该日期之前的日志
+     * @param beforeDate 清理该日期之前的日志；{@code null} 表示全部
      *
      * @return 清理的日志数量
      */

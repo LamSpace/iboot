@@ -231,6 +231,21 @@ class AuditReadIT {
         }
     }
 
+    /**
+     * 清空操作日志时前端不传日期，{@code null} 必须删除 legacy 与全部分片的所有记录。
+     */
+    @Test
+    void deletesAllRowsWhenBeforeDateIsNull() {
+        try (SqlSession session = sessionFactory.openSession(true)) {
+            OperateLogMapper mapper = session.getMapper(OperateLogMapper.class);
+
+            int deleted = mapper.deleteBeforeDate(null);
+
+            assertThat(deleted).isEqualTo(13);
+            assertThat(mapper.count()).isZero();
+        }
+    }
+
     private static void waitForConnection() throws SQLException {
         SQLException last = null;
         for (int attempt = 1; attempt <= 30; attempt++) {

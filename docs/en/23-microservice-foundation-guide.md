@@ -1280,10 +1280,9 @@ SELECT COUNT(*) FROM sys_operate_log_legacy WHERE id >= 1000000000000;
 - Rollback: restore the dump and roll back the image. V22 has no down migration, so do not re-run it
   after restoring the table; the archived dump is the only data rollback source and must not be
   skipped.
-- Known issue: `DELETE /api/log/operate/clean` passes `null`, the mapper renders
-  `operate_time < NULL`, and zero rows are deleted (the portal still reports success). Do not rely
-  on that endpoint for retirement; archive with the dump. Fix the defect with the retirement change
-  or as a separate item.
+- Cleanup endpoint: `DELETE /api/log/operate/clean` without a date deletes records from every shard
+  and legacy (`beforeDate` being `null` means no `WHERE` clause). Retirement must still archive with
+  the dump first; do not use the endpoint in place of archiving.
 - Change record: when executing, open an OpenSpec change (suggested name
   `retire-operate-log-legacy`), sync the `operation-logging` main spec, and turn the checks above
   into tasks. This runbook records only the trigger and steps; it does not create an active change

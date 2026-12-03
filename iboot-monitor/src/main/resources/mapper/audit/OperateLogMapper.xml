@@ -137,7 +137,9 @@
     <delete id="deleteBeforeDate">
         DELETE
         FROM sys_operate_log
-        WHERE operate_time &lt; #{beforeDate}
+        <if test="beforeDate != null">
+            WHERE operate_time &lt; #{beforeDate}
+        </if>
     </delete>
 
     <select id="countByDate" resultType="java.util.Map">

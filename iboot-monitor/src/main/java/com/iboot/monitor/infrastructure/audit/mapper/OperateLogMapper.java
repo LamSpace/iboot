@@ -139,9 +139,9 @@ public interface OperateLogMapper {
                           @Param("startTime") LocalDateTime startTime, @Param("endTime") LocalDateTime endTime);
 
     /**
-     * 清理指定日期之前的日志
+     * 清理指定日期之前的日志；{@code beforeDate} 为 {@code null} 时清理全部记录。
      *
-     * @param beforeDate 清理该日期之前的日志
+     * @param beforeDate 清理该日期之前的日志；{@code null} 表示全部
      *
      * @return 影响的记录数
      */
