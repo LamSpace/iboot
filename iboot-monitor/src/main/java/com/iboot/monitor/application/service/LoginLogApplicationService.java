@@ -116,9 +116,9 @@ public class LoginLogApplicationService {
     }
 
     /**
-     * 清理指定日期之前的登录日志
+     * 清理指定日期之前的登录日志；{@code beforeDate} 为 {@code null} 时清空全部。
      *
-     * @param beforeDate 清理该日期之前的日志
+     * @param beforeDate 清理该日期之前的日志；{@code null} 表示全部
      *
      * @return 清理的日志数量
      */

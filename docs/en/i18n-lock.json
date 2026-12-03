@@ -172,8 +172,8 @@
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "312bae117e69a11fc842a286086786ac3ca982d0d5206e77a4dcd0eba93519f7",
-      "enSha256": "52c70b8705727bdfb03cca1884aad56db61702621e8f05bf5e629152a1421ad7"
+      "sourceSha256": "ae24ad03d47bea1ada420680eb0ce14ae93b37c93e83ea70d2e8012f96ee7b91",
+      "enSha256": "55936bb457d17d27217e5f932b504834bc8735979b8a567feafc390b3002417e"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",
