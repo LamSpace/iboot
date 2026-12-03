@@ -16,8 +16,8 @@
     {
       "source": "docs/zh/README.md",
       "en": "docs/en/README.md",
-      "sourceSha256": "5d3899198436f9486788482b53016a2b03c0c3aa5dbefc20e1b5e46b65e99a6e",
-      "enSha256": "26b988c4b7368728f393a311421a88b2a49207f4ed719e0348d63454fd146942"
+      "sourceSha256": "a7e5b1b997d882087f3bb031463f713d7c768ba8cdf3e5021ae30a722801a1d8",
+      "enSha256": "38432712b3a60c78f4038537f18fe834d8e375f0677e47840f4e47db46f96dcd"
     },
     {
       "source": "docs/zh/02-技术栈.md",
@@ -118,8 +118,8 @@
     {
       "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "8dc7fd4fbf3b403d4afe071724d1761a9c2eafd90230c53c04c570df4e8c2b63",
-      "enSha256": "d47e630f887e9936de6a366d222fc3c08d6ca64ee99eeea434efcd48a4ed9056"
+      "sourceSha256": "214b922c48164991c92b43a21b8716af10585fa50933445c26f86a63bcbf2795",
+      "enSha256": "a276f89e28b0703cd3cf516d2fbbdcb8598e6602ba042837a268fd9a80aeb57e"
     },
     {
       "source": "docs/zh/20-多渠道通知操作指南.md",
@@ -260,6 +260,12 @@
       "enSha256": "e4449a938d382814d68550a9c1ae36f0bb0c90cc8af7d1dbdee9ce6446f57691"
     },
     {
+      "source": "docs/zh/31-SLO 燃烧率告警与 Runbook.md",
+      "en": "docs/en/31-slo-burn-rate-alerts-runbook.md",
+      "sourceSha256": "2a47ba963a3cea218a5a41e8b766f91c3781db9ffe33b6ed7da3d2ee83e82d0b",
+      "enSha256": "1e0f76174f2dacf3073edc3cf1e963c2bf1eec41e7ddb269b1bfdfd52b8d0793"
+    },
+    {
       "source": "docs/zh/spike/sharding-boot4-report.md",
       "en": "docs/en/spike/sharding-boot4-report.md",
       "sourceSha256": "fb313189f3d171069e5dfff09661dd692dd65f676d071915e5afd8c6de3b5bff",
@@ -311,6 +317,7 @@
     "scripts/README.md": "scripts/README.en.md",
     "docs/zh/29-消费者驱动契约测试.md": "docs/en/29-consumer-driven-contract-testing.md",
     "docs/zh/30-微服务边界复盘.md": "docs/en/30-service-boundary-review.md",
+    "docs/zh/31-SLO 燃烧率告警与 Runbook.md": "docs/en/31-slo-burn-rate-alerts-runbook.md",
     "docs/zh/spike/sharding-boot4-report.md": "docs/en/spike/sharding-boot4-report.md"
   }
 }

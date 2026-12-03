@@ -1,4 +1,6 @@
 # SLO 录制规则：把短窗口的可用性与延迟比例固化，供看板与燃烧率告警复用。
+# 5m/30m 用于告警的短窗口确认；1h/6h/1d 同时服务看板与告警长窗口；
+# 请求量计数用于低流量护栏，避免少量请求把燃烧率放大成误报。
 #
 # 口径：
 # - 可用性 = 非 5xx 请求数 / 总请求数；4xx 视为好请求。
@@ -62,3 +64,53 @@ groups:
           sum by (application) (rate(http_server_requests_seconds_bucket{application=~"iboot-(gateway|system)", uri!~".*actuator.*", le=~"1([.]0)?"}[1d]))
           /
           sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1d]))
+
+      # 告警短窗口：与长窗口配对，确认错误正在发生，而不是历史尖峰拖尾。
+      - record: slo:availability:ratio5m
+        expr: |
+          1 - (
+            (
+              sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*", status=~"5.."}[5m]))
+              or
+              (0 * sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[5m])))
+            )
+            /
+            sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[5m]))
+          )
+
+      - record: slo:availability:ratio30m
+        expr: |
+          1 - (
+            (
+              sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*", status=~"5.."}[30m]))
+              or
+              (0 * sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[30m])))
+            )
+            /
+            sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[30m]))
+          )
+
+      - record: slo:latency:ratio5m
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_bucket{application=~"iboot-(gateway|system)", uri!~".*actuator.*", le=~"1([.]0)?"}[5m]))
+          /
+          sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[5m]))
+
+      - record: slo:latency:ratio30m
+        expr: |
+          sum by (application) (rate(http_server_requests_seconds_bucket{application=~"iboot-(gateway|system)", uri!~".*actuator.*", le=~"1([.]0)?"}[30m]))
+          /
+          sum by (application) (rate(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[30m]))
+
+      # 低流量护栏：告警要求长窗口内至少 1000 个业务请求，低于该量不触发。
+      - record: slo:requests:count1h
+        expr: |
+          sum by (application) (increase(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1h]))
+
+      - record: slo:requests:count6h
+        expr: |
+          sum by (application) (increase(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[6h]))
+
+      - record: slo:requests:count1d
+        expr: |
+          sum by (application) (increase(http_server_requests_seconds_count{application=~"iboot-(gateway|system)", uri!~".*actuator.*"}[1d]))
