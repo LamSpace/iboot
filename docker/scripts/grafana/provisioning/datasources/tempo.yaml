@@ -16,4 +16,14 @@ datasources:
       httpMethod: GET
       serviceMap:
         datasourceUid: PBFA97CFB590B2093
+      # Trace → Logs：按 traceId 跳到集中日志索引。
+      # provisioning 会展开单个 ${...}，Grafana 内部变量必须写成 $${...}。
+      tracesToLogsV2:
+        datasourceUid: iboot-elasticsearch
+        spanStartTimeShift: '-5m'
+        spanEndTimeShift: '5m'
+        filterByTraceID: false
+        filterBySpanID: false
+        customQuery: true
+        query: 'traceId:"$${__span.traceId}"'
     editable: true

@@ -34,6 +34,7 @@ tests:
               summary: "iboot-gateway 可用性快速燃烧（14.4x）"
               description: "iboot-gateway 过去 1h 可用性燃烧率为 20.0x，超过 14.4x；5m 窗口同样超阈值，错误预算正在快速消耗。"
               runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#sloavailabilityfastburn"
+              trace_url: "https://localhost:3000/d/iboot-trace-log?orgId=1&var-service=iboot-gateway&from=now-1h&to=now"
 
   - name: availability-fast-burn-requires-short-window
     interval: 1m
@@ -105,3 +106,4 @@ tests:
               summary: "iboot-gateway 延迟快速燃烧（14.4x）"
               description: "iboot-gateway 过去 1h 延迟燃烧率为 15.0x，超过 14.4x；5m 窗口同样超阈值，慢请求预算正在快速消耗。"
               runbook_url: "docs/zh/31-SLO%20%E7%87%83%E7%83%A7%E7%8E%87%E5%91%8A%E8%AD%A6%E4%B8%8E%20Runbook.md#slolatencyfastburn"
+              trace_url: "https://localhost:3000/d/iboot-trace-log?orgId=1&var-service=iboot-gateway&from=now-1h&to=now"

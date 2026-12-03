@@ -118,8 +118,8 @@
     {
       "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "214b922c48164991c92b43a21b8716af10585fa50933445c26f86a63bcbf2795",
-      "enSha256": "a276f89e28b0703cd3cf516d2fbbdcb8598e6602ba042837a268fd9a80aeb57e"
+      "sourceSha256": "aba2fbc29919362dcabe0d2d5c3a1ec84331fe01f851f50c3c351ad1aa916085",
+      "enSha256": "7a18660fec30e71ba82780b449859e86a9908b8da8322615c2f7c5182f7eb351"
     },
     {
       "source": "docs/zh/20-多渠道通知操作指南.md",
@@ -262,8 +262,8 @@
     {
       "source": "docs/zh/31-SLO 燃烧率告警与 Runbook.md",
       "en": "docs/en/31-slo-burn-rate-alerts-runbook.md",
-      "sourceSha256": "2a47ba963a3cea218a5a41e8b766f91c3781db9ffe33b6ed7da3d2ee83e82d0b",
-      "enSha256": "1e0f76174f2dacf3073edc3cf1e963c2bf1eec41e7ddb269b1bfdfd52b8d0793"
+      "sourceSha256": "c01c29e1594b4bc8ca6061aea04f9eff7ebc66030e826e49253e5f74a47837b1",
+      "enSha256": "1461580301c08b1072c783e4a083c0655d6f8337db8d9e344e6d714f8dff06f4"
     },
     {
       "source": "docs/zh/spike/sharding-boot4-report.md",
