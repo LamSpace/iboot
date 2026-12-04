@@ -803,3 +803,81 @@ The environment overrides are `IBOOT_AI_SKILL_MAX_CONTENT_BYTES`, `IBOOT_AI_SKIL
 | `skill_limit_exceeded` | 400 | Private skill limit reached | Delete unused private skills or raise the limit |
 | `skill_unavailable` | 400 | The run selected an unavailable skill | Choose again from the available list |
 | `skill_prompt_too_long` | 400 | Total skill body exceeds the limit | Select fewer skills or shorten them |
+
+## 15. MCP Client (A2)
+
+### 15.1 Capabilities and Boundaries
+
+The MCP client is disabled by default; set `IBOOT_AI_MCP_ENABLED=true` and restart `iboot-ai` before use.
+
+MCP servers bring external tools into agents, but their addresses, tool names and read-only claims are
+untrusted. The system only uses addresses registered by an administrator on the "MCP Servers" page,
+accepts only SSE and Streamable HTTP (no stdio entry point), and routes external tools through the
+existing allow-list, `ai:mcp:use` permission, write confirmation, audit and result trimming.
+
+A server's `readOnlyHint` is not trusted: every tool defaults to a write operation and only becomes
+confirmation-free when an administrator explicitly selects it under "read-only tools". An unreachable
+or failed server only affects that server's tools; it never blocks `iboot-ai` startup, local tools or
+ordinary chat.
+
+### 15.2 Server Fields
+
+| Field | Meaning |
+|---|---|
+| Name | `[a-z0-9][a-z0-9_-]{0,31}`, used in the `mcp__<server>__<tool>` prefix |
+| URL | HTTP(S) only; no userinfo or fragment |
+| Transport | `SSE` or `STREAMABLE_HTTP` |
+| Enabled | Disabling unregisters the server's tools and stops health checks |
+| Headers | Non-sensitive headers only; `Authorization`, `Cookie` and similar are rejected |
+| Auth header / env var / prefix | Tokens are never stored; the value is read from the environment, e.g. `Authorization` + `MCP_TOKEN` + `Bearer ` |
+| Allowed tools | Only selected tools are registered; empty means no tools |
+| Read-only tools | A subset of allowed tools that skips confirmation |
+| Request timeout | 1–300 seconds, default 30 |
+
+### 15.3 Permissions and Page
+
+| Permission | Capability |
+|---|---|
+| `ai:mcp:manage` | View, create, update, delete and refresh MCP servers and tool snapshots |
+| `ai:mcp:use` | Call MCP tools during an agent run |
+
+Menu `9813` "MCP Servers" sits under the AI workbench and requires `ai:mcp:manage`. `ai:mcp:use` is
+granted through button `9819`; without it, a model-selected MCP tool is rejected locally and the
+external service is never contacted.
+
+### 15.4 Discovery and Runtime
+
+1. Saving an enabled server immediately connects and runs `initialize → tools/list`; all tools go into
+   the snapshot and only allowed tools are registered as `mcp__<server>__<tool>`.
+2. A refresh replaces that server's tool set; tools no longer returned or no longer allowed disappear
+   from the agent tool list immediately.
+3. Add `mcp__*` tools to an agent's allow-list before the model can see or call them.
+4. A write tool stops at confirmation on its first call; after confirmation it is called once with the
+   original arguments. If the server went offline, confirmation returns "pending tool unavailable".
+5. A background check runs every `health-interval-seconds`; failures unregister the tools and store
+   `lastError`, and recovery re-registers them.
+
+### 15.5 Endpoints
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/api/ai/mcp/servers` | `ai:mcp:manage` |
+| GET | `/api/ai/mcp/servers/{id}` | `ai:mcp:manage` |
+| GET | `/api/ai/mcp/servers/{id}/tools` | `ai:mcp:manage` |
+| POST | `/api/ai/mcp/servers` | `ai:mcp:manage` |
+| PUT | `/api/ai/mcp/servers/{id}` | `ai:mcp:manage` |
+| DELETE | `/api/ai/mcp/servers/{id}` | `ai:mcp:manage` |
+| POST | `/api/ai/mcp/servers/{id}/refresh` | `ai:mcp:manage` |
+
+### 15.6 Errors and Troubleshooting
+
+| Symptom / code | Cause | Handling |
+|---|---|---|
+| `mcp_server_not_found` | The server does not exist | Refresh the list and retry |
+| `mcp_conflict` | Duplicate server name | Choose another name |
+| `invalid_request` | Invalid URL, transport, headers or tool set | Fix per §15.2 |
+| `lastError` mentions a missing environment variable | `authEnvVar` is not injected into the service process | Set the token variable and refresh |
+| `lastError` mentions a connection timeout | Unreachable service, TLS or wrong address | Check the address and network, then refresh |
+| Tool count is zero | No allowed tools, or all were skipped by the Schema limit | Select allowed tools and check service logs |
+| The model cannot see MCP tools | Server disabled, tool not allowed, or not in the agent allow-list | Check server, allowed tools and agent allow-list in order |
+| Calls always stop at confirmation | The tool is not in the read-only list | Add it explicitly if it should skip confirmation |

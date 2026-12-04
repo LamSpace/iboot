@@ -29,6 +29,8 @@ import com.iboot.ai.application.service.graph.GraphDisabledException;
 import com.iboot.ai.application.service.graph.GraphScopeUnavailableException;
 import com.iboot.ai.application.service.graph.GraphSyncException;
 import com.iboot.ai.application.service.graph.GraphUnavailableException;
+import com.iboot.ai.application.service.mcp.McpConflictException;
+import com.iboot.ai.application.service.mcp.McpNotFoundException;
 import com.iboot.ai.application.service.skill.SkillException;
 import com.iboot.ai.infrastructure.parsing.DocumentParseException;
 import com.iboot.ai.infrastructure.security.PermissionScopeUnavailableException;
@@ -113,6 +115,30 @@ public class AiExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleAgentExpired(AgentRunExpiredException exception) {
         return ResponseEntity.status(HttpStatus.GONE)
                 .body(Map.of("code", "agent_run_expired", "message", exception.getMessage()));
+    }
+
+    /**
+     * MCP 服务不存在。
+     *
+     * @param exception 异常
+     * @return 404
+     */
+    @ExceptionHandler(McpNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleMcpNotFound(McpNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("code", "mcp_server_not_found", "message", exception.getMessage()));
+    }
+
+    /**
+     * MCP 服务名称冲突。
+     *
+     * @param exception 异常
+     * @return 409
+     */
+    @ExceptionHandler(McpConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleMcpConflict(McpConflictException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("code", "mcp_conflict", "message", exception.getMessage()));
     }
 
     /**

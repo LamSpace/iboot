@@ -93,6 +93,50 @@ class AgentToolRegistryTest {
     }
 
     /**
+     * 动态工具按服务整体注册与替换。
+     */
+    @Test
+    void replacesDynamicToolsPerServer() {
+        AgentToolRegistry registry = new AgentToolRegistry(List.of());
+        registry.replaceDynamic("fake", List.of(new StaticTool("mcp__fake__echo", true),
+                new StaticTool("mcp__fake__write", false)));
+
+        assertThat(registry.find("mcp__fake__write")).isPresent();
+        assertThat(registry.names()).contains("mcp__fake__echo");
+        assertThat(registry.dynamicToolCount("fake")).isEqualTo(2);
+
+        registry.replaceDynamic("fake", List.of(new StaticTool("mcp__fake__echo", true)));
+
+        assertThat(registry.find("mcp__fake__write")).isEmpty();
+        assertThat(registry.dynamicToolCount("fake")).isEqualTo(1);
+
+        registry.removeDynamic("fake");
+
+        assertThat(registry.find("mcp__fake__echo")).isEmpty();
+        assertThat(registry.dynamicToolCount()).isZero();
+    }
+
+    /**
+     * 与静态工具或其他服务冲突时失败且不覆盖旧集合。
+     */
+    @Test
+    void rejectsDynamicConflictsAndKeepsPreviousSet() {
+        AgentToolRegistry registry = new AgentToolRegistry(List.of(new StaticTool("query_users", true)));
+        registry.replaceDynamic("fake", List.of(new StaticTool("mcp__fake__echo", true)));
+
+        assertThatThrownBy(() -> registry.replaceDynamic("fake",
+                List.of(new StaticTool("query_users", true))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(registry.find("mcp__fake__echo")).isPresent();
+
+        registry.replaceDynamic("other", List.of(new StaticTool("mcp__other__echo", true)));
+        assertThatThrownBy(() -> registry.replaceDynamic("fake",
+                List.of(new StaticTool("mcp__other__echo", true))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(registry.find("mcp__fake__echo")).isPresent();
+    }
+
+    /**
      * 测试用工具。
      */
     private record StaticTool(String name, boolean readOnly) implements AgentTool {

@@ -277,6 +277,12 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import("../views/ai/SkillLibraryView.vue"),
         meta: { requiresAuth: true },
       },
+      {
+        path: "mcp-servers",
+        name: "AiMcpServers",
+        component: () => import("../views/ai/McpServerView.vue"),
+        meta: { requiresAuth: true },
+      },
     ],
   },
 ];

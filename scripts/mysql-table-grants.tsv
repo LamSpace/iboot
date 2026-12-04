@@ -75,6 +75,7 @@ iboot_auth	sys_operate_log_3	INSERT
 iboot_ai	ai_agent	INSERT,UPDATE,DELETE
 iboot_ai	ai_agent_run	INSERT,UPDATE,DELETE
 iboot_ai	ai_skill	INSERT,UPDATE,DELETE
+iboot_ai	ai_mcp_server	INSERT,UPDATE,DELETE
 iboot_ai	ai_document	INSERT,UPDATE,DELETE
 iboot_ai	ai_document_chunk	INSERT,UPDATE,DELETE
 iboot_ai	ai_kb_share_dept	INSERT,UPDATE,DELETE

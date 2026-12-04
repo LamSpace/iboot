@@ -22,6 +22,8 @@ import com.iboot.ai.interfaces.dto.ConversationSummaryDto;
 import com.iboot.ai.interfaces.dto.MessageDto;
 import com.iboot.ai.interfaces.dto.UsageDto;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.metadata.Usage;
@@ -45,6 +47,8 @@ import java.util.UUID;
  */
 @Service
 public class ChatApplicationService {
+
+    private static final Logger log = LoggerFactory.getLogger(ChatApplicationService.class);
 
     private final ChatClient chatClient;
 
@@ -133,6 +137,7 @@ public class ChatApplicationService {
             return new ChatResponseDto(prepared.conversationId(), textOf(response), model, usage);
         } catch (RuntimeException e) {
             ChatErrorMapper.AiError error = ChatErrorMapper.toError(e);
+            log.error("对话模型调用失败", e);
             aiMetrics.request("error");
             aiMetrics.error(error.code());
             throw new ModelCallException(error, e);

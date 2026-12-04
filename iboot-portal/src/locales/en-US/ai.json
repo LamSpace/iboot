@@ -166,5 +166,48 @@
       "PUBLISHED": "Published",
       "SUSPENDED": "Suspended"
     }
+  },
+  "mcp": {
+    "title": "MCP Servers",
+    "create": "New server",
+    "edit": "Edit",
+    "delete": "Delete",
+    "refresh": "Refresh",
+    "refreshTools": "Refresh tools",
+    "save": "Save",
+    "cancel": "Cancel",
+    "name": "Name",
+    "nameHint": "Lowercase letters, digits, underscore or hyphen, up to 32 characters",
+    "url": "URL",
+    "transport": "Transport",
+    "transportValues": {
+      "SSE": "SSE",
+      "STREAMABLE_HTTP": "Streamable HTTP"
+    },
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "headers": "Headers",
+    "headersHint": "JSON object, e.g. {\"X-Tenant\":\"demo\"}; never put auth tokens here",
+    "headersInvalid": "Headers must be a JSON object",
+    "authHeader": "Auth header",
+    "authEnvVar": "Auth env var",
+    "authHint": "Tokens are never stored; set this environment variable on the service process, otherwise refresh fails",
+    "authPrefix": "Auth prefix",
+    "timeout": "Timeout (seconds)",
+    "allowedTools": "Allowed tools",
+    "allowedHint": "Select tools exposed to agents",
+    "readOnlyTools": "Read-only tools",
+    "readOnlyHint": "Read-only tools must be a subset of allowed tools; everything else is treated as a write",
+    "tools": "Tool snapshot",
+    "toolCount": "Tools",
+    "lastCheck": "Last check",
+    "lastError": "Last error",
+    "actions": "Actions",
+    "selectToolsFirst": "Save and refresh first to discover tools",
+    "saved": "Saved",
+    "deleted": "Deleted",
+    "refreshed": "Refreshed",
+    "error": "Operation failed, please try again",
+    "deleteConfirm": "Delete MCP server \"{name}\"? Its tools are removed from agents immediately."
   }
 }

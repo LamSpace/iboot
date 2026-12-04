@@ -30,7 +30,8 @@ import org.springframework.context.annotation.Configuration;
  * @since 1.0.0
  */
 @Configuration
-@EnableConfigurationProperties({AiProperties.class, RagProperties.class, GraphProperties.class})
+@EnableConfigurationProperties({AiProperties.class, RagProperties.class, GraphProperties.class,
+        McpProperties.class})
 public class AiConfiguration {
 
     /**

@@ -14,8 +14,8 @@ The `iboot` command-line tool serves two kinds of users:
 - Local agents/CI reusing the same identity and permissions in a browserless environment.
 
 It is **not** a replacement for the portal and **not** an execution channel for the Web agent. The web
-workbench keeps using `AgentTool` (later exposed through MCP); only agents that need to run commands on
-the local machine use the CLI.
+workbench keeps using `AgentTool`; the MCP client now adds external tools. The CLI is still not an
+execution channel for the web agent and is only for agents that run commands on the local machine.
 
 ## 2. Build and Start
 

@@ -35,6 +35,8 @@ import com.iboot.ai.infrastructure.config.AiProperties;
 import com.iboot.ai.infrastructure.metrics.AiMetrics;
 import com.iboot.ai.infrastructure.persistence.AgentRepository;
 import com.iboot.ai.infrastructure.tool.AgentToolRegistry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -66,6 +68,8 @@ import java.util.concurrent.atomic.AtomicReference;
 @Service
 @ConditionalOnProperty(prefix = "iboot.ai.agent", name = "enabled", havingValue = "true")
 public class AgentRunService {
+
+    private static final Logger log = LoggerFactory.getLogger(AgentRunService.class);
 
     private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
@@ -369,6 +373,7 @@ public class AgentRunService {
 
         private AgentRunEvent fail(AgentRepository repository, AiMetrics metrics, Throwable error) {
             String code = errorCode(error);
+            log.error("智能体运行失败：{}", code, error);
             repository.markFinished(runId, AgentRunStatus.FAILED, stepsJson(), seq,
                     inputTokens, outputTokens, code);
             metrics.agentRun("error");

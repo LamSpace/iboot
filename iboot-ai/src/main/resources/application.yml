@@ -199,6 +199,14 @@ iboot:
       private-limit: ${IBOOT_AI_SKILL_PRIVATE_LIMIT:20}
       # 单次运行拼接的技能正文总字符上限
       max-prompt-chars: ${IBOOT_AI_SKILL_MAX_PROMPT_CHARS:32768}
+    mcp:
+      # MCP 客户端默认关闭；开启后 /api/ai/mcp/** 与管理页面才可用
+      enabled: ${IBOOT_AI_MCP_ENABLED:false}
+      health-interval-seconds: ${IBOOT_AI_MCP_HEALTH_INTERVAL_SECONDS:60}
+      connect-timeout-seconds: ${IBOOT_AI_MCP_CONNECT_TIMEOUT_SECONDS:5}
+      request-timeout-seconds: ${IBOOT_AI_MCP_REQUEST_TIMEOUT_SECONDS:30}
+      max-tools-json-chars: ${IBOOT_AI_MCP_MAX_TOOLS_JSON_CHARS:262144}
+      max-tool-description-chars: ${IBOOT_AI_MCP_MAX_TOOL_DESCRIPTION_CHARS:2000}
     graph:
       # 默认关闭：关闭时不连接 Neo4j，也不注册图查询工具
       enabled: ${IBOOT_AI_GRAPH_ENABLED:false}

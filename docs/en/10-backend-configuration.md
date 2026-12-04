@@ -815,6 +815,33 @@ iboot:
 Model endpoints reuse `spring.ai.openai.chat.*`; the AgentScope starter does not create a model bean
 unless `agentscope.model.provider=openai` is set.
 
+### MCP Client Configuration (A2)
+
+MCP is disabled by default; when enabled, `/api/ai/mcp/**` and the "MCP Servers" page become available.
+Server addresses, allowed tools and auth environment variables live in `ai_mcp_server`; this section
+only contains the global switch, check interval and timeout/size limits.
+
+```yaml
+iboot:
+  ai:
+    mcp:
+      enabled: ${IBOOT_AI_MCP_ENABLED:false}
+      health-interval-seconds: ${IBOOT_AI_MCP_HEALTH_INTERVAL_SECONDS:60}
+      connect-timeout-seconds: ${IBOOT_AI_MCP_CONNECT_TIMEOUT_SECONDS:5}
+      request-timeout-seconds: ${IBOOT_AI_MCP_REQUEST_TIMEOUT_SECONDS:30}
+      max-tools-json-chars: ${IBOOT_AI_MCP_MAX_TOOLS_JSON_CHARS:262144}
+      max-tool-description-chars: ${IBOOT_AI_MCP_MAX_TOOL_DESCRIPTION_CHARS:2000}
+```
+
+| Configuration | Default | Meaning |
+|---|---|---|
+| `enabled` | `false` | Master switch for the MCP client |
+| `health-interval-seconds` | `60` | Health-check interval; 0 disables scheduled checks |
+| `connect-timeout-seconds` | `5` | Connect and initialization timeout |
+| `request-timeout-seconds` | `30` | Default call timeout, overridable per server |
+| `max-tools-json-chars` | `262144` | Total character limit for the tool snapshot and schemas |
+| `max-tool-description-chars` | `2000` | Per-tool description limit entering the model context |
+
 ### Knowledge Graph Configuration (1.4)
 
 The knowledge graph is disabled by default; when disabled, no Neo4j connection is created and the two
