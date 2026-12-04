@@ -192,6 +192,13 @@ iboot:
       max-result-chars: ${IBOOT_AI_AGENT_MAX_RESULT_CHARS:2000}
       max-result-rows: ${IBOOT_AI_AGENT_MAX_RESULT_ROWS:20}
       approval-ttl-seconds: ${IBOOT_AI_AGENT_APPROVAL_TTL_SECONDS:300}
+    skill:
+      # 单条 SKILL.md 的 UTF-8 字节上限
+      max-content-bytes: ${IBOOT_AI_SKILL_MAX_CONTENT_BYTES:65536}
+      # 每用户私有技能数量上限
+      private-limit: ${IBOOT_AI_SKILL_PRIVATE_LIMIT:20}
+      # 单次运行拼接的技能正文总字符上限
+      max-prompt-chars: ${IBOOT_AI_SKILL_MAX_PROMPT_CHARS:32768}
     graph:
       # 默认关闭：关闭时不连接 Neo4j，也不注册图查询工具
       enabled: ${IBOOT_AI_GRAPH_ENABLED:false}

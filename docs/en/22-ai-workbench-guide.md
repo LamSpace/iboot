@@ -693,3 +693,113 @@ curl -X PUT https://localhost:8081/api/ai/agent/agents/<AGENT_ID> \
 | Resolution lists multiple same-named departments | Same-named departments exist under different parents | Expected; choose by parent and ask again |
 | Name resolution reports "missing query keyword" | `search_nodes` did not receive `keyword` | Check whether the agent passes it; this is a model-call issue, not a permission issue |
 | Startup reports a connection failure | Neo4j not started or password mismatch | Check the `graph` profile and `IBOOT_AI_GRAPH_PASSWORD` |
+
+## 14. Skill Library (A1)
+
+### 14.1 Capabilities and Boundaries
+
+Skills are reusable, governed prompt assets. Built-in skills ship with the code; user skills live in
+`ai_skill`. Both use the `SKILL.md` format and are distinguished by source prefix:
+
+| Source | ID | Storage | Editable |
+|---|---|---|---|
+| Built-in | `builtin.<key>` | classpath `skills/<key>/SKILL.md` | No |
+| Global | `global.<id>` | `ai_skill` | Owner edits; published after review |
+| Private | `user.<ownerId>.<id>` | `ai_skill` | Owner only; published on creation |
+
+Skills **only extend the system prompt**: they do not register tools, change the agent allow-list,
+bypass write confirmation or execute code. At run start the selected skill content is fixed as a
+snapshot; later edits or suspension do not affect that run and only apply to subsequent runs.
+Visibility cannot be changed after creation; create a new skill to switch sources.
+
+Global skills use two-stage governance: `DRAFT → PENDING → APPROVED / REJECTED → PUBLISHED →
+SUSPENDED`. Review only reaches `APPROVED`; a user with publish permission must publish it into
+`PUBLISHED`. When the owner edits a `PENDING`, `APPROVED`, `REJECTED` or `PUBLISHED` skill, it returns
+to `PENDING` and immediately disappears from everyone else's available set. Private skills skip the
+review queue and stay `PUBLISHED` after edits.
+
+### 14.2 Permissions and Menu
+
+| Permission | Capability |
+|---|---|
+| `ai:skill:use` | List available skills and select skills for an agent run |
+| `ai:skill:create` | Create, edit and delete own skills; submit global skills for review |
+| `ai:skill:review` | View the pending queue and approve or reject |
+| `ai:skill:publish` | Publish `APPROVED` skills |
+| `ai:skill:manage` | View all skills and suspend, restore or delete any skill |
+
+Menu `9807` "Skill Library" sits under the AI workbench and requires `ai:skill:use`; reviewer and
+publisher roles must also hold `ai:skill:use` to enter the page. Migration `V22` grants all six menu
+items to the built-in superadmin role.
+
+### 14.3 Usage and Review Flow
+
+1. Create a skill in the Skill Library with a single plain-text `SKILL.md`. Frontmatter must contain
+   `name` and `description`. A private skill is selectable at run time immediately after creation.
+2. A saved global skill stays in draft until "Submit for review" is clicked. Before submitting, the
+   system checks whether a user other than the submitter holds `ai:skill:review`; if not, submission is
+   rejected with "at least one other reviewer is required".
+3. After approval the skill becomes `APPROVED`; a user with `ai:skill:publish` then publishes it to
+   `PUBLISHED`. The same second account may review and then publish.
+4. A submitter cannot review their own skill. Self-review returns 403, leaves status and review fields
+   unchanged, and the operation log keeps the rejected attempt.
+5. When the owner edits a published skill it immediately returns to `PENDING` and leaves other users'
+   available sets. Administrator suspension (`SUSPENDED`) takes effect just as immediately; restoring
+   returns it to `PUBLISHED`.
+6. Only `ai:skill:manage` can restore or delete a suspended skill.
+
+### 14.4 Endpoints
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/api/ai/skills/available` | `ai:skill:use` |
+| GET | `/api/ai/skills/mine` | `ai:skill:create` |
+| GET | `/api/ai/skills/pending` | `ai:skill:review` |
+| GET | `/api/ai/skills/all` | `ai:skill:manage` |
+| GET | `/api/ai/skills/{id}` | `ai:skill:use` |
+| POST | `/api/ai/skills` | `ai:skill:create` |
+| PUT | `/api/ai/skills/{id}` | `ai:skill:create` |
+| DELETE | `/api/ai/skills/{id}` | `ai:skill:create` or `ai:skill:manage` |
+| POST | `/api/ai/skills/{id}/submit` | `ai:skill:create` |
+| POST | `/api/ai/skills/{id}/review` | `ai:skill:review` |
+| POST | `/api/ai/skills/{id}/publish` | `ai:skill:publish` |
+| POST | `/api/ai/skills/{id}/suspend` | `ai:skill:manage` |
+| POST | `/api/ai/skills/{id}/restore` | `ai:skill:manage` |
+| GET | `/api/ai/skills/reviewer-availability` | `ai:skill:create` |
+
+The agent run request gains an optional field:
+
+```bash
+curl -N https://localhost:8081/api/ai/agent/chat/stream \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{"agentId":1,"content":"Did the latest backup succeed?",
+       "skillIds":["builtin.backup-status","global.12"]}'
+```
+
+Without `skillIds` the request behaves exactly as before. If any selected skill is suspended, private
+to someone else, or missing, the request is rejected without creating a run record or calling the model.
+`ai_agent_run.skill_ids_json` stores the skills actually used by the run.
+
+### 14.5 Configuration and Error Codes
+
+| Configuration | Default | Meaning |
+|---|---|---|
+| `iboot.ai.skill.max-content-bytes` | `65536` | UTF-8 byte limit for one SKILL.md |
+| `iboot.ai.skill.private-limit` | `20` | Private skills per user |
+| `iboot.ai.skill.max-prompt-chars` | `32768` | Total skill-body characters per run |
+
+The environment overrides are `IBOOT_AI_SKILL_MAX_CONTENT_BYTES`, `IBOOT_AI_SKILL_PRIVATE_LIMIT` and
+`IBOOT_AI_SKILL_MAX_PROMPT_CHARS`.
+
+| code | HTTP | Meaning | Handling |
+|---|---|---|---|
+| `skill_not_found` | 404 | Missing, or a private skill owned by someone else | Refresh the list and retry |
+| `skill_access_denied` | 403 | Editing another user's skill or deleting without permission | Use the owner account or request manage permission |
+| `skill_self_review_forbidden` | 403 | Submitter reviewing their own skill | Use a second account; the rule never degrades |
+| `skill_reviewer_unavailable` | 409 | No reviewer other than the submitter | Grant `ai:skill:review` to another account first |
+| `skill_conflict` | 409 | Status does not allow the action, or a concurrent change | Refresh and retry against the current status |
+| `skill_invalid_content` | 400 | Missing frontmatter, over the limit, or binary content | Fix the `SKILL.md` format |
+| `skill_limit_exceeded` | 400 | Private skill limit reached | Delete unused private skills or raise the limit |
+| `skill_unavailable` | 400 | The run selected an unavailable skill | Choose again from the available list |
+| `skill_prompt_too_long` | 400 | Total skill body exceeds the limit | Select fewer skills or shorten them |

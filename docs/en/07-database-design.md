@@ -58,7 +58,7 @@ services share **one database `iboot`**, and write boundaries are expressed by t
 | Approval | `iboot-workflow` | `ACT_*`, `FLW_RU_*`, `biz_leave_application` |
 | Approval quota | `iboot-system` | `sys_user_leave_quota`, `sys_leave_quota_log`, `sys_leave_quota_transfer` |
 | Distributed transactions | Written jointly by all Seata participants | `undo_log` (single-database transition form; one per schema after splitting) |
-| AI workbench | `iboot-ai` | `ai_knowledge_base`, `ai_document*`, `ai_agent*` |
+| AI workbench | `iboot-ai` | `ai_knowledge_base`, `ai_document*`, `ai_agent*`, `ai_skill` |
 
 Rules:
 
@@ -934,7 +934,8 @@ summaries, never the raw sensitive fields returned by tools.
 | Table | Key columns / constraints | Purpose |
 |---|---|---|
 | `ai_agent` | `id`, `name`, `description`, `system_prompt`, `model`, `tool_allowlist_json`, `status`, `deleted`; `uk_agent_name(name, deleted)` | Agent definition and tool allow-list |
-| `ai_agent_run` | `id`, `conversation_id`, `agent_id`, `user_id`, `status`, `pending_tool`, `pending_args_json`, `pending_args_digest`, `pending_expires_at`, `approval_granted_at`, `step_count`, `steps_json`, `input_tokens`, `output_tokens`, `error_code`, `finished_at`; `idx_run_user_time(user_id, create_time)`, `idx_run_pending(status, pending_expires_at)` | Run state machine, pending actions and audit trail |
+| `ai_agent_run` | `id`, `conversation_id`, `agent_id`, `user_id`, `status`, `pending_tool`, `pending_args_json`, `pending_args_digest`, `pending_expires_at`, `approval_granted_at`, `step_count`, `steps_json`, `skill_ids_json`, `input_tokens`, `output_tokens`, `error_code`, `finished_at`; `idx_run_user_time(user_id, create_time)`, `idx_run_pending(status, pending_expires_at)` | Run state machine, pending actions, skills used and audit trail |
+| `ai_skill` | `id`, `content`, `name`, `description`, `visibility`, `owner_id`, `status`, `reviewer_id`, `reviewed_at`, `review_comment`, `publisher_id`, `published_at`, `suspended_by`, `suspended_at`, `deleted`; `idx_skill_available(visibility, status, deleted)`, `idx_skill_owner(owner_id, visibility, deleted)` | User skills, visibility, review/publish state and audit fields |
 
 Run states are `RUNNING / PENDING_APPROVAL / EXECUTING / COMPLETED / REJECTED / EXPIRED / FAILED`.
 The `pending_args_digest` of a pending action is compared at confirmation time, and after confirmation

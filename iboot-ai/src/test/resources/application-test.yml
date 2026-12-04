@@ -1,8 +1,20 @@
+server:
+  ssl:
+    enabled: false
+
 spring:
   autoconfigure:
     exclude:
       - org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration
       - org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration
+  # 集成测试使用随机端口的明文服务与 Testcontainers 明文 Redis；
+  # 共享 iboot-tls.yml 默认开启服务端与 Redis 的 TLS，这里在测试 profile 关闭。
+  data:
+    redis:
+      username:
+      password:
+      ssl:
+        enabled: false
   ai:
     openai:
       api-key: test-key

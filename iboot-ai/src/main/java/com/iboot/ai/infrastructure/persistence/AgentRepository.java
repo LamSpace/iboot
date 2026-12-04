@@ -95,10 +95,23 @@ public class AgentRepository {
      * @return 运行 ID
      */
     public long insertRun(long agentId, long userId, String conversationId) {
+        return insertRun(agentId, userId, conversationId, null);
+    }
+
+    /**
+     * 新建一次运行并记录本次使用的技能。
+     *
+     * @param agentId        智能体 ID
+     * @param userId         发起用户 ID
+     * @param conversationId 会话 ID
+     * @param skillIdsJson   技能标识 JSON 数组；未使用技能时为 {@code null}
+     * @return 运行 ID
+     */
+    public long insertRun(long agentId, long userId, String conversationId, String skillIdsJson) {
         jdbc.update("""
-                INSERT INTO ai_agent_run (conversation_id, agent_id, user_id, status)
-                VALUES (?, ?, ?, 'RUNNING')
-                """, conversationId, agentId, userId);
+                INSERT INTO ai_agent_run (conversation_id, agent_id, user_id, status, skill_ids_json)
+                VALUES (?, ?, ?, 'RUNNING', ?)
+                """, conversationId, agentId, userId, skillIdsJson);
         Long id = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
         return id == null ? 0L : id;
     }

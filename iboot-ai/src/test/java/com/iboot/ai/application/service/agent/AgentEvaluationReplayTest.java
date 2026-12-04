@@ -19,6 +19,7 @@ package com.iboot.ai.application.service.agent;
 import com.iboot.ai.application.service.QuotaService;
 import com.iboot.ai.application.service.graph.GraphQueryService;
 import com.iboot.ai.application.service.graph.GraphRows;
+import com.iboot.ai.application.service.skill.SkillApplicationService;
 import com.iboot.ai.domain.agent.AgentContext;
 import com.iboot.ai.domain.agent.AgentDefinition;
 import com.iboot.ai.domain.agent.AgentRunStatus;
@@ -167,7 +168,8 @@ class AgentEvaluationReplayTest {
         List<String> outcomes = new ArrayList<>();
         AgentRuntime runtime = (context, agent, message) -> script(registry, context, evalCase, executed, outcomes);
         AgentRunService service = new AgentRunService(runtime, repository, registry, mock(QuotaService.class),
-                new AiMetrics(new SimpleMeterRegistry(), "test-model"), properties);
+                new AiMetrics(new SimpleMeterRegistry(), "test-model"), properties,
+                mock(SkillApplicationService.class));
 
         List<AgentRunEvent> events = service.stream(
                 new AgentContext(USER_ID, "tk-1", permissions, null, null, action -> { }),

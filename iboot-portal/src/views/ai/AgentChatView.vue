@@ -4,6 +4,16 @@
       <el-select v-model="agentId" :placeholder="t('ai.agent.select')" :disabled="streaming">
         <el-option v-for="agent in agents" :key="agent.id" :label="agent.name" :value="agent.id" />
       </el-select>
+      <el-select
+        v-if="skills.length"
+        v-model="skillIds"
+        multiple
+        collapse-tags
+        :placeholder="t('ai.skill.select')"
+        :disabled="streaming"
+      >
+        <el-option v-for="skill in skills" :key="skill.skillId" :label="skill.name" :value="skill.skillId" />
+      </el-select>
       <el-button class="agent-chat__new" @click="startNew">{{ t("ai.agent.newRun") }}</el-button>
       <p class="agent-chat__hint">{{ t("ai.agent.hint") }}</p>
     </aside>
@@ -70,6 +80,7 @@ import { useI18n } from "vue-i18n";
 import { ElMessage } from "element-plus";
 import { useUserStore } from "../../stores/user";
 import { confirmAgentRun, listAgents, type AgentConfig } from "../../api/agent";
+import { listAvailableSkills, type Skill } from "../../api/skill";
 import MarkdownContent from "../../components/MarkdownContent.vue";
 import { streamChat, type AiStreamEvent } from "../../utils/aiStream";
 
@@ -89,6 +100,8 @@ const userStore = useUserStore();
 
 const agents = ref<AgentConfig[]>([]);
 const agentId = ref<number>();
+const skills = ref<Skill[]>([]);
+const skillIds = ref<string[]>([]);
 const messages = ref<ChatMessage[]>([]);
 const conversationId = ref<string>();
 const pending = ref<PendingAction>();
@@ -108,6 +121,13 @@ onMounted(async () => {
     agentId.value = agents.value[0]?.id;
   } catch (error: any) {
     ElMessage.error(error?.message || t("ai.agent.loadError"));
+  }
+  if (userStore.userInfo?.permissions?.includes("ai:skill:use")) {
+    try {
+      skills.value = await listAvailableSkills();
+    } catch {
+      skills.value = [];
+    }
   }
 });
 
@@ -140,6 +160,7 @@ async function send(): Promise<void> {
       content,
       conversationId: conversationId.value,
       agentId: selectedAgent.value.id,
+      skillIds: skillIds.value.length ? [...skillIds.value] : undefined,
       endpoint: "/iboot/ai/agent/chat/stream",
       token: userStore.token,
       signal: controller.signal,

@@ -271,6 +271,12 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import("../views/ai/AgentConfigView.vue"),
         meta: { requiresAuth: true },
       },
+      {
+        path: "skills",
+        name: "AiSkills",
+        component: () => import("../views/ai/SkillLibraryView.vue"),
+        meta: { requiresAuth: true },
+      },
     ],
   },
 ];

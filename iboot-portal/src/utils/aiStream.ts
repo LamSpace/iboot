@@ -43,6 +43,7 @@ export interface AiStreamOptions {
   conversationId?: string;
   knowledgeBaseId?: number;
   agentId?: number;
+  skillIds?: string[];
   endpoint?: string;
   token: string;
   signal?: AbortSignal;
@@ -69,6 +70,7 @@ export async function streamChat(options: AiStreamOptions): Promise<void> {
       conversationId: options.conversationId,
       knowledgeBaseId: options.knowledgeBaseId,
       ...(options.agentId ? { agentId: options.agentId } : {}),
+      ...(options.skillIds?.length ? { skillIds: options.skillIds } : {}),
     }),
     signal: options.signal,
   });

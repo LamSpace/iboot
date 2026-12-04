@@ -21,6 +21,8 @@ import com.iboot.ai.application.service.agent.AgentRunEvent;
 import com.iboot.ai.application.service.agent.AgentRunService;
 import com.iboot.ai.application.service.graph.GraphQueryService;
 import com.iboot.ai.application.service.graph.GraphRows;
+import com.iboot.ai.application.service.skill.SkillApplicationService;
+import com.iboot.ai.application.service.skill.SkillPromptRenderer;
 import com.iboot.ai.domain.agent.AgentContext;
 import com.iboot.ai.domain.agent.AgentDefinition;
 import com.iboot.ai.domain.graph.QueryScope;
@@ -108,7 +110,8 @@ class AgentGraphToolIntegrationTest {
         AgentScopeRuntime runtime = runtime();
         AgentToolRegistry registry = registry();
         AgentRunService service = new AgentRunService(runtime, repository, registry,
-                mock(QuotaService.class), new AiMetrics(meterRegistry, "qwen3.8-flash"), properties());
+                mock(QuotaService.class), new AiMetrics(meterRegistry, "qwen3.8-flash"), properties(),
+                mock(SkillApplicationService.class));
 
         List<AgentRunEvent> events = service.stream(context(), AGENT_ID, CONVERSATION, "谁和我同部门？")
                 .collectList().block(Duration.ofSeconds(60));
@@ -126,7 +129,8 @@ class AgentGraphToolIntegrationTest {
     }
 
     private AgentScopeRuntime runtime() {
-        return new AgentScopeRuntime(registry(), properties(), fake.baseUrl(), "test-key", "qwen3.8-flash");
+        return new AgentScopeRuntime(registry(), properties(), new SkillPromptRenderer(), fake.baseUrl(),
+                "test-key", "qwen3.8-flash");
     }
 
     private AgentToolRegistry registry() {

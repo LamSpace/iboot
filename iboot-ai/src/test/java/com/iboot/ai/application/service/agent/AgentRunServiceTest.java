@@ -18,6 +18,7 @@ package com.iboot.ai.application.service.agent;
 
 import com.iboot.ai.application.service.QuotaExceededException;
 import com.iboot.ai.application.service.QuotaService;
+import com.iboot.ai.application.service.skill.SkillApplicationService;
 import com.iboot.ai.domain.agent.AgentContext;
 import com.iboot.ai.domain.agent.AgentDefinition;
 import com.iboot.ai.domain.agent.AgentRunRecord;
@@ -86,6 +87,8 @@ class AgentRunServiceTest {
 
     private AiProperties properties;
 
+    private SkillApplicationService skillService;
+
     private AgentRunService service;
 
     @BeforeEach
@@ -93,6 +96,7 @@ class AgentRunServiceTest {
         repository = mock(AgentRepository.class);
         tools = mock(AgentToolRegistry.class);
         quotaService = mock(QuotaService.class);
+        skillService = mock(SkillApplicationService.class);
         properties = new AiProperties();
         properties.getAgent().setEnabled(true);
         properties.getAgent().setApprovalTtlSeconds(300);
@@ -293,14 +297,71 @@ class AgentRunServiceTest {
         assertThat(out.getLast().data()).containsEntry("code", "model_error");
     }
 
+    /**
+     * 携带技能时把快照固定到运行定义并写入运行记录。
+     */
+    @Test
+    void fixesSkillSnapshotAtRunStart() {
+        String skillId = "builtin.user-directory";
+        when(skillService.resolveForRun(List.of(skillId), USER_ID))
+                .thenReturn(List.of(new com.iboot.ai.domain.skill.SkillSnapshot(skillId, "用户目录", "查询用户")));
+        when(repository.insertRun(AGENT_ID, USER_ID, CONVERSATION, "[\"" + skillId + "\"]")).thenReturn(RUN_ID);
+        AtomicReference<AgentDefinition> captured = new AtomicReference<>();
+        AgentRuntime agentRuntime = (ctx, agent, message) -> {
+            captured.set(agent);
+            return Flux.just(AgentRuntimeEvent.completed());
+        };
+        AgentRunService skillRunService = new AgentRunService(agentRuntime, repository, tools, quotaService,
+                new AiMetrics(new SimpleMeterRegistry(), "test-model"), properties, skillService);
+
+        List<AgentRunEvent> out = skillRunService.stream(skillContext(), AGENT_ID, CONVERSATION, "查用户",
+                List.of(skillId)).collectList().block();
+
+        assertThat(out).extracting(AgentRunEvent::name).containsExactly("meta", "done");
+        assertThat(captured.get().skills()).extracting(com.iboot.ai.domain.skill.SkillSnapshot::skillId)
+                .containsExactly(skillId);
+        verify(repository).insertRun(AGENT_ID, USER_ID, CONVERSATION, "[\"" + skillId + "\"]");
+    }
+
+    /**
+     * 选中的技能不可用时在创建运行记录前中止。
+     */
+    @Test
+    void rejectsUnavailableSkillBeforeCreatingRun() {
+        when(skillService.resolveForRun(any(), eq(USER_ID)))
+                .thenThrow(new com.iboot.ai.application.service.skill.SkillUnavailableException("技能不可用"));
+
+        assertThatThrownBy(() -> service.stream(skillContext(), AGENT_ID, CONVERSATION, "查用户",
+                List.of("global.404")))
+                .isInstanceOf(com.iboot.ai.application.service.skill.SkillUnavailableException.class);
+        verify(repository, never()).insertRun(anyLong(), anyLong(), anyString(), any());
+        verify(repository, never()).insertRun(anyLong(), anyLong(), anyString());
+    }
+
+    /**
+     * 缺少 ai:skill:use 时不能选择技能。
+     */
+    @Test
+    void rejectsSkillUseWithoutPermission() {
+        assertThatThrownBy(() -> service.stream(context(), AGENT_ID, CONVERSATION, "查用户",
+                List.of("builtin.user-directory")))
+                .isInstanceOf(com.iboot.ai.application.service.skill.SkillAccessDeniedException.class);
+        verify(skillService, never()).resolveForRun(any(), anyLong());
+    }
+
     private AgentRunService service(java.util.function.Function<AgentContext, Flux<AgentRuntimeEvent>> runtime) {
         AgentRuntime agentRuntime = (ctx, agent, message) -> runtime.apply(ctx);
         return new AgentRunService(agentRuntime, repository, tools, quotaService,
-                new AiMetrics(new SimpleMeterRegistry(), "test-model"), properties);
+                new AiMetrics(new SimpleMeterRegistry(), "test-model"), properties, skillService);
     }
 
     private AgentContext context() {
         return new AgentContext(USER_ID, "tk-1", Set.of("user:list"), null, null, action -> { });
+    }
+
+    private AgentContext skillContext() {
+        return new AgentContext(USER_ID, "tk-1", Set.of("ai:agent:use", "ai:skill:use"), null, null,
+                action -> { });
     }
 
     private AgentDefinition definition() {

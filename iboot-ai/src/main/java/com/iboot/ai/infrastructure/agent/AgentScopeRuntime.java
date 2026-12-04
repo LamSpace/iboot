@@ -17,6 +17,7 @@
 package com.iboot.ai.infrastructure.agent;
 
 import com.iboot.ai.application.service.agent.AgentRuntime;
+import com.iboot.ai.application.service.skill.SkillPromptRenderer;
 import com.iboot.ai.domain.agent.AgentContext;
 import com.iboot.ai.domain.agent.AgentDefinition;
 import com.iboot.ai.domain.agent.AgentRuntimeEvent;
@@ -65,6 +66,8 @@ public class AgentScopeRuntime implements AgentRuntime {
 
     private final AiProperties properties;
 
+    private final SkillPromptRenderer skillRenderer;
+
     private final String baseUrl;
 
     private final String apiKey;
@@ -74,19 +77,22 @@ public class AgentScopeRuntime implements AgentRuntime {
     /**
      * 创建运行时。
      *
-     * @param registry     工具注册表
-     * @param properties   AI 配置
-     * @param baseUrl      对话模型端点
-     * @param apiKey       对话模型密钥
-     * @param defaultModel 默认模型标识
+     * @param registry      工具注册表
+     * @param properties    AI 配置
+     * @param skillRenderer 技能提示词渲染器
+     * @param baseUrl       对话模型端点
+     * @param apiKey        对话模型密钥
+     * @param defaultModel  默认模型标识
      */
     public AgentScopeRuntime(AgentToolRegistry registry,
                              AiProperties properties,
+                             SkillPromptRenderer skillRenderer,
                              @Value("${spring.ai.openai.chat.base-url:" + DEFAULT_ENDPOINT_BASE + "}") String baseUrl,
                              @Value("${spring.ai.openai.chat.api-key:}") String apiKey,
                              @Value("${spring.ai.openai.chat.options.model:qwen3.8-flash}") String defaultModel) {
         this.registry = registry;
         this.properties = properties;
+        this.skillRenderer = skillRenderer;
         this.baseUrl = baseUrl;
         this.apiKey = apiKey;
         this.defaultModel = defaultModel;
@@ -100,7 +106,8 @@ public class AgentScopeRuntime implements AgentRuntime {
         }
         ReActAgent reactAgent = ReActAgent.builder()
                 .name(agent.name())
-                .sysPrompt(agent.systemPrompt())
+                .sysPrompt(skillRenderer.render(agent.systemPrompt(), agent.skills(),
+                        properties.getSkill().getMaxPromptChars()))
                 .model(model(agent.model()))
                 .toolkit(toolkit)
                 .maxIters(Math.max(1, properties.getAgent().getMaxSteps()))
