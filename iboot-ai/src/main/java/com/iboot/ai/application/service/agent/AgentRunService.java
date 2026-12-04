@@ -19,6 +19,8 @@ package com.iboot.ai.application.service.agent;
 import com.iboot.ai.application.service.ModelCallException;
 import com.iboot.ai.application.service.QuotaExceededException;
 import com.iboot.ai.application.service.QuotaService;
+import com.iboot.ai.application.service.skill.SkillAccessDeniedException;
+import com.iboot.ai.application.service.skill.SkillApplicationService;
 import com.iboot.ai.domain.agent.AgentContext;
 import com.iboot.ai.domain.agent.AgentDefinition;
 import com.iboot.ai.domain.agent.AgentRunRecord;
@@ -28,6 +30,7 @@ import com.iboot.ai.domain.agent.AgentTool;
 import com.iboot.ai.domain.agent.ApprovalGrant;
 import com.iboot.ai.domain.agent.PendingAction;
 import com.iboot.ai.domain.agent.ToolOutcome;
+import com.iboot.ai.domain.skill.SkillSnapshot;
 import com.iboot.ai.infrastructure.config.AiProperties;
 import com.iboot.ai.infrastructure.metrics.AiMetrics;
 import com.iboot.ai.infrastructure.persistence.AgentRepository;
@@ -78,6 +81,8 @@ public class AgentRunService {
 
     private final AiProperties properties;
 
+    private final SkillApplicationService skillService;
+
     /**
      * 创建服务。
      *
@@ -87,19 +92,22 @@ public class AgentRunService {
      * @param quotaService 配额服务
      * @param metrics      指标
      * @param properties   AI 配置
+     * @param skillService 技能服务
      */
     public AgentRunService(AgentRuntime runtime, AgentRepository repository, AgentToolRegistry tools,
-                           QuotaService quotaService, AiMetrics metrics, AiProperties properties) {
+                           QuotaService quotaService, AiMetrics metrics, AiProperties properties,
+                           SkillApplicationService skillService) {
         this.runtime = runtime;
         this.repository = repository;
         this.tools = tools;
         this.quotaService = quotaService;
         this.metrics = metrics;
         this.properties = properties;
+        this.skillService = skillService;
     }
 
     /**
-     * 执行一次智能体运行。
+     * 执行一次智能体运行，不使用技能。
      *
      * @param context        调用者上下文
      * @param agentId        智能体 ID
@@ -109,15 +117,46 @@ public class AgentRunService {
      * @throws AgentNotFoundException 智能体不存在或已停用
      */
     public Flux<AgentRunEvent> stream(AgentContext context, long agentId, String conversationId, String message) {
+        return stream(context, agentId, conversationId, message, List.of());
+    }
+
+    /**
+     * 执行一次智能体运行。
+     *
+     * <p>技能在写入运行记录前解析并固定；任一技能不可用即中止，不创建运行记录、不调用模型。
+     * 运行记录保存本次实际使用的技能标识，后续编辑或下架不影响已开始的运行。
+     *
+     * @param context        调用者上下文
+     * @param agentId        智能体 ID
+     * @param conversationId 会话 ID
+     * @param message        用户消息
+     * @param skillIds       技能标识列表，可为空
+     * @return 运行事件流
+     * @throws AgentNotFoundException 智能体不存在或已停用
+     */
+    public Flux<AgentRunEvent> stream(AgentContext context, long agentId, String conversationId, String message,
+                                      List<String> skillIds) {
         AgentDefinition agent = repository.findEnabledAgent(agentId)
                 .orElseThrow(() -> new AgentNotFoundException("智能体不存在或已停用"));
-        long runId = repository.insertRun(agentId, context.userId(), conversationId);
+        List<SkillSnapshot> skills = List.of();
+        if (skillIds != null && !skillIds.isEmpty()) {
+            if (!context.permissions().contains("ai:skill:use")) {
+                throw new SkillAccessDeniedException("无权使用技能");
+            }
+            skills = skillService.resolveForRun(skillIds, context.userId());
+        }
+        AgentDefinition runAgent = agent.withSkills(skills);
+        String skillIdsJson = skills.isEmpty() ? null : MAPPER.writeValueAsString(
+                skills.stream().map(SkillSnapshot::skillId).toList());
+        long runId = skills.isEmpty()
+                ? repository.insertRun(agentId, context.userId(), conversationId)
+                : repository.insertRun(agentId, context.userId(), conversationId, skillIdsJson);
         RunState state = new RunState(runId, context.userId(), properties.getAgent().getApprovalTtlSeconds());
         AgentContext runContext = new AgentContext(context.userId(), context.bearerToken(), context.permissions(),
                 runId, null, state.pending::set);
 
         Flux<AgentRunEvent> body = Flux.just(AgentRunEvent.meta(runId, conversationId, agentId))
-                .concatWith(runtime.stream(runContext, agent, message)
+                .concatWith(runtime.stream(runContext, runAgent, message)
                         .takeUntil(event -> state.pending.get() != null)
                         .concatMap(event -> handle(state, event)));
 

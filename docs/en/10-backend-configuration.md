@@ -790,6 +790,28 @@ iboot:
 | `max-result-chars` / `max-result-rows` | Truncation limits before tool results enter the model context |
 | `approval-ttl-seconds` | Validity of a pending write action; expired actions are rejected |
 
+### Skill Library Configuration (A1)
+
+The skill library shares the `iboot.ai.agent.enabled` switch with agent orchestration; when enabled,
+`/api/ai/skills/**` becomes available. Built-in skills ship on the classpath and user skills live in
+`ai_skill`; a single `SKILL.md` only extends the system prompt and never the tool set.
+
+```yaml
+iboot:
+  ai:
+    skill:
+      max-content-bytes: ${IBOOT_AI_SKILL_MAX_CONTENT_BYTES:65536}
+      private-limit: ${IBOOT_AI_SKILL_PRIVATE_LIMIT:20}
+      max-prompt-chars: ${IBOOT_AI_SKILL_MAX_PROMPT_CHARS:32768}
+```
+
+| Configuration | Default | Meaning |
+|---|---|---|
+| `max-content-bytes` | `65536` | UTF-8 byte limit for one SKILL.md |
+| `private-limit` | `20` | Private skills per user |
+| `max-prompt-chars` | `32768` | Total skill-body characters per run |
+
+
 Model endpoints reuse `spring.ai.openai.chat.*`; the AgentScope starter does not create a model bean
 unless `agentscope.model.provider=openai` is set.
 

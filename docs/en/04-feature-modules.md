@@ -956,6 +956,9 @@ blocked by quota.
 | Knowledge-base RAG | PDF/DOCX/TXT/MD upload, parsing, chunking, Embedding, BM25 + kNN + application-layer RRF, citation tracing |
 | RAG permission consistency | RBAC + five-level data scope before retrieval; low-privilege users must not recall unauthorized content |
 | Document parsing | Text PDF/DOCX; scanned OCR (`qwen3.5-ocr`) is pluggable and disabled by default |
+| Agent orchestration | Governed tool allow-list, two-phase write confirmation, run audit and deterministic replay |
+| Knowledge graph | Organization and RBAC graph, multi-hop queries and name resolution |
+| Skill library | Built-in and user skills, two-stage review/publish, four-eyes principle and run-time prompt snapshots |
 | Usage panel | Tokens used today and remaining quota |
 | Cost control | Global 2000 ten-thousand/day, 20 ten-thousand/day per user; Embedding / OCR daily quotas |
 | Observability | Token, first-token latency, error rate, RAG request/empty-result/OCR-page metrics and alerts |
@@ -968,6 +971,9 @@ blocked by quota.
 - **Memory**: Spring AI `MessageWindowChatMemory` + a custom Redis repository; retrieval context is not written to memory;
 - **Knowledge-base storage**: `ai_*` tables in the shared MySQL `iboot` database, ES index `iboot-kb-chunk-v1`, Silo bucket `iboot-ai`;
 - **Retrieval**: BM25 + kNN are queried separately with the same permission filter, fused in the application layer by `1/(60+rank)` (the ES basic license has no native RRF);
+- **Skill library**: built-in skills ship on the classpath and user skills live in `ai_skill`; at run time only
+  the skill body is appended to the system prompt, without registering tools or executing code, and the tool
+  allow-list and write confirmation stay unchanged;
 - **Models**: Bailian `qwen3.8-flash` and `text-embedding-v4`; `base-url` must include `/v1`.
 
 Detailed configuration, APIs and troubleshooting are in [22 AI Workbench Guide](./22-ai-workbench-guide.md).

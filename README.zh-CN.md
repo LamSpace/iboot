@@ -34,7 +34,7 @@
 - **五条 Native 是验收标准，不是口号。** Agent、Cloud、Security、Micro Service、SRE 每条线都写清了「什么算完成」，未达成判据的能力不进入已完成清单，避免把「装过组件」当成「已经具备」。
 - **微服务是真的拆开了。** 八个业务服务、一个网关、一个旁路运维控制台（共十个可部署服务）；DDD 四层、表所有权、Seata AT + TCC、生产方 outbox + RocketMQ 都在真实链路上承载，而不是停留在目录结构。
 - **零信任是默认值。** OAuth2/OIDC + PKCE、服务间 mTLS、SPIFFE 工作负载身份、路径级授权、OPA 集中决策、每服务数据库账号、表/键级最小权限、CA 三阶段轮换与 SVID 自动刷新；本地开发默认开启，可用一个开关回退。
-- **AI 是系统的一等执行单元。** 独立的 `iboot-ai` 服务承载流式对话、混合检索 RAG、受控工具编排与知识图谱；工具调用有白名单、写操作二次确认、运行审计与确定性回放，检索结果继承用户 RBAC 与数据权限。技能库与 MCP 是路线图的下一步。
+- **AI 是系统的一等执行单元。** 独立的 `iboot-ai` 服务承载流式对话、混合检索 RAG、受控工具编排、知识图谱与技能库；工具调用有白名单、写操作二次确认、运行审计与确定性回放，检索结果继承用户 RBAC 与数据权限；技能库提供审核/发布/下架治理与运行期提示词快照。MCP 是路线图的下一步。
 - **工程闭环可验证。** `dev-init.sh` 一条命令拉起本地全栈；全栈回归覆盖契约快照、路径守恒、路由覆盖、TLS/授权、冒烟与权限矩阵；CLI + PAT 打通无浏览器自动化；所有能力契约沉淀在 `openspec/`。
 
 > 这是一个面向技术实践的工程项目，不以生产级产品为交付目标。所有能力以可复现、可验证的工程判据为准，边界与取舍记录在 [ROADMAP](ROADMAP.md)。
@@ -43,7 +43,7 @@
 
 | 能力线 | 已经做到 | 下一步 |
 |---|---|---|
-| **Agent Native** | 流式对话、知识库 RAG（BM25 + kNN + RRF）、受控工具编排、组织/RBAC 知识图谱 | 技能库（SKILL）、MCP 客户端、Agent Graph、跨服务 Agent 化 |
+| **Agent Native** | 流式对话、知识库 RAG（BM25 + kNN + RRF）、受控工具编排、组织/RBAC 知识图谱、技能库（审核/发布/下架与运行快照） | MCP 客户端、Agent Graph、跨服务 Agent 化 |
 | **Cloud Native** | Compose 全量本地环境、共享镜像模板、一键部署脚本 | Helmfile + ACK、HPA、GitOps（Argo CD）、GraalVM Native |
 | **Security Native** | OAuth2/OIDC + PKCE、mTLS/SPIFFE、OPA、每服务凭据、证书轮换、CLI/PAT | Token Exchange（RFC 8693）、多客户端会话、微信小程序身份接入 |
 | **Micro Service Native** | 业务服务拆分、Nacos 发现、Sentinel 治理、Seata AT/TCC、outbox + RocketMQ、消费者驱动契约测试、EventStorming 边界复盘 | 分库分表 |
@@ -100,7 +100,7 @@ iboot-portal ── /iboot/api ──▶ iboot-gateway :8088
 - **文件与检索**：上传、下载、预览、分类；Silo / 本地 / OSS 三种存储实现；Elasticsearch 内容检索。
 - **审批与任务**：Flowable 8 请假审批、审批中心、驳回归档；Quartz 集群任务；备份与恢复演练。
 - **监控与运维**：登录/操作/运行日志、在线会话与强制下线、服务与中间件资源检查、旁路运维控制台。
-- **AI 工作台**：多轮流式对话、知识库 RAG、受控智能体工具、组织与 RBAC 知识图谱、每日配额与 token 观测。
+- **AI 工作台**：多轮流式对话、知识库 RAG、受控智能体工具、组织与 RBAC 知识图谱、技能库、每日配额与 token 观测。
 - **开发者 CLI**：授权码 + PKCE 登录、多 context、只读查询、运维写命令、个人访问令牌（PAT）与 `iboot api` 逃生口。
 - **服务治理**：网关路由级限流、跨服务熔断降级、Nacos 规则源、Sentinel Dashboard、审批 → 通知可靠投递。
 

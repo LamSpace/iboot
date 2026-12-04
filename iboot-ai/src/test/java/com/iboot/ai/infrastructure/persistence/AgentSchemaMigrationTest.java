@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * 智能体 schema 迁移测试。
  *
- * <p>使用 Testcontainers MySQL 8.0.45 验证智能体两张表、关键索引、名称唯一约束，
+ * <p>使用 Testcontainers MySQL 8.0.45 验证智能体两张表、技能表、关键索引与列、名称唯一约束，
  * 以及在同一 schema 上重复执行迁移的幂等性。
  *
  * @author iBoot Team
@@ -90,15 +90,35 @@ class AgentSchemaMigrationTest {
     }
 
     /**
-     * 两张表与关键索引存在。
+     * 三张表、技能索引与运行记录技能列存在。
      */
     @Test
     void createsAgentTablesAndIndexes() {
         assertThat(tableExists("ai_agent")).isTrue();
         assertThat(tableExists("ai_agent_run")).isTrue();
+        assertThat(tableExists("ai_skill")).isTrue();
         assertThat(indexExists("ai_agent", "uk_agent_name")).isTrue();
         assertThat(indexExists("ai_agent_run", "idx_run_user_time")).isTrue();
         assertThat(indexExists("ai_agent_run", "idx_run_pending")).isTrue();
+        assertThat(indexExists("ai_skill", "idx_skill_available")).isTrue();
+        assertThat(indexExists("ai_skill", "idx_skill_owner")).isTrue();
+        assertThat(columnNullable("ai_agent_run", "skill_ids_json")).isTrue();
+    }
+
+    /**
+     * 技能库菜单与管理员授权随迁移写入。
+     */
+    @Test
+    void seedsSkillMenusAndGrants() {
+        Integer menus = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM sys_menu WHERE id BETWEEN 9807 AND 9812 AND deleted = 0", Integer.class);
+        assertThat(menus).isEqualTo(6);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM sys_menu WHERE id = 9807 AND permission = 'ai:skill:use'"
+                        + " AND component = 'ai/SkillLibraryView'", Integer.class)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM sys_role_menu WHERE role_id = 1 AND menu_id BETWEEN 9807 AND 9812",
+                Integer.class)).isEqualTo(6);
     }
 
     /**
@@ -141,6 +161,14 @@ class AgentSchemaMigrationTest {
                 "SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE()"
                         + " AND table_name = ? AND index_name = ?",
                 Integer.class, table, index) > 0;
+    }
+
+    private boolean columnNullable(String table, String column) {
+        String nullable = jdbcTemplate.queryForObject(
+                "SELECT IS_NULLABLE FROM information_schema.columns WHERE table_schema = DATABASE()"
+                        + " AND table_name = ? AND column_name = ?",
+                String.class, table, column);
+        return "YES".equalsIgnoreCase(nullable);
     }
 
     private void insertAgent(Long id, String name) {

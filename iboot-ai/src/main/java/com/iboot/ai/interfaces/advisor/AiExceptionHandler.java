@@ -29,6 +29,7 @@ import com.iboot.ai.application.service.graph.GraphDisabledException;
 import com.iboot.ai.application.service.graph.GraphScopeUnavailableException;
 import com.iboot.ai.application.service.graph.GraphSyncException;
 import com.iboot.ai.application.service.graph.GraphUnavailableException;
+import com.iboot.ai.application.service.skill.SkillException;
 import com.iboot.ai.infrastructure.parsing.DocumentParseException;
 import com.iboot.ai.infrastructure.security.PermissionScopeUnavailableException;
 import org.springframework.http.HttpStatus;
@@ -112,6 +113,18 @@ public class AiExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleAgentExpired(AgentRunExpiredException exception) {
         return ResponseEntity.status(HttpStatus.GONE)
                 .body(Map.of("code", "agent_run_expired", "message", exception.getMessage()));
+    }
+
+    /**
+     * 技能治理异常。
+     *
+     * @param exception 异常
+     * @return 异常自带的状态码与稳定错误码
+     */
+    @ExceptionHandler(SkillException.class)
+    public ResponseEntity<Map<String, Object>> handleSkill(SkillException exception) {
+        return ResponseEntity.status(exception.getStatus())
+                .body(Map.of("code", exception.getCode(), "message", exception.getMessage()));
     }
 
     /**

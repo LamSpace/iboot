@@ -97,7 +97,8 @@ public class AgentChatController {
         });
         emitter.onError(error -> dispose(subscription));
 
-        subscription.set(runService.stream(context, request.agentId(), conversationId, request.content())
+        subscription.set(runService.stream(context, request.agentId(), conversationId, request.content(),
+                        request.skillIds())
                 .subscribe(event -> send(emitter, event),
                         error -> completeWithError(emitter, error),
                         emitter::complete));

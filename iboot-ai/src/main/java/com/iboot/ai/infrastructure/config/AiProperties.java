@@ -51,6 +51,11 @@ public class AiProperties {
     private Agent agent = new Agent();
 
     /**
+     * 技能库配置。
+     */
+    private Skill skill = new Skill();
+
+    /**
      * 配额配置。
      */
     public static class Quota {
@@ -170,6 +175,14 @@ public class AiProperties {
 
     public void setAgent(Agent agent) {
         this.agent = agent;
+    }
+
+    public Skill getSkill() {
+        return skill;
+    }
+
+    public void setSkill(Skill skill) {
+        this.skill = skill;
     }
 
     /**
@@ -305,6 +318,53 @@ public class AiProperties {
 
         public void setApprovalTtlSeconds(long approvalTtlSeconds) {
             this.approvalTtlSeconds = approvalTtlSeconds;
+        }
+    }
+
+    /**
+     * 技能库配置。
+     *
+     * <p>控制单个技能内容大小、每用户私有技能数量与单次运行拼接的技能提示词总长度。
+     */
+    public static class Skill {
+
+        /**
+         * 单个 SKILL.md 的 UTF-8 字节上限，默认 64 KiB。
+         */
+        private int maxContentBytes = 65_536;
+
+        /**
+         * 每个用户的私有技能数量上限，默认 20。
+         */
+        private int privateLimit = 20;
+
+        /**
+         * 单次运行拼接的技能正文总字符上限，默认 32768。
+         */
+        private int maxPromptChars = 32_768;
+
+        public int getMaxContentBytes() {
+            return maxContentBytes;
+        }
+
+        public void setMaxContentBytes(int maxContentBytes) {
+            this.maxContentBytes = maxContentBytes;
+        }
+
+        public int getPrivateLimit() {
+            return privateLimit;
+        }
+
+        public void setPrivateLimit(int privateLimit) {
+            this.privateLimit = privateLimit;
+        }
+
+        public int getMaxPromptChars() {
+            return maxPromptChars;
+        }
+
+        public void setMaxPromptChars(int maxPromptChars) {
+            this.maxPromptChars = maxPromptChars;
         }
     }
 

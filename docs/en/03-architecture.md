@@ -1202,10 +1202,10 @@ iboot-system/
 ```
 iboot-ai/
 ├── src/main/java/com/iboot/ai/
-│   ├── application/             # Chat, quota, knowledge base, agent runs and confirmations, graph sync and queries
-│   ├── domain/                  # Knowledge-base, agent and graph domain models
+│   ├── application/             # Chat, quota, knowledge base, agent runs and confirmations, skill governance, graph sync and queries
+│   ├── domain/                  # Knowledge-base, agent, skill and graph domain models
 │   ├── infrastructure/          # Models, Redis, MySQL, ES, Silo, Neo4j, OCR, tool proxy, authorization, metrics
-│   └── interfaces/              # SSE / RAG / knowledge base / agent / graph controllers, DTOs, exception mapping
+│   └── interfaces/              # SSE / RAG / knowledge base / agent / skill / graph controllers, DTOs, exception mapping
 ├── src/main/resources/
 │   ├── application.yml          # Model, Redis, MySQL, ES, Silo, RAG/OCR configuration
 │   └── (no db/migration)        # Migrations are centralized in iboot-db-init
@@ -1217,7 +1217,9 @@ base uses the `ai_*` tables in the shared `iboot` database, the ES index `iboot-
 Silo bucket `iboot-ai`; the 1.4 graph uses Neo4j (`graph` profile, disabled by default), and
 synchronization reads organization data from the system service with the caller's token. RAG retrieval
 fuses BM25/kNN in the application layer and applies the same permission filter before both retrieval
-paths.
+paths. The skill library lives in `domain/skill`, `application/service/skill` and `infrastructure/skill`:
+at run time only the skill body is appended to the system prompt, built-in skills come from the
+classpath, and user skills are stored in `ai_skill`.
 
 The 1.3 agent orchestration lives in `infrastructure/agent` and `infrastructure/tool`: the runtime
 (AgentScope) exposes only normalized events, tools proxy system-service APIs through `AdminApiClient`
@@ -1255,7 +1257,7 @@ The topology and ports of the 16 Maven modules, plus three external components:
 | `iboot-cli` | — | Developer command-line tool; not deployed with services |
 | `iboot-gateway` | 8088 | Unified entry, routing, CORS, TraceID echo |
 | `iboot-system` | 8080 | Users, roles, menus, departments, posts, dictionaries, configuration, statistics |
-| `iboot-ai` | 8081 | Chat, knowledge-base RAG, agents, knowledge graph |
+| `iboot-ai` | 8081 | Chat, knowledge-base RAG, agents, skill library, knowledge graph |
 | `iboot-file` | 8082 | File upload/download, preview, storage SPI |
 | `iboot-auth` | 8083 | OAuth2 / OIDC authorization server, login / logout / registration |
 | `iboot-notify` | 8084 | Messages, announcements, notification delivery, SSE, content search |

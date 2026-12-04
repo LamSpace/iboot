@@ -50,7 +50,7 @@
 
 | 线 | 定位 | 当前成熟度 |
 |---|---|---|
-| **Agent Native** | AI 是系统的一等执行单元 | 对话、RAG、编排、图谱已落地；技能库、MCP、图编排、知识编译未开始 |
+| **Agent Native** | AI 是系统的一等执行单元 | 对话、RAG、编排、图谱、技能库已落地；MCP、图编排、知识编译未开始 |
 | **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 已就位；K8s/Helm/CI/CD 未开始 |
 | **Security Native** | 每次调用都被验证 | B0–B6 已完成；Token Exchange、多客户端会话未开始 |
 | **Micro Service Native** | 边界由领域模型驱动且可验证 | 拆分与治理已完成；契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘已完成（两条链路，报告 docs/zh/30），两个边界变更单已实施并归档 |
@@ -116,6 +116,7 @@
 | 知识库 RAG | PDF/DOCX/TXT 解析、分块、Embedding、BM25 + kNN + RRF、引用溯源 | `iboot-ai` | [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>) |
 | 智能体编排 | 受控工具调用、写操作二次确认、运行审计与确定性回放 | `iboot-ai` | [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>) |
 | 知识图谱 | 组织与 RBAC 入图、多跳查询与名称解析 | `iboot-ai` | [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>) |
+| 技能库 | 内置与用户技能、两阶段审核发布、四眼原则、运行期提示词快照 | `iboot-ai` | [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>) |
 
 ### 4.3 未完成路线
 
@@ -124,8 +125,7 @@ A6 来自 2026-11-28 对 LLM Wiki 的评估：定位为 RAG 之上的编译层�
 
 | ID | 内容 | 技术 / 约束 | 时机 | 验收判据 |
 |---|---|---|---|---|
-| A1 | 技能库（SKILL） | 内置技能留 classpath，不灌 DB；`ai_skill` 表存用户内容（GLOBAL/PRIVATE + owner + 状态）；v1 只收单文件 SKILL.md 纯文本；单步状态机 DRAFT → PENDING → APPROVED/REJECTED → PUBLISHED → SUSPENDED，不用 Flowable；四眼原则服务端强制；权限码 `ai:skill:use/create/publish/review/manage`；私有技能数量上限 | 下一步 | 提交者用自己的 token 调 `/skills/{id}/review` 被拒且状态不变；无 `ai:skill:review` 返回 403；第二账号审核通过 → PUBLISHED 且审计记录审核人；原作者编辑回到 PENDING 并立即从他人技能集消失；管理员下架立即消失 |
-| A2 | MCP 客户端 | `McpAgentToolAdapter implements AgentTool`；MCP 服务自报 readOnlyHint 不可信，默认按写操作，由管理员显式放行；连接池 + 健康检查；动态 provider；工具名加 `mcp__<server>__<tool>` 前缀；只开 HTTP/SSE，禁用 stdio；地址白名单防 SSRF | 下一步（A1 后） | MCP 工具不能绕过 AgentTool 权限与二次确认；MCP 服务宕机不影响普通对话；工具名不冲突；依赖树只有一个 MCP SDK 版本；工具 schema 计入 token 配额 |
+| A2 | MCP 客户端 | `McpAgentToolAdapter implements AgentTool`；MCP 服务自报 readOnlyHint 不可信，默认按写操作，由管理员显式放行；连接池 + 健康检查；动态 provider；工具名加 `mcp__<server>__<tool>` 前缀；只开 HTTP/SSE，禁用 stdio；地址白名单防 SSRF | 下一步 | MCP 工具不能绕过 AgentTool 权限与二次确认；MCP 服务宕机不影响普通对话；工具名不冲突；依赖树只有一个 MCP SDK 版本；工具 schema 计入 token 配额 |
 | A3 | Agent Graph 编排 | 先 spike 选运行时：AgentScope Java 2.0.1 或轻量图执行器；不引入 Spring AI Alibaba；状态持久化；可重试 | 后续 | 多步流程可暂停/恢复；状态持久化；确定性回放仍成立；失败节点可重试 |
 | A4 | 跨服务 Agent 化 | 服务暴露受控 REST，`iboot-ai` 包成 `AgentTool`；不预留 MCP 端点；身份与权限校验留在各服务内部；工具白名单只在 `iboot-ai` 收口；工具端点只在集群内可达，不进网关外部路由 | 后续 | 审批/任务可声明式调用 Agent；身份与权限在拥有方服务内校验；网关外部路由不暴露工具端点 |
 | A5 | Agent Runtime 契约 | 仅在出现第二种运行时后抽取；不做单实现的过度抽象 | 触发条件 | 契约测试覆盖 execute/cancel/status；两种运行时行为一致 |

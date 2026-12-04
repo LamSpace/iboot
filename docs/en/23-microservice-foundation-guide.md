@@ -1442,7 +1442,7 @@ Two things worth remembering:
 
 ### 11.12 Same-Database Table-Level Read-Only Contract
 
-All services share the `iboot` database. System-domain tables are read-only for five services, and the
+All services share the `iboot` database. System-domain tables are read-only for six services, and the
 system service itself reads the audit tables owned by the monitoring service. This relationship is an
 **accepted long-term mode**, not temporary debt to be eliminated, because:
 
@@ -1483,6 +1483,11 @@ list remains an SQL contract; the grant layer only enforces the write boundary.
 | | `sys_dict_data` | `dict_type`, `dict_value`, `dict_label`, `deleted` | Label resolution |
 | | `sys_user` | `id`, `username`, `nickname`, `email`, `phone`, `create_time`, `deleted` | Recipients and channel addresses |
 | `iboot-workflow` | `sys_user` | `id`, `status`, `username`, `nickname`, `deleted` | Approver validation and name display |
+| `iboot-ai` | `sys_user` | `id`, `status`, `deleted` | Check whether a valid reviewer other than the submitter exists |
+| | `sys_user_role` | `user_id`, `role_id` | User-to-role association |
+| | `sys_role` | `id`, `status`, `deleted` | Valid roles |
+| | `sys_role_menu` | `role_id`, `menu_id` | Role-to-permission association |
+| | `sys_menu` | `permission`, `status`, `deleted` | Identify holders of `ai:skill:review` |
 | `iboot-system` | `sys_login_log`, `sys_operate_log` (logical table; four shards + legacy) | All columns needed for lists and counts (read-only) | dashboard and statistics aggregation |
 
 #### 11.12.3 Write Exceptions
@@ -1503,8 +1508,8 @@ grep -rn "UPDATE sys_user\|INSERT INTO sys_user\|DELETE FROM sys_user" --include
 # Structural changes are allowed only in db-init migrations
 grep -rn "CREATE TABLE\|ALTER TABLE" --include=*.sql iboot-*/src/main/resources | grep -v iboot-db-init || echo "No unauthorized DDL"
 
-# Column changes: when changing a consumed column, run the five services' unit tests first
-mvn -pl iboot-file,iboot-job,iboot-monitor,iboot-notify,iboot-workflow test
+# Column changes: when changing a consumed column, run the six services' unit tests first
+mvn -pl iboot-file,iboot-job,iboot-monitor,iboot-notify,iboot-workflow,iboot-ai test
 ```
 
 ## 12. Three Regression Scripts Specific to the Split

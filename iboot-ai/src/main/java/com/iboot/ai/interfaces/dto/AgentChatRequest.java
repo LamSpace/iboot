@@ -19,16 +19,20 @@ package com.iboot.ai.interfaces.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.List;
+
 /**
  * 智能体对话请求。
  *
  * @param agentId        智能体 ID
  * @param conversationId 会话 ID，可为空；为空时由服务端生成
  * @param content        用户消息
+ * @param skillIds       本次运行选择的技能标识，可为空；为空时行为与旧请求一致
  * @author iBoot Team
  * @since 1.0.0
  */
 public record AgentChatRequest(@NotNull Long agentId,
                                String conversationId,
-                               @NotBlank String content) {
+                               @NotBlank String content,
+                               List<String> skillIds) {
 }

@@ -19,6 +19,8 @@ package com.iboot.ai.application.service.agent;
 import com.iboot.ai.application.service.QuotaService;
 import com.iboot.ai.application.service.graph.GraphQueryService;
 import com.iboot.ai.application.service.graph.GraphRows;
+import com.iboot.ai.application.service.skill.SkillApplicationService;
+import com.iboot.ai.application.service.skill.SkillPromptRenderer;
 import com.iboot.ai.domain.agent.AgentContext;
 import com.iboot.ai.domain.agent.AgentDefinition;
 import com.iboot.ai.domain.agent.AgentRuntimeEvent;
@@ -168,13 +170,14 @@ class AgentEvaluationCloudTest {
         when(repository.findEnabledAgent(AGENT_ID)).thenReturn(Optional.of(definition()));
         when(repository.insertRun(AGENT_ID, USER_ID, "eval")).thenReturn(RUN_ID);
 
-        AgentScopeRuntime runtime = new AgentScopeRuntime(registry, properties,
+        AgentScopeRuntime runtime = new AgentScopeRuntime(registry, properties, new SkillPromptRenderer(),
                 System.getenv().getOrDefault("DASHSCOPE_BASE_URL",
                         "https://dashscope.aliyuncs.com/compatible-mode").replaceAll("/+$", "") + "/v1",
                 System.getenv("DASHSCOPE_CHAT_API_KEY"),
                 System.getenv().getOrDefault("IBOOT_AI_CHAT_MODEL", "qwen3.8-flash"));
         AgentRunService service = new AgentRunService(runtime, repository, registry, mock(QuotaService.class),
-                new AiMetrics(new SimpleMeterRegistry(), "test-model"), properties);
+                new AiMetrics(new SimpleMeterRegistry(), "test-model"), properties,
+                mock(SkillApplicationService.class));
 
         List<String> selected = new CopyOnWriteArrayList<>();
         List<AgentRunEvent> events = service
