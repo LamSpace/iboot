@@ -34,7 +34,7 @@ Not just another admin panel: on a working management platform, it turns service
 - **The five Natives are acceptance criteria, not slogans.** Agent, Cloud, Security, Micro Service and SRE each define what "done" means. A capability that has not met its criteria does not enter the completed list — installing a component is not the same as having the capability.
 - **The microservices are actually split.** Eight independently deployable business services, a gateway and a side-channel operations console — ten deployable services in total. DDD layers, table ownership, Seata AT + TCC, and a producer-side outbox with RocketMQ run on real request paths, not just in the directory tree.
 - **Zero trust is the default.** OAuth2/OIDC + PKCE, service-to-service mTLS, SPIFFE workload identity, path-level authorization, centralized OPA decisions, per-service database accounts, table/key-level least privilege, three-phase CA rotation and automatic SVID refresh. It is on by default in local development and can be rolled back with a single switch.
-- **AI is a first-class execution unit.** A dedicated `iboot-ai` service provides streaming chat, hybrid-retrieval RAG, governed tool orchestration, a knowledge graph and a skill library. Tool calls are allow-listed, writes require confirmation, runs are audited and deterministically replayable, and retrieval inherits the caller's RBAC and data scope; skills have review/publish/suspend governance and run-time prompt snapshots. MCP is the next roadmap item.
+- **AI is a first-class execution unit.** A dedicated `iboot-ai` service provides streaming chat, hybrid-retrieval RAG, governed tool orchestration, a knowledge graph and a skill library. Tool calls are allow-listed, writes require confirmation, runs are audited and deterministically replayable, and retrieval inherits the caller's RBAC and data scope; skills have review/publish/suspend governance and run-time prompt snapshots; the MCP client adds governed external tools that default to writes and require confirmation.
 - **The engineering loop is verifiable.** `dev-init.sh` brings up the whole local stack with one command. Full-stack regression covers contract snapshots, path conservation, route coverage, TLS/authorization, smoke tests and a permission matrix. A CLI plus personal access tokens enable browserless automation. Every capability contract is recorded under `openspec/`.
 
 > This is a hands-on engineering project, not a production product. Its capabilities target reproducible, verifiable engineering criteria; boundaries and trade-offs are recorded in the [ROADMAP](ROADMAP.md).
@@ -43,7 +43,7 @@ Not just another admin panel: on a working management platform, it turns service
 
 | Capability line | Already in place | Next |
 |---|---|---|
-| **Agent Native** | Streaming chat, knowledge-base RAG (BM25 + kNN + RRF), governed tool orchestration, organization/RBAC knowledge graph, skill library (review/publish/suspend with run snapshots) | MCP client, Agent Graph, cross-service agentification |
+| **Agent Native** | Streaming chat, knowledge-base RAG (BM25 + kNN + RRF), governed tool orchestration, organization/RBAC knowledge graph, skill library (review/publish/suspend with run snapshots), MCP client (tool discovery, allow-list and write confirmation) | Agent Graph, cross-service agentification |
 | **Cloud Native** | Full local Compose environment, shared image template, one-command deployment | Helmfile + ACK, HPA, GitOps (Argo CD), GraalVM Native |
 | **Security Native** | OAuth2/OIDC + PKCE, mTLS/SPIFFE, OPA, per-service credentials, certificate rotation, CLI/PAT | Token Exchange (RFC 8693), multi-client sessions, WeChat Mini Program identity |
 | **Micro Service Native** | Business-service split, Nacos discovery, Sentinel governance, Seata AT/TCC, outbox + RocketMQ, consumer-driven contract tests, EventStorming boundary review | Sharding |
@@ -100,7 +100,7 @@ The full version matrix and selection rationale are in [docs/02](docs/en/02-tech
 - **Files and search**: upload, download, preview, categorization; Silo / local / OSS storage strategies; Elasticsearch content search.
 - **Approvals and jobs**: Flowable 8 leave approval, approval center, rejection and archiving; Quartz clustered jobs; backup and restore drills.
 - **Monitoring and operations**: login/operation/runtime logs, online sessions and forced logout, service and middleware resource checks, side-channel operations console.
-- **AI workbench**: multi-turn streaming chat, knowledge-base RAG, governed agent tools, organization/RBAC knowledge graph, skill library, daily quotas and token visibility.
+- **AI workbench**: multi-turn streaming chat, knowledge-base RAG, governed agent tools, organization/RBAC knowledge graph, skill library, MCP client, daily quotas and token visibility.
 - **Developer CLI**: authorization-code + PKCE login, multiple contexts, read-only queries, operational write commands, personal access tokens (PAT) and the `iboot api` escape hatch.
 - **Service governance**: route-level rate limiting at the gateway, cross-service circuit breaking and degradation, Nacos as the rule source, Sentinel dashboard, reliable approval-to-notification delivery.
 

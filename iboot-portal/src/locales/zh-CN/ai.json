@@ -166,5 +166,48 @@
       "PUBLISHED": "已发布",
       "SUSPENDED": "已下架"
     }
+  },
+  "mcp": {
+    "title": "MCP 服务",
+    "create": "新建服务",
+    "edit": "编辑",
+    "delete": "删除",
+    "refresh": "刷新",
+    "refreshTools": "刷新工具",
+    "save": "保存",
+    "cancel": "取消",
+    "name": "名称",
+    "nameHint": "小写字母、数字、下划线或短横线，最多 32 位",
+    "url": "地址",
+    "transport": "传输方式",
+    "transportValues": {
+      "SSE": "SSE",
+      "STREAMABLE_HTTP": "Streamable HTTP"
+    },
+    "enabled": "启用",
+    "disabled": "停用",
+    "headers": "请求头",
+    "headersHint": "JSON 对象，例如 {\"X-Tenant\":\"demo\"}；禁止写入认证令牌",
+    "headersInvalid": "请求头必须是 JSON 对象",
+    "authHeader": "认证头名称",
+    "authEnvVar": "认证环境变量",
+    "authHint": "令牌不落库；服务进程需设置该环境变量，缺失时刷新失败",
+    "authPrefix": "认证前缀",
+    "timeout": "调用超时（秒）",
+    "allowedTools": "允许工具",
+    "allowedHint": "选择允许暴露给智能体的工具",
+    "readOnlyTools": "只读工具",
+    "readOnlyHint": "只读工具必须是允许工具的子集；未勾选的一律按写操作处理",
+    "tools": "工具快照",
+    "toolCount": "工具数",
+    "lastCheck": "最近检查",
+    "lastError": "最近错误",
+    "actions": "操作",
+    "selectToolsFirst": "先保存并刷新以发现工具",
+    "saved": "已保存",
+    "deleted": "已删除",
+    "refreshed": "已刷新",
+    "error": "操作失败，请稍后重试",
+    "deleteConfirm": "确认删除 MCP 服务「{name}」？相关工具将立即从智能体中移除。"
   }
 }

@@ -23,8 +23,8 @@ engineering capabilities with acceptance criteria, one by one.
   Nacos, RocketMQ, Kafka, Seata, Flowable, Neo4j.
 - **Security baseline**: OAuth2/OIDC + PKCE, service-to-service mTLS, SPIFFE, OPA, per-service
   database accounts, three-phase CA rotation and automatic SVID refresh.
-- **Current focus**: the Security Native B0–B6 baseline is complete; Agent Native (skill library/MCP)
-  and Cloud Native (Helm/ACK) are next.
+- **Current focus**: the Security Native B0–B6 baseline is complete; the Agent Native skill library and MCP client are complete;
+  Cloud Native (Helm/ACK), Agent Graph and knowledge compilation are next.
 
 > The project is not a production-grade product. It pursues reproducible, verifiable engineering
 > criteria; capability boundaries, trigger conditions and trade-offs are recorded in
@@ -34,7 +34,7 @@ engineering capabilities with acceptance criteria, one by one.
 
 | Capability line | Definition in this project | Current maturity | Next |
 |---|---|---|---|
-| **Agent Native** | AI is a first-class execution unit of the system, not an add-on | Chat, RAG, governed tool orchestration, the knowledge graph and the skill library are in place | MCP client, Agent Graph |
+| **Agent Native** | AI is a first-class execution unit of the system, not an add-on | Chat, RAG, governed tool orchestration, the knowledge graph, the skill library and the MCP client are in place | Agent Graph |
 | **Cloud Native** | The runtime environment is defined by declarative configuration, reproducible and auditable | The full local Compose environment is in place | Helmfile + ACK, HPA, Argo CD, GraalVM Native |
 | **Security Native** | Every call is verified; being on the internal network grants no trust | OAuth2/OIDC, mTLS/SPIFFE, OPA and certificate rotation are complete | Token Exchange, multi-client sessions, WeChat Mini Program identity |
 | **Micro Service Native** | Service boundaries are driven by the domain model, and boundary quality is verifiable | The split, governance, Seata AT/TCC, outbox, contract tests and the EventStorming boundary review are complete; audit-log sharding (M3b-2) is implemented and passed the maintenance-window/rollback rehearsal | Shard expansion and legacy cleanup |
@@ -59,7 +59,7 @@ no parallel stack is built just for practice.
   service and middleware resource checks, and a side-channel operations console.
 - **AI workbench**: multi-turn streaming chat, knowledge-base RAG (BM25 + kNN + RRF), governed agent
   tools, an organization/RBAC knowledge graph, a skill library (review/publish/suspend with run-time
-  snapshots), daily quotas and token observability.
+  snapshots), a governed MCP client, daily quotas and token observability.
 - **Developer CLI**: authorization code + PKCE login, multiple contexts, read-only queries, operational
   write commands, personal access tokens (PAT) and the `iboot api` escape hatch.
 

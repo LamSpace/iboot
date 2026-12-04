@@ -959,6 +959,7 @@ blocked by quota.
 | Agent orchestration | Governed tool allow-list, two-phase write confirmation, run audit and deterministic replay |
 | Knowledge graph | Organization and RBAC graph, multi-hop queries and name resolution |
 | Skill library | Built-in and user skills, two-stage review/publish, four-eyes principle and run-time prompt snapshots |
+| MCP client | External MCP server registry, dynamic tool discovery, default-write confirmation and fault isolation |
 | Usage panel | Tokens used today and remaining quota |
 | Cost control | Global 2000 ten-thousand/day, 20 ten-thousand/day per user; Embedding / OCR daily quotas |
 | Observability | Token, first-token latency, error rate, RAG request/empty-result/OCR-page metrics and alerts |
@@ -974,6 +975,9 @@ blocked by quota.
 - **Skill library**: built-in skills ship on the classpath and user skills live in `ai_skill`; at run time only
   the skill body is appended to the system prompt, without registering tools or executing code, and the tool
   allow-list and write confirmation stay unchanged;
+- **MCP client**: connects only to administrator-registered HTTP(S) servers, discovers tools and registers
+  them as `mcp__<server>__<tool>`; a server's read-only claim is ignored, tools default to write confirmation,
+  and a failed server never affects local tools or ordinary chat;
 - **Models**: Bailian `qwen3.8-flash` and `text-embedding-v4`; `base-url` must include `/v1`.
 
 Detailed configuration, APIs and troubleshooting are in [22 AI Workbench Guide](./22-ai-workbench-guide.md).
