@@ -237,7 +237,9 @@ sentinel-dashboard ──> 旁路，规则经 Nacos 下发；停控制台不影�
 
 ## 内部 TLS 与 mTLS（B2 / B5.1 / B5.2 / B5.3）
 
-- 业务服务与网关挂载 `./certs/runtime:/certs:ro`，通过 `IBOOT_TLS_CERT_DIR=/certs`
+- 业务服务与网关把 `truststore.p12`、`ca/rootCA.pem` 与 `services/` 分别只读挂载到
+  `/certs` 对应路径（不整体挂载 `/certs`，否则 Docker 无法在只读父挂载下创建
+  `/certs/client.p12` 等单文件挂载点），通过 `IBOOT_TLS_CERT_DIR=/certs`
   使用 `server.ssl`；每个服务再通过 `IBOOT_TLS_CERT_FILE` / `IBOOT_TLS_KEY_FILE`
   加载 `services/<服务名>.pem` 的独立证书。`JAVA_TOOL_OPTIONS` 注入 PKCS12 信任库。
 - 服务端口设置 `server.ssl.client-auth=need`，只接受本地 CA 签发的客户端证书；

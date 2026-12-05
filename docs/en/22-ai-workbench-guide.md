@@ -454,7 +454,7 @@ Streaming events:
 
 | Event | Data |
 |---|---|
-| `meta` | `{runId, conversationId, agentId}` |
+| `meta` | `{runId, conversationId, agentId, skills}`; `skills` is the `{skillId, name}` array fixed for this run |
 | `step` | `{seq, tool}` |
 | `tool_result` | `{seq, tool, state}` |
 | `pending_approval` | `{runId, tool, argsDigest}` |
@@ -781,6 +781,11 @@ curl -N https://localhost:8081/api/ai/agent/chat/stream \
 Without `skillIds` the request behaves exactly as before. If any selected skill is suspended, private
 to someone else, or missing, the request is rejected without creating a run record or calling the model.
 `ai_agent_run.skill_ids_json` stores the skills actually used by the run.
+
+The agent page offers a multi-select "Select skills" control above the input. At run start the server
+fixes the selected skills into a snapshot, the `meta` event returns `skills`, and the chat shows an
+"Applied skills" row below the answer. Skills only modify the system prompt; tool calls still appear as
+`step` / `tool_result`, and write operations still require confirmation.
 
 ### 14.5 Configuration and Error Codes
 
