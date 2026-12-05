@@ -59,14 +59,14 @@
     </el-table>
 
     <el-dialog v-model="dialogVisible" :title="form.id ? t('ai.skill.edit') : t('ai.skill.create')" width="680px">
-      <el-form :model="form" label-width="100px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item :label="t('ai.skill.visibility')">
           <el-select v-model="form.visibility" :disabled="!!form.id">
             <el-option value="PRIVATE" :label="t('ai.skill.visibilityValues.PRIVATE')" />
             <el-option value="GLOBAL" :label="t('ai.skill.visibilityValues.GLOBAL')" />
           </el-select>
         </el-form-item>
-        <el-form-item :label="t('ai.skill.content')" required>
+        <el-form-item :label="t('ai.skill.content')" prop="content" required>
           <el-input v-model="form.content" type="textarea" :rows="14" :placeholder="contentPlaceholder" />
           <p class="skill-library__hint">{{ t("ai.skill.contentHint") }}</p>
         </el-form-item>
@@ -80,9 +80,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import { useUserStore } from "../../stores/user";
 import {
   createSkill,
@@ -137,6 +137,12 @@ const form = reactive({
   visibility: "PRIVATE" as SkillVisibility,
   content: "",
 });
+const formRef = ref<FormInstance>();
+const rules: FormRules = {
+  content: [
+    { required: true, whitespace: true, message: t("ai.skill.contentRequired"), trigger: "blur" },
+  ],
+};
 
 onMounted(load);
 
@@ -164,6 +170,7 @@ function openCreate(): void {
   form.visibility = "PRIVATE";
   form.content = "";
   dialogVisible.value = true;
+  nextTick(() => formRef.value?.clearValidate());
 }
 
 function openEdit(row: Skill): void {
@@ -171,11 +178,13 @@ function openEdit(row: Skill): void {
   form.visibility = row.visibility;
   form.content = row.content;
   dialogVisible.value = true;
+  nextTick(() => formRef.value?.clearValidate());
 }
 
 async function save(): Promise<void> {
-  if (!form.content.trim()) {
-    ElMessage.warning(t("ai.skill.contentHint"));
+  try {
+    await formRef.value?.validate();
+  } catch {
     return;
   }
   saving.value = true;

@@ -22,7 +22,13 @@ export interface AiCitation {
 }
 
 export type AiStreamEvent =
-  | { type: "meta"; conversationId: string; runId?: number; agentId?: number }
+  | {
+      type: "meta";
+      conversationId: string;
+      runId?: number;
+      agentId?: number;
+      skills?: { skillId: string; name: string }[];
+    }
   | { type: "citations"; items: AiCitation[] }
   | { type: "step"; seq: number; tool: string }
   | { type: "tool_result"; seq: number; tool: string; state: string }
@@ -136,6 +142,7 @@ function parseBlock(block: string, onEvent: (event: AiStreamEvent) => void): voi
         conversationId: data.conversationId,
         runId: data.runId,
         agentId: data.agentId,
+        skills: Array.isArray(data.skills) ? data.skills : undefined,
       });
       break;
     case "step":

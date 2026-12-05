@@ -16,7 +16,10 @@
 
 package com.iboot.ai.application.service.agent;
 
+import com.iboot.ai.domain.skill.SkillSnapshot;
+
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -37,13 +40,17 @@ public record AgentRunEvent(String name, Map<String, Object> data) {
      * @param runId          运行 ID
      * @param conversationId 会话 ID
      * @param agentId        智能体 ID
+     * @param skills         本次运行固定的技能快照，没有选择技能时为空列表
      * @return 事件
      */
-    public static AgentRunEvent meta(long runId, String conversationId, long agentId) {
+    public static AgentRunEvent meta(long runId, String conversationId, long agentId, List<SkillSnapshot> skills) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("runId", runId);
         data.put("conversationId", conversationId);
         data.put("agentId", agentId);
+        data.put("skills", skills.stream()
+                .map(skill -> Map.of("skillId", skill.skillId(), "name", skill.name()))
+                .toList());
         return new AgentRunEvent("meta", data);
     }
 

@@ -159,7 +159,7 @@ public class AgentRunService {
         AgentContext runContext = new AgentContext(context.userId(), context.bearerToken(), context.permissions(),
                 runId, null, state.pending::set);
 
-        Flux<AgentRunEvent> body = Flux.just(AgentRunEvent.meta(runId, conversationId, agentId))
+        Flux<AgentRunEvent> body = Flux.just(AgentRunEvent.meta(runId, conversationId, agentId, skills))
                 .concatWith(runtime.stream(runContext, runAgent, message)
                         .takeUntil(event -> state.pending.get() != null)
                         .concatMap(event -> handle(state, event)));

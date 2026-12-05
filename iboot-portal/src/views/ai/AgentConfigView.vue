@@ -36,14 +36,14 @@
 
     <el-dialog v-model="dialogVisible" :title="form.id ? t('ai.agentConfig.edit') : t('ai.agentConfig.create')"
                width="560px">
-      <el-form :model="form" label-width="96px">
-        <el-form-item :label="t('ai.agentConfig.name')" required>
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="96px">
+        <el-form-item :label="t('ai.agentConfig.name')" prop="name" required>
           <el-input v-model="form.name" />
         </el-form-item>
         <el-form-item :label="t('ai.agentConfig.description')">
           <el-input v-model="form.description" />
         </el-form-item>
-        <el-form-item :label="t('ai.agentConfig.systemPrompt')" required>
+        <el-form-item :label="t('ai.agentConfig.systemPrompt')" prop="systemPrompt" required>
           <el-input v-model="form.systemPrompt" type="textarea" :rows="4" />
         </el-form-item>
         <el-form-item :label="t('ai.agentConfig.model')">
@@ -74,9 +74,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
+import { nextTick, onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import {
   createAgent,
   deleteAgent,
@@ -104,6 +104,12 @@ const form = reactive({
   toolAllowlist: [] as string[],
   enabled: true,
 });
+const formRef = ref<FormInstance>();
+
+const rules: FormRules = {
+  name: [{ required: true, message: t("ai.agentConfig.nameRequired"), trigger: "blur" }],
+  systemPrompt: [{ required: true, message: t("ai.agentConfig.systemPromptRequired"), trigger: "blur" }],
+};
 
 onMounted(load);
 
@@ -129,6 +135,7 @@ function openCreate(): void {
     enabled: true,
   });
   dialogVisible.value = true;
+  nextTick(() => formRef.value?.clearValidate());
 }
 
 function openEdit(row: AgentConfig): void {
@@ -142,9 +149,15 @@ function openEdit(row: AgentConfig): void {
     enabled: row.enabled,
   });
   dialogVisible.value = true;
+  nextTick(() => formRef.value?.clearValidate());
 }
 
 async function save(): Promise<void> {
+  try {
+    await formRef.value?.validate();
+  } catch {
+    return;
+  }
   saving.value = true;
   try {
     const payload = {

@@ -84,7 +84,8 @@
     "confirmResult": "确认结果：{status}",
     "executed": "操作已执行",
     "rejected": "已拒绝执行",
-    "notCompleted": "操作未完成"
+    "notCompleted": "操作未完成",
+    "appliedSkills": "已应用技能："
   },
   "agentConfig": {
     "title": "智能体管理",
@@ -106,7 +107,9 @@
     "cancel": "取消",
     "saved": "已保存",
     "error": "操作失败，请稍后重试",
-    "deleteConfirm": "确认删除智能体「{name}」？"
+    "deleteConfirm": "确认删除智能体「{name}」？",
+    "nameRequired": "请输入智能体名称",
+    "systemPromptRequired": "请输入系统提示词"
   },
   "skill": {
     "title": "技能库",
@@ -137,6 +140,7 @@
     "reviewCommentPlaceholder": "可填写通过或驳回的原因",
     "reviewerUnavailable": "需要至少一名其他审核人，当前无法提交",
     "deleteConfirm": "确认删除技能「{name}」？",
+    "contentRequired": "请输入 SKILL.md 内容",
     "submitConfirm": "确认提交技能「{name}」审核？",
     "publishConfirm": "确认发布技能「{name}」？",
     "suspendConfirm": "确认下架技能「{name}」？下架后所有用户立即无法使用。",
@@ -208,6 +212,10 @@
     "deleted": "已删除",
     "refreshed": "已刷新",
     "error": "操作失败，请稍后重试",
-    "deleteConfirm": "确认删除 MCP 服务「{name}」？相关工具将立即从智能体中移除。"
+    "deleteConfirm": "确认删除 MCP 服务「{name}」？相关工具将立即从智能体中移除。",
+    "nameRequired": "请输入 MCP 服务名称",
+    "urlRequired": "请输入 MCP 服务地址",
+    "urlInvalid": "地址必须以 http:// 或 https:// 开头",
+    "transportRequired": "请选择传输方式"
   }
 }

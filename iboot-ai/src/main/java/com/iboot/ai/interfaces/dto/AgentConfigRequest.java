@@ -33,10 +33,10 @@ import java.util.List;
  * @author iBoot Team
  * @since 1.0.0
  */
-public record AgentConfigRequest(@NotBlank String name,
+public record AgentConfigRequest(@NotBlank(message = "智能体名称不能为空") String name,
                                  String description,
-                                 @NotBlank String systemPrompt,
+                                 @NotBlank(message = "系统提示词不能为空") String systemPrompt,
                                  String model,
-                                 @NotNull List<String> toolAllowlist,
+                                 @NotNull(message = "工具白名单不能为空") List<String> toolAllowlist,
                                  boolean enabled) {
 }

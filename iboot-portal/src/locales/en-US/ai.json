@@ -84,7 +84,8 @@
     "confirmResult": "Result: {status}",
     "executed": "Action completed",
     "rejected": "Action rejected",
-    "notCompleted": "Action not completed"
+    "notCompleted": "Action not completed",
+    "appliedSkills": "Applied skills:"
   },
   "agentConfig": {
     "title": "Agent Management",
@@ -106,7 +107,9 @@
     "cancel": "Cancel",
     "saved": "Saved",
     "error": "Operation failed, please try again",
-    "deleteConfirm": "Delete agent \"{name}\"?"
+    "deleteConfirm": "Delete agent \"{name}\"?",
+    "nameRequired": "Enter an agent name",
+    "systemPromptRequired": "Enter a system prompt"
   },
   "skill": {
     "title": "Skill Library",
@@ -137,6 +140,7 @@
     "reviewCommentPlaceholder": "Optional reason for approval or rejection",
     "reviewerUnavailable": "At least one other reviewer is required; submission is unavailable",
     "deleteConfirm": "Delete skill \"{name}\"?",
+    "contentRequired": "Enter the SKILL.md content",
     "submitConfirm": "Submit skill \"{name}\" for review?",
     "publishConfirm": "Publish skill \"{name}\"?",
     "suspendConfirm": "Suspend skill \"{name}\"? All users lose access immediately.",
@@ -208,6 +212,10 @@
     "deleted": "Deleted",
     "refreshed": "Refreshed",
     "error": "Operation failed, please try again",
-    "deleteConfirm": "Delete MCP server \"{name}\"? Its tools are removed from agents immediately."
+    "deleteConfirm": "Delete MCP server \"{name}\"? Its tools are removed from agents immediately.",
+    "nameRequired": "Enter an MCP server name",
+    "urlRequired": "Enter the MCP server URL",
+    "urlInvalid": "The URL must start with http:// or https://",
+    "transportRequired": "Select a transport"
   }
 }

@@ -48,14 +48,14 @@
     </el-table>
 
     <el-dialog v-model="dialogVisible" :title="form.id ? t('ai.mcp.edit') : t('ai.mcp.create')" width="720px">
-      <el-form :model="form" label-width="120px">
-        <el-form-item :label="t('ai.mcp.name')" required>
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
+        <el-form-item :label="t('ai.mcp.name')" prop="name" required>
           <el-input v-model="form.name" :placeholder="t('ai.mcp.nameHint')" />
         </el-form-item>
-        <el-form-item :label="t('ai.mcp.url')" required>
+        <el-form-item :label="t('ai.mcp.url')" prop="url" required>
           <el-input v-model="form.url" placeholder="https://example.com/sse" />
         </el-form-item>
-        <el-form-item :label="t('ai.mcp.transport')" required>
+        <el-form-item :label="t('ai.mcp.transport')" prop="transport" required>
           <el-select v-model="form.transport">
             <el-option value="SSE" :label="t('ai.mcp.transportValues.SSE')" />
             <el-option value="STREAMABLE_HTTP" :label="t('ai.mcp.transportValues.STREAMABLE_HTTP')" />
@@ -103,9 +103,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { ElMessage, ElMessageBox } from "element-plus";
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from "element-plus";
 import { useUserStore } from "../../stores/user";
 import {
   createMcpServer,
@@ -128,7 +128,17 @@ const loading = ref(false);
 const saving = ref(false);
 const toggling = ref<number>();
 const dialogVisible = ref(false);
+const formRef = ref<FormInstance>();
 const toolPlaceholder = computed(() => (form.tools.length ? t("ai.mcp.allowedHint") : t("ai.mcp.selectToolsFirst")));
+
+const rules: FormRules = {
+  name: [{ required: true, whitespace: true, message: t("ai.mcp.nameRequired"), trigger: "blur" }],
+  url: [
+    { required: true, whitespace: true, message: t("ai.mcp.urlRequired"), trigger: "blur" },
+    { pattern: /^https?:\/\//i, message: t("ai.mcp.urlInvalid"), trigger: "blur" },
+  ],
+  transport: [{ required: true, message: t("ai.mcp.transportRequired"), trigger: "change" }],
+};
 
 const form = reactive({
   id: 0,
@@ -176,6 +186,7 @@ function openCreate(): void {
     tools: [],
   });
   dialogVisible.value = true;
+  nextTick(() => formRef.value?.clearValidate());
 }
 
 function openEdit(row: McpServer): void {
@@ -195,9 +206,15 @@ function openEdit(row: McpServer): void {
     tools: [...row.tools],
   });
   dialogVisible.value = true;
+  nextTick(() => formRef.value?.clearValidate());
 }
 
 async function save(): Promise<void> {
+  try {
+    await formRef.value?.validate();
+  } catch {
+    return;
+  }
   let headers: Record<string, string>;
   try {
     const parsed = JSON.parse(form.headersText || "{}");

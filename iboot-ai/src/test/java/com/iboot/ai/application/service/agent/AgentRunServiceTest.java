@@ -320,6 +320,10 @@ class AgentRunServiceTest {
         assertThat(out).extracting(AgentRunEvent::name).containsExactly("meta", "done");
         assertThat(captured.get().skills()).extracting(com.iboot.ai.domain.skill.SkillSnapshot::skillId)
                 .containsExactly(skillId);
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> metaSkills = (List<Map<String, Object>>) out.getFirst().data().get("skills");
+        assertThat(metaSkills).extracting(map -> map.get("skillId")).containsExactly(skillId);
+        assertThat(metaSkills).extracting(map -> map.get("name")).containsExactly("用户目录");
         verify(repository).insertRun(AGENT_ID, USER_ID, CONVERSATION, "[\"" + skillId + "\"]");
     }
 
