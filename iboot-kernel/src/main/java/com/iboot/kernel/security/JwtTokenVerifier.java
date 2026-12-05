@@ -27,6 +27,7 @@ import io.jsonwebtoken.security.Keys;
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.util.Set;
 
 /**
  * 令牌校验器，同时支持自包含令牌与旧的对称签名令牌。
@@ -59,6 +60,11 @@ public class JwtTokenVerifier {
     private final boolean legacyEnabled;
 
     /**
+     * 本服务的受众标识；为空时不校验受众。
+     */
+    private final String audience;
+
+    /**
      * 创建校验器。
      *
      * @param legacySecret 旧令牌使用的共享密钥
@@ -66,9 +72,23 @@ public class JwtTokenVerifier {
      * @param legacyEnabled 是否继续接受旧令牌
      */
     public JwtTokenVerifier(String legacySecret, JwkSetProvider jwkSetProvider, boolean legacyEnabled) {
+        this(legacySecret, jwkSetProvider, legacyEnabled, "");
+    }
+
+    /**
+     * 创建带受众校验的校验器。
+     *
+     * @param legacySecret 旧令牌使用的共享密钥
+     * @param jwkSetProvider 认证服务公钥集
+     * @param legacyEnabled 是否继续接受旧令牌
+     * @param audience 本服务的受众标识；为空时不校验受众
+     */
+    public JwtTokenVerifier(String legacySecret, JwkSetProvider jwkSetProvider, boolean legacyEnabled,
+                            String audience) {
         this.legacyKey = Keys.hmacShaKeyFor(legacySecret.getBytes(StandardCharsets.UTF_8));
         this.jwkSetProvider = jwkSetProvider;
         this.legacyEnabled = legacyEnabled;
+        this.audience = audience;
     }
 
     /**
@@ -84,14 +104,38 @@ public class JwtTokenVerifier {
                     .keyLocator(this::locateKey)
                     .build()
                     .parseSignedClaims(token);
+            if (!audienceMatches(jws.getPayload())) {
+                return null;
+            }
             return new VerifiedToken(jws.getPayload(), isLegacy(jws.getHeader()));
         } catch (TokenVersionRetiredException e) {
             throw e;
         } catch (ExpiredJwtException e) {
+            if (!audienceMatches(e.getClaims())) {
+                return null;
+            }
             return new VerifiedToken(e.getClaims(), isLegacy(e.getHeader()));
         } catch (JwtException | IllegalArgumentException e) {
             return null;
         }
+    }
+
+    /**
+     * 判断令牌受众是否允许本服务访问。
+     *
+     * <p>只对令牌交换产生的派生令牌（带 {@code act}）校验：其 {@code aud} 必须包含本服务，
+     * 使面向其他服务的派生令牌不能跨服务重放。授权服务器会给登录令牌写入客户端受众
+     * （如 {@code iboot-portal}），因此未带 {@code act} 的存量令牌不参与受众校验。
+     *
+     * @param claims 令牌声明
+     * @return 允许访问时返回 {@code true}
+     */
+    private boolean audienceMatches(Claims claims) {
+        if (audience == null || audience.isBlank() || claims.get("act") == null) {
+            return true;
+        }
+        Set<String> audiences = claims.getAudience();
+        return audiences == null || audiences.isEmpty() || audiences.contains(audience);
     }
 
     /**

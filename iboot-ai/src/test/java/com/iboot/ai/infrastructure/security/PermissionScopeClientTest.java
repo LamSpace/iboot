@@ -17,6 +17,7 @@
 package com.iboot.ai.infrastructure.security;
 
 import com.iboot.ai.infrastructure.config.AiProperties;
+import com.iboot.ai.testsupport.StubTokenExchangeClient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,14 +65,19 @@ class PermissionScopeClientTest {
 
     private PermissionScopeClient client;
 
+    private StubTokenExchangeClient tokenExchangeClient;
+
+    private RestClient.Builder builder;
+
     @BeforeEach
     void setUp() {
         AiProperties properties = new AiProperties();
         properties.getPermission().setScopeUrl(SCOPE_URL);
         properties.getPermission().setCacheSeconds(60);
-        RestClient.Builder builder = RestClient.builder();
+        builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        client = new PermissionScopeClient(builder, properties);
+        tokenExchangeClient = new StubTokenExchangeClient();
+        client = new PermissionScopeClient(builder, properties, tokenExchangeClient);
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Bearer test-token");
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
@@ -91,7 +97,7 @@ class PermissionScopeClientTest {
     @Test
     void fetchesAndParsesCurrentUserScope() {
         server.expect(requestTo(SCOPE_URL))
-                .andExpect(header("Authorization", "Bearer test-token"))
+                .andExpect(header("Authorization", "Bearer derived-test-token"))
                 .andRespond(withSuccess(RESPONSE, MediaType.APPLICATION_JSON));
 
         PermissionScope scope = client.fetchCurrentUserScope();
@@ -102,6 +108,7 @@ class PermissionScopeClientTest {
         assertThat(scope.visibleDeptIds()).containsExactly(2L, 3L);
         assertThat(scope.kbVisibleDeptIds()).containsExactly(2L, 3L, 4L);
         assertThat(scope.permissions()).containsExactly("ai:kb:query");
+        assertThat(tokenExchangeClient.calls()).containsExactly("iboot-system:[]");
         server.verify();
     }
 
@@ -142,13 +149,32 @@ class PermissionScopeClientTest {
     }
 
     /**
+     * 交换失败时失败关闭，不向 admin 发起请求。
+     */
+    @Test
+    void failsClosedWhenExchangeFails() {
+        AiProperties failingProperties = new AiProperties();
+        failingProperties.getPermission().setScopeUrl(SCOPE_URL);
+        failingProperties.getPermission().setCacheSeconds(60);
+        PermissionScopeClient failing = new PermissionScopeClient(builder, failingProperties,
+                (subject, audience, scopes) -> {
+                    throw new com.iboot.kernel.security.exchange.TokenExchangeException("auth down");
+                });
+
+        assertThatThrownBy(() -> failing.fetchScope(102L, "test-token"))
+                .isInstanceOf(PermissionScopeUnavailableException.class)
+                .hasMessage("无法获取下游访问令牌");
+        server.verify();
+    }
+
+    /**
      * 不在请求线程上时可用显式令牌取范围。
      */
     @Test
     void fetchesScopeWithExplicitTokenOutsideRequestThread() {
         RequestContextHolder.resetRequestAttributes();
         server.expect(requestTo(SCOPE_URL))
-                .andExpect(header("Authorization", "Bearer explicit-token"))
+                .andExpect(header("Authorization", "Bearer derived-explicit-token"))
                 .andRespond(withSuccess(RESPONSE, MediaType.APPLICATION_JSON));
 
         PermissionScope scope = client.fetchScope(101L, "explicit-token");

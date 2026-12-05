@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "1c5f3d167721e867ddc2ff0fc5ca407e2e81b81c33258c01488ad93132a97c5a",
-      "enSha256": "93f364531de3b536364c0a70399d1b8a542ed5555d91e0420f6b09868735e2e4"
+      "sourceSha256": "1715764de66a45dc385ccd8a2e0d7e9a900b0da1b62c5df85483b64291eca3ba",
+      "enSha256": "103f0307cb28c379d71b5422cc266c14d650166ca51a90c4d737c490a868ffb3"
     },
     {
       "source": "docs/zh/05-快速开始.md",
@@ -58,8 +58,8 @@
     {
       "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "04ab5c95a4cde966077efb7e2d67ccdc4f3428b86ce4b42cf83bd03e562e93ea",
-      "enSha256": "b3cbf3435c5bb0694ea916f4d06ae6e6dc73c0c353052228e0edf0e182bb9e16"
+      "sourceSha256": "32866378f8cae14cba2f5fef27886b4889a4b3655dd9d4c65fc3aa7bf98a1b02",
+      "enSha256": "ae3e76e835b5df3e841c76178b350dd68329902a020c5103f3230ad4c92b3642"
     },
     {
       "source": "docs/zh/08-部署指南.md",
@@ -172,14 +172,14 @@
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "f72548a9497f25bc7608a116c2a638d7c8eea97d8ac9185e5c58972d0a60a40f",
-      "enSha256": "9269b8de7eacd01680fe313df05355d9d7d4b51bdeb7cfeb8f806930d45bab53"
+      "sourceSha256": "c03da899268ef9b295dbe037d4ea2d4521cb5c36e049176d3c8ae2770a0e57b5",
+      "enSha256": "78f1ed0756dd963a8139c4ebac7e8d5f54c5bedcfaa26379ce9f611de0ad8592"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",
       "en": "docs/en/27-tls-zero-trust-guide.md",
-      "sourceSha256": "fc0475fabebdc4ccd61159bd6c61bb6942a7f68b89416ba9e31138aef8dc39e2",
-      "enSha256": "11da0572130dbf0c6c52bdafdee826d0786d918c002e2b636ea4ff704c5351e6"
+      "sourceSha256": "e5023d55c27f55c43370484d4405f582efcc88f82a47b07f3e6f64ca74167e1b",
+      "enSha256": "7721b8d3cc42c881588d3d1528ac212f708c93b0eb1daf68ec8e1f5f54745177"
     },
     {
       "source": "docs/zh/spike/README.md",
@@ -250,8 +250,8 @@
     {
       "source": "scripts/README.md",
       "en": "scripts/README.en.md",
-      "sourceSha256": "189440ff347853f1951067232860ae9836fa761eb6ea2a595669fbb257943a1b",
-      "enSha256": "59e6d75b5b05000f6c81743b36e9e8121c09e6622ae15dfecf568aa1eb6c4555"
+      "sourceSha256": "b9093f8662825f8e33564e3b0be798a00a439c46753607d5ba2f02c77d994176",
+      "enSha256": "ff4914cd1905d06eb2849bb282600c5930e9cbdaca7980138c4e4ec99772175d"
     },
     {
       "source": "docs/zh/30-微服务边界复盘.md",

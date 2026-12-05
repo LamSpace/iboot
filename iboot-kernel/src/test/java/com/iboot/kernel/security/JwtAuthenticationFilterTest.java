@@ -29,6 +29,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -214,6 +215,49 @@ class JwtAuthenticationFilterTest {
         assertThat(response.getContentAsString()).contains("\"code\":" + Constants.TOKEN_VERSION_RETIRED);
     }
 
+    /**
+     * 派生令牌超过自身有效期后，即使来源会话仍存在也不建立认证上下文。
+     */
+    @Test
+    void ignoresExpiredDerivedTokenEvenWhenSessionExists() throws Exception {
+        when(valueOperations.get(anyString()))
+                .thenReturn(Map.of("userId", 7L, "username", "tester"));
+
+        filter().doFilter(request("/api/user/list", derivedToken(new Date(System.currentTimeMillis() - 1000))),
+                new MockHttpServletResponse(), mock(FilterChain.class));
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    /**
+     * 有效期内的派生令牌正常建立认证上下文。
+     */
+    @Test
+    void authenticatesValidDerivedToken() throws Exception {
+        when(valueOperations.get(anyString()))
+                .thenReturn(Map.of("userId", 7L, "username", "tester"));
+
+        filter().doFilter(request("/api/user/list", derivedToken(new Date(System.currentTimeMillis() + 60_000))),
+                new MockHttpServletResponse(), mock(FilterChain.class));
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+        assertThat(SecurityUtils.getCurrentUserId()).isEqualTo(7L);
+    }
+
+    /**
+     * 普通自包含令牌不按 JWT 自身过期时间拒绝，仍由共享会话决定有效期。
+     */
+    @Test
+    void ignoresJwtExpirationForNonDerivedToken() throws Exception {
+        when(valueOperations.get(anyString()))
+                .thenReturn(Map.of("userId", 7L, "username", "tester"));
+
+        filter().doFilter(request("/api/user/list", expiredStatelessToken()), new MockHttpServletResponse(),
+                mock(FilterChain.class));
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+    }
+
     private MockHttpServletRequest request(String path, String token) {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
         if (token != null) {
@@ -233,6 +277,31 @@ class JwtAuthenticationFilterTest {
                 .header().keyId("k1").and()
                 .claim("username", "tester")
                 .claim(Constants.PERMISSIONS, List.of("user:list"))
+                .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
+                .compact();
+    }
+
+    private String derivedToken(Date expiration) {
+        return Jwts.builder()
+                .id("jti-1")
+                .subject("7")
+                .header().keyId("k1").and()
+                .claim("username", "tester")
+                .claim(Constants.PERMISSIONS, List.of("user:list"))
+                .claim("act", Map.of("sub", "iboot-ai"))
+                .expiration(expiration)
+                .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
+                .compact();
+    }
+
+    private String expiredStatelessToken() {
+        return Jwts.builder()
+                .id("jti-1")
+                .subject("7")
+                .header().keyId("k1").and()
+                .claim("username", "tester")
+                .claim(Constants.PERMISSIONS, List.of("user:list"))
+                .expiration(new Date(System.currentTimeMillis() - 1000))
                 .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
                 .compact();
     }

@@ -118,7 +118,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 JwtTokenVerifier.VerifiedToken verified = tokenVerifier.verify(token);
                 if (verified != null) {
-                    if (isPat(verified.claims())) {
+                    if (isDerived(verified.claims()) && isExpired(verified.claims())) {
+                        // 派生令牌的短有效期独立生效：来源会话仍有效也不能延长它
+                        log.debug("派生令牌已过期：jti={}", verified.claims().getId());
+                    } else if (isPat(verified.claims())) {
                         authenticatePat(verified.claims());
                     } else if (verified.legacy()) {
                         authenticateLegacySession(token);
@@ -236,6 +239,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      */
     private boolean isPat(Claims claims) {
         return Boolean.TRUE.equals(claims.get(Constants.PAT_CLAIM, Boolean.class));
+    }
+
+    /**
+     * 判断令牌是否为令牌交换产生的派生令牌。
+     *
+     * @param claims 令牌声明
+     * @return 声明包含 {@code act} 时返回 {@code true}
+     */
+    private boolean isDerived(Claims claims) {
+        return claims.get("act") != null;
+    }
+
+    /**
+     * 判断令牌自身是否已过期。
+     *
+     * @param claims 令牌声明
+     * @return 已过期或缺少过期时间时返回 {@code true}
+     */
+    private boolean isExpired(Claims claims) {
+        Date expiration = claims.getExpiration();
+        return expiration == null || expiration.toInstant().isBefore(Instant.now());
     }
 
     /**

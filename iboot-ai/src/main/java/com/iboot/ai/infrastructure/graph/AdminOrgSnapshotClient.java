@@ -23,6 +23,8 @@ import com.iboot.ai.domain.graph.MenuNode;
 import com.iboot.ai.domain.graph.RoleNode;
 import com.iboot.ai.domain.graph.UserNode;
 import com.iboot.ai.infrastructure.config.GraphProperties;
+import com.iboot.kernel.security.exchange.TokenExchangeClient;
+import com.iboot.kernel.security.exchange.TokenExchangeException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
@@ -34,6 +36,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -62,16 +65,21 @@ public class AdminOrgSnapshotClient {
 
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
+    private final TokenExchangeClient tokenExchangeClient;
+
     /**
      * 创建客户端。
      *
      * @param restClient 指向 admin 的 REST 客户端
      * @param properties 知识图谱配置
+     * @param tokenExchangeClient 令牌交换客户端
      */
     public AdminOrgSnapshotClient(@Qualifier("adminRestClient") RestClient restClient,
-                                  GraphProperties properties) {
+                                  GraphProperties properties,
+                                  TokenExchangeClient tokenExchangeClient) {
         this.restClient = restClient;
         this.properties = properties;
+        this.tokenExchangeClient = tokenExchangeClient;
     }
 
     /**
@@ -82,11 +90,28 @@ public class AdminOrgSnapshotClient {
      * @throws GraphSyncException 下游失败、响应非法或超过最大翻页数时抛出
      */
     public GraphSnapshot fetch(String token) {
-        List<DeptNode> departments = parseDepartments(payload(get(token, "/api/dept/list")));
-        List<MenuNode> menus = parseMenus(payload(get(token, "/api/menu/list")));
-        List<RoleNode> roles = fetchRoles(token);
-        List<UserNode> users = fetchUsers(token);
+        String derived = exchange(token);
+        List<DeptNode> departments = parseDepartments(payload(get(derived, "/api/dept/list")));
+        List<MenuNode> menus = parseMenus(payload(get(derived, "/api/menu/list")));
+        List<RoleNode> roles = fetchRoles(derived);
+        List<UserNode> users = fetchUsers(derived);
         return new GraphSnapshot(UUID.randomUUID().toString(), departments, users, roles, menus);
+    }
+
+    /**
+     * 为组织快照拉取换取派生令牌。
+     *
+     * @param token 调用者原始令牌
+     * @return 派生令牌
+     * @throws GraphSyncException 交换失败时抛出，不回退原始令牌
+     */
+    private String exchange(String token) {
+        try {
+            return tokenExchangeClient.exchange(token, "iboot-system",
+                    Set.of("dept:list", "menu:list", "role:list", "role:query", "user:list"));
+        } catch (TokenExchangeException e) {
+            throw new GraphSyncException("无法获取下游访问令牌", e);
+        }
     }
 
     private List<RoleNode> fetchRoles(String token) {

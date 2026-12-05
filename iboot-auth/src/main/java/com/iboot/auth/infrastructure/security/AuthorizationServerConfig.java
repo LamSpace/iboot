@@ -26,8 +26,11 @@ import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.DispatcherType;
 import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,6 +44,7 @@ import org.springframework.security.config.annotation.web.configuration.OAuth2Au
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.oidc.OidcScopes;
@@ -51,6 +55,7 @@ import org.springframework.security.oauth2.server.authorization.InMemoryOAuth2Au
 import org.springframework.security.oauth2.server.authorization.InMemoryOAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsentService;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
+import org.springframework.security.oauth2.server.authorization.authentication.OAuth2TokenExchangeAuthenticationProvider;
 import org.springframework.security.oauth2.server.authorization.client.InMemoryRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
@@ -65,6 +70,7 @@ import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -89,20 +95,40 @@ import java.util.UUID;
 @EnableConfigurationProperties({AuthServerProperties.class, PersonalAccessTokenProperties.class})
 public class AuthorizationServerConfig {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthorizationServerConfig.class);
+
     /**
      * 授权服务器端点的过滤链。
      *
      * @param http HTTP 安全配置
+     * @param subjectResolver 令牌交换主体解析器
+     * @param jwtEncoder 令牌编码器
+     * @param properties 授权服务器配置
+     * @param meterRegistry 指标注册表
      * @return 安全过滤链
      * @throws Exception 构建失败时抛出
      */
     @Bean
     @Order(1)
-    public SecurityFilterChain authorizationServerFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain authorizationServerFilterChain(
+            HttpSecurity http, TokenExchangeSubjectResolver subjectResolver, JwtEncoder jwtEncoder,
+            AuthServerProperties properties, MeterRegistry meterRegistry) throws Exception {
         OAuth2AuthorizationServerConfigurer configurer = new OAuth2AuthorizationServerConfigurer();
         http.securityMatcher(configurer.getEndpointsMatcher());
         OAuth2AuthorizationServerConfigurer applied = http.apply(configurer);
         applied.oidc(Customizer.withDefaults());
+        // provider 只注册到 token endpoint，不作为全局 AuthenticationProvider Bean，
+        // 避免 Spring Security 因存在多个 provider 而跳过登录链的全局认证管理器配置。
+        // SAS 7.0.3 默认已注册内置 token exchange provider；替换它，保留本项目的
+        // 会话/PAT 主体校验与错误码语义。
+        TokenExchangeAuthenticationProvider tokenExchangeProvider = new TokenExchangeAuthenticationProvider(
+                subjectResolver, jwtEncoder, properties, meterRegistry);
+        applied.tokenEndpoint(tokenEndpoint -> tokenEndpoint
+                .authenticationProviders(providers -> {
+                    providers.removeIf(provider ->
+                            provider instanceof OAuth2TokenExchangeAuthenticationProvider);
+                    providers.add(tokenExchangeProvider);
+                }));
 
         http.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
@@ -176,16 +202,18 @@ public class AuthorizationServerConfig {
     }
 
     /**
-     * 公共客户端登记信息。
+     * 注册 OAuth2 客户端。
      *
-     * <p>门户与开发者 CLI 都是公共客户端，强制 PKCE、不签发客户端密钥；启用刷新令牌
-     * 轮换，便于多标签页与 CLI 静默续期。CLI 只登记 loopback 回调，不登记登出跳转。
+     * <p>门户与开发者 CLI 是公共客户端，强制 PKCE、不签发客户端密钥；令牌交换调用方是机密
+     * 客户端，只登记 {@code token-exchange} 授权类型，密钥为空时不登记，使交换失败关闭。
      *
      * @param properties 授权服务器配置
+     * @param passwordEncoder 客户端密钥编码器
      * @return 客户端仓库
      */
     @Bean
-    public RegisteredClientRepository registeredClientRepository(AuthServerProperties properties) {
+    public RegisteredClientRepository registeredClientRepository(AuthServerProperties properties,
+                                                                 PasswordEncoder passwordEncoder) {
         RegisteredClient portal = publicClientBuilder(properties.getClientId(),
                 properties.getClientName(), properties.getRedirectUris(), properties)
                 .postLogoutRedirectUris(uris -> uris.addAll(properties.getPostLogoutRedirectUris()))
@@ -193,7 +221,24 @@ public class AuthorizationServerConfig {
         RegisteredClient cli = publicClientBuilder(properties.getCliClientId(),
                 properties.getCliClientName(), properties.getCliRedirectUris(), properties)
                 .build();
-        return new InMemoryRegisteredClientRepository(portal, cli);
+        List<RegisteredClient> clients = new ArrayList<>();
+        clients.add(portal);
+        clients.add(cli);
+        properties.getTokenExchange().getClients().forEach((clientId, config) -> {
+            if (StringUtils.isBlank(config.getSecret())) {
+                log.warn("令牌交换客户端 {} 未配置密钥，跳过登记", clientId);
+                return;
+            }
+            clients.add(RegisteredClient.withId(clientId)
+                    .clientId(clientId)
+                    .clientName(clientId)
+                    .clientSecret(passwordEncoder.encode(config.getSecret()))
+                    .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                    .authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
+                    .build());
+            log.info("已登记令牌交换客户端 {}，允许受众 {}", clientId, config.getAudiences());
+        });
+        return new InMemoryRegisteredClientRepository(clients);
     }
 
     private RegisteredClient.Builder publicClientBuilder(String clientId, String clientName,

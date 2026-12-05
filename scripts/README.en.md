@@ -114,6 +114,7 @@ Standalone acceptance scripts (not on the `regress.sh` main path):
 | `seata-tcc.sh` | Seata TCC quota transfer acceptance: normal transfer, cancel after Try, empty rollback, concurrency, permissions, TC/system unavailable. |
 | `trace-chain.sh` | Query a trace by TraceID and verify expected services appear. |
 | `cli.sh` | Developer CLI end-to-end acceptance. |
+| `token-exchange.sh` | S1 token-exchange acceptance: successful exchange, audience/scope narrowing, audience mismatch, allow-list and client credentials. |
 | `log-pipeline.sh` | Standalone Kafka → Logstash → ES log pipeline acceptance. |
 | `equivalence.sh` | One-off migration-window check: record from the old implementation before migration, replay through the gateway after. |
 

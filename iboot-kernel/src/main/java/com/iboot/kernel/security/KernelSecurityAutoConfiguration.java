@@ -34,6 +34,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
+import org.springframework.core.env.Environment;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -62,7 +63,7 @@ import org.springframework.web.client.RestClient;
  */
 @AutoConfiguration(afterName = "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration")
 @EnableConfigurationProperties({JwtSecurityConfig.class, SecurityWhitelistProperties.class,
-        ServiceAuthorizationProperties.class})
+        ServiceAuthorizationProperties.class, SecurityAudienceProperties.class})
 public class KernelSecurityAutoConfiguration {
 
     /**
@@ -146,6 +147,8 @@ public class KernelSecurityAutoConfiguration {
          * @param jwtSecurityConfig 令牌配置
          * @param jwkSetProvider 认证服务公钥集
          * @param secret 旧令牌使用的共享密钥
+         * @param audienceProperties 受众配置
+         * @param environment 环境变量，用于回退到服务名
          * @return 令牌校验器
          */
         @Bean
@@ -153,8 +156,15 @@ public class KernelSecurityAutoConfiguration {
         public JwtTokenVerifier jwtTokenVerifier(JwtSecurityConfig jwtSecurityConfig,
                                                  JwkSetProvider jwkSetProvider,
                                                  @Value("${jwt.secret:"
-                                                         + JwtTokenUtil.DEFAULT_SECRET + "}") String secret) {
-            return new JwtTokenVerifier(secret, jwkSetProvider, jwtSecurityConfig.isLegacyEnabled());
+                                                         + JwtTokenUtil.DEFAULT_SECRET + "}") String secret,
+                                                 SecurityAudienceProperties audienceProperties,
+                                                 Environment environment) {
+            String audience = audienceProperties.getAudience();
+            if (audience == null || audience.isBlank()) {
+                audience = environment.getProperty("spring.application.name", "");
+            }
+            return new JwtTokenVerifier(secret, jwkSetProvider,
+                    jwtSecurityConfig.isLegacyEnabled(), audience);
         }
 
         /**

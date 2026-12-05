@@ -152,6 +152,12 @@ iboot:
     operate-log-table: sys_operate_log
   # 免鉴权路径白名单：AI 服务的管理端点在内部网络对运维控制台开放
   security:
+    # 服务代表用户调用下游时换取派生令牌；失败关闭，不回退原始令牌
+    token-exchange:
+      enabled: ${IBOOT_TOKEN_EXCHANGE_ENABLED:true}
+      client-id: ${IBOOT_TOKEN_EXCHANGE_CLIENT_ID:iboot-ai}
+      client-secret: ${IBOOT_AI_TOKEN_EXCHANGE_SECRET:}
+      auth-base-url: ${IBOOT_TOKEN_EXCHANGE_AUTH_BASE_URL:https://iboot-auth}
     service-authorization:
       extra-rules:
         - paths: ["/api/**"]

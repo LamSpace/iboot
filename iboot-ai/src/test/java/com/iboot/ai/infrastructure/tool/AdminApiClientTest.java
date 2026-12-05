@@ -16,6 +16,7 @@
 
 package com.iboot.ai.infrastructure.tool;
 
+import com.iboot.ai.testsupport.StubTokenExchangeClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -48,14 +49,21 @@ class AdminApiClientTest {
 
     private AdminApiClient client;
 
+    private StubTokenExchangeClient tokenExchangeClient;
+
+    private RestClient.Builder adminBuilder;
+
+    private RestClient.Builder monitorBuilder;
+
     @BeforeEach
     void setUp() {
-        RestClient.Builder adminBuilder = RestClient.builder();
+        adminBuilder = RestClient.builder();
         adminServer = MockRestServiceServer.bindTo(adminBuilder).build();
-        RestClient.Builder monitorBuilder = RestClient.builder();
+        monitorBuilder = RestClient.builder();
         monitorServer = MockRestServiceServer.bindTo(monitorBuilder).build();
+        tokenExchangeClient = new StubTokenExchangeClient();
         client = new AdminApiClient(adminBuilder.baseUrl("http://admin.test").build(),
-                monitorBuilder.baseUrl("http://monitor.test").build());
+                monitorBuilder.baseUrl("http://monitor.test").build(), tokenExchangeClient);
     }
 
     /**
@@ -64,13 +72,14 @@ class AdminApiClientTest {
     @Test
     void queryUsersSendsTokenAndPaging() {
         adminServer.expect(requestTo("http://admin.test/api/user/list?pageNum=1&pageSize=10&username=ali&status=1"))
-                .andExpect(header("Authorization", "Bearer tk-1"))
+                .andExpect(header("Authorization", "Bearer derived-tk-1"))
                 .andExpect(header("Accept-Version", "1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":[]}", MediaType.APPLICATION_JSON));
 
         String body = client.queryUsers("tk-1", "ali", 1, 1, 10);
 
         assertThat(body).contains("\"code\":200");
+        assertThat(tokenExchangeClient.calls()).containsExactly("iboot-system:[user:list]");
         adminServer.verify();
     }
 
@@ -82,11 +91,31 @@ class AdminApiClientTest {
     void queryLoginLogsSendsFilters() {
         monitorServer.expect(requestTo("http://monitor.test/api/log/login/list?pageNum=1&pageSize=10"
                         + "&username=ali&ipAddress=10.0.0.1&status=0"))
-                .andExpect(header("Authorization", "Bearer tk-1"))
+                .andExpect(header("Authorization", "Bearer derived-tk-1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":[]}", MediaType.APPLICATION_JSON));
 
         client.queryLoginLogs("tk-1", "ali", "10.0.0.1", 0, null, null, 1, 10);
 
+        assertThat(tokenExchangeClient.calls()).containsExactly("iboot-monitor:[loginlog:list]");
+        monitorServer.verify();
+    }
+
+    /**
+     * 交换失败时失败关闭，不向任何下游发起请求。
+     */
+    @Test
+    void failsClosedWhenExchangeFails() {
+        AdminApiClient failing = new AdminApiClient(
+                adminBuilder.baseUrl("http://admin.test").build(),
+                monitorBuilder.baseUrl("http://monitor.test").build(),
+                (subject, audience, scopes) -> {
+                    throw new com.iboot.kernel.security.exchange.TokenExchangeException("auth down");
+                });
+
+        assertThatThrownBy(() -> failing.queryUsers("tk-1", null, null, 1, 10))
+                .isInstanceOf(AdminApiException.class)
+                .hasMessage("无法获取下游访问令牌");
+        adminServer.verify();
         monitorServer.verify();
     }
 

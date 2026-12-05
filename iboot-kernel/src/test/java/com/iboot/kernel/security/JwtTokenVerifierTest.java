@@ -99,16 +99,93 @@ class JwtTokenVerifierTest {
         assertThat(verifier(true).verify("not-a-jwt")).isNull();
     }
 
+    /**
+     * 受众匹配时放行。
+     */
+    @Test
+    void acceptsTokenWithMatchingAudience() {
+        JwtTokenVerifier.VerifiedToken verified = verifier(true, "iboot-system")
+                .verify(rsaToken("iboot-system"));
+
+        assertThat(verified).isNotNull();
+    }
+
+    /**
+     * 受众不匹配时拒绝。
+     */
+    @Test
+    void rejectsTokenWithOtherAudience() {
+        assertThat(verifier(true, "iboot-file").verify(rsaToken("iboot-system"))).isNull();
+    }
+
+    /**
+     * 存量令牌没有受众声明时保持兼容。
+     */
+    @Test
+    void acceptsTokenWithoutAudience() {
+        assertThat(verifier(true, "iboot-file").verify(rsaToken(null))).isNotNull();
+    }
+
+    /**
+     * 过期令牌同样受受众约束。
+     */
+    @Test
+    void rejectsExpiredTokenWithOtherAudience() {
+        assertThat(verifier(true, "iboot-file").verify(expiredRsaToken("iboot-system"))).isNull();
+    }
+
+    /**
+     * 存量登录令牌带有授权服务器写入的客户端受众时，不参与受众校验。
+     */
+    @Test
+    void ignoresAudienceForNonDerivedToken() {
+        assertThat(verifier(true, "iboot-file").verify(portalToken()))
+                .isNotNull();
+    }
+
     private JwtTokenVerifier verifier(boolean legacyEnabled) {
         return new JwtTokenVerifier(SECRET, jwkSetProvider, legacyEnabled);
     }
 
+    private JwtTokenVerifier verifier(boolean legacyEnabled, String audience) {
+        return new JwtTokenVerifier(SECRET, jwkSetProvider, legacyEnabled, audience);
+    }
+
     private String rsaToken() {
-        return Jwts.builder()
+        return rsaToken(null);
+    }
+
+    private String rsaToken(String audience) {
+        var builder = Jwts.builder()
                 .id("jti-1")
                 .subject("7")
                 .header().keyId("k1").and()
                 .claim("username", "tester")
+                .claim("act", java.util.Map.of("sub", "iboot-ai"));
+        if (audience != null) {
+            builder.audience().add(audience).and();
+        }
+        return builder.signWith(keyPair.getPrivate(), Jwts.SIG.RS256).compact();
+    }
+
+    private String portalToken() {
+        return Jwts.builder()
+                .id("jti-portal")
+                .subject("7")
+                .header().keyId("k1").and()
+                .audience().add("iboot-portal").and()
+                .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
+                .compact();
+    }
+
+    private String expiredRsaToken(String audience) {
+        return Jwts.builder()
+                .id("jti-expired")
+                .subject("7")
+                .header().keyId("k1").and()
+                .audience().add(audience).and()
+                .claim("act", java.util.Map.of("sub", "iboot-ai"))
+                .expiration(new java.util.Date(System.currentTimeMillis() - 1000))
                 .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
                 .compact();
     }

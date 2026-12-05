@@ -16,6 +16,8 @@
 
 package com.iboot.ai.infrastructure.tool;
 
+import com.iboot.kernel.security.exchange.TokenExchangeClient;
+import com.iboot.kernel.security.exchange.TokenExchangeException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -25,6 +27,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 以调用者身份代理访问 system 与 monitor 接口。
@@ -49,16 +52,21 @@ public class AdminApiClient {
 
     private final RestClient monitorRestClient;
 
+    private final TokenExchangeClient tokenExchangeClient;
+
     /**
      * 创建客户端。
      *
      * @param adminRestClient   指向系统服务的 REST 客户端
      * @param monitorRestClient 指向监控服务的 REST 客户端
+     * @param tokenExchangeClient 令牌交换客户端
      */
     public AdminApiClient(@Qualifier("adminRestClient") RestClient adminRestClient,
-                          @Qualifier("monitorRestClient") RestClient monitorRestClient) {
+                          @Qualifier("monitorRestClient") RestClient monitorRestClient,
+                          TokenExchangeClient tokenExchangeClient) {
         this.adminRestClient = adminRestClient;
         this.monitorRestClient = monitorRestClient;
+        this.tokenExchangeClient = tokenExchangeClient;
     }
 
     /**
@@ -78,7 +86,8 @@ public class AdminApiClient {
         params.put("pageSize", pageSize);
         params.put("username", username);
         params.put("status", status);
-        return get(adminRestClient, token, "/api/user/list", params);
+        return get(adminRestClient, exchange(token, "iboot-system", Set.of("user:list")),
+                "/api/user/list", params);
     }
 
     /**
@@ -105,7 +114,26 @@ public class AdminApiClient {
         params.put("status", status);
         params.put("beginTime", beginTime);
         params.put("endTime", endTime);
-        return get(monitorRestClient, token, "/api/log/login/list", params);
+        return get(monitorRestClient, exchange(token, "iboot-monitor", Set.of("loginlog:list")),
+                "/api/log/login/list", params);
+    }
+
+    /**
+     * 为下游调用换取派生令牌。
+     *
+     * @param token 调用者原始令牌
+     * @param audience 目标服务受众
+     * @param scopes 请求的权限码
+     * @return 派生令牌
+     * @throws AdminApiException 交换失败时抛出，不回退原始令牌
+     */
+    private String exchange(String token, String audience, Set<String> scopes) {
+        requireToken(token);
+        try {
+            return tokenExchangeClient.exchange(token, audience, scopes);
+        } catch (TokenExchangeException e) {
+            throw new AdminApiException(0, "无法获取下游访问令牌", e);
+        }
     }
 
     private String get(RestClient restClient, String token, String path, Map<String, Object> params) {

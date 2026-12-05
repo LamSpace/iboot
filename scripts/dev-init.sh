@@ -203,6 +203,12 @@ export IBOOT_ROCKETMQ_ENDPOINTS="${IBOOT_ROCKETMQ_ENDPOINTS:-localhost:18081}"
 # 审批额度内部端点共享密钥；未配置时使用仅限本地的开发默认值，两端保持一致。
 export IBOOT_SYSTEM_INTERNAL_TOKEN="${IBOOT_SYSTEM_INTERNAL_TOKEN:-iboot-dev-internal-token}"
 
+# 令牌交换客户端密钥；认证服务与各调用方必须一致，缺失时交换失败关闭。
+export IBOOT_AI_TOKEN_EXCHANGE_SECRET="${IBOOT_AI_TOKEN_EXCHANGE_SECRET:-iboot-dev-ai-exchange-secret}"
+export IBOOT_FILE_TOKEN_EXCHANGE_SECRET="${IBOOT_FILE_TOKEN_EXCHANGE_SECRET:-iboot-dev-file-exchange-secret}"
+export IBOOT_JOB_TOKEN_EXCHANGE_SECRET="${IBOOT_JOB_TOKEN_EXCHANGE_SECRET:-iboot-dev-job-exchange-secret}"
+export IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET="${IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET:-iboot-dev-monitor-exchange-secret}"
+
 mkdir -p "$LOG_DIR"
 
 # 备份能力需要密钥；没有配置时用仅限本地的开发默认值。

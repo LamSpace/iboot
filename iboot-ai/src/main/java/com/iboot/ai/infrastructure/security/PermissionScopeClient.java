@@ -20,6 +20,8 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.iboot.ai.infrastructure.config.AiProperties;
 import com.iboot.kernel.security.SecurityUtils;
+import com.iboot.kernel.security.exchange.TokenExchangeClient;
+import com.iboot.kernel.security.exchange.TokenExchangeException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -32,6 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * admin 数据权限范围客户端。
@@ -55,15 +58,20 @@ public class PermissionScopeClient {
 
     private final Cache<Long, PermissionScope> cache;
 
+    private final TokenExchangeClient tokenExchangeClient;
+
     /**
      * 创建客户端。
      *
      * @param builder    REST 客户端构建器
      * @param properties AI 配置
+     * @param tokenExchangeClient 令牌交换客户端
      */
-    public PermissionScopeClient(RestClient.Builder builder, AiProperties properties) {
+    public PermissionScopeClient(RestClient.Builder builder, AiProperties properties,
+                                 TokenExchangeClient tokenExchangeClient) {
         this.restClient = builder.build();
         this.properties = properties;
+        this.tokenExchangeClient = tokenExchangeClient;
         long cacheSeconds = Math.max(1L, properties.getPermission().getCacheSeconds());
         this.cache = Caffeine.newBuilder()
                 .expireAfterWrite(Duration.ofSeconds(cacheSeconds))
@@ -104,11 +112,14 @@ public class PermissionScopeClient {
         }
         String body;
         try {
+            String derived = tokenExchangeClient.exchange(token, "iboot-system", Set.of());
             body = restClient.get()
                     .uri(properties.getPermission().getScopeUrl())
-                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + token)
+                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + derived)
                     .retrieve()
                     .body(String.class);
+        } catch (TokenExchangeException e) {
+            throw new PermissionScopeUnavailableException("无法获取下游访问令牌", e);
         } catch (RuntimeException e) {
             throw new PermissionScopeUnavailableException("数据权限范围服务不可用", e);
         }

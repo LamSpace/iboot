@@ -45,7 +45,7 @@ Not just another admin panel: on a working management platform, it turns service
 |---|---|---|
 | **Agent Native** | Streaming chat, knowledge-base RAG (BM25 + kNN + RRF), governed tool orchestration, organization/RBAC knowledge graph, skill library (review/publish/suspend with run snapshots), MCP client (tool discovery, allow-list and write confirmation) | Agent Graph, cross-service agentification |
 | **Cloud Native** | Full local Compose environment, shared image template, one-command deployment | Helmfile + ACK, HPA, GitOps (Argo CD), GraalVM Native |
-| **Security Native** | OAuth2/OIDC + PKCE, mTLS/SPIFFE, OPA, per-service credentials, certificate rotation, CLI/PAT | Token Exchange (RFC 8693), multi-client sessions, WeChat Mini Program identity |
+| **Security Native** | OAuth2/OIDC + PKCE, mTLS/SPIFFE, OPA, per-service credentials, certificate rotation, CLI/PAT, RFC 8693 token exchange | Multi-client sessions, WeChat Mini Program identity |
 | **Micro Service Native** | Business-service split, Nacos discovery, Sentinel governance, Seata AT/TCC, outbox + RocketMQ, consumer-driven contract tests, EventStorming boundary review | Sharding |
 | **SRE Native** | Metrics, logs, tracing, alerting, SLI/SLO with error budgets, backup and restore drills | Burn-rate alerts, trace-log correlation, cost and elasticity visibility |
 
@@ -103,6 +103,7 @@ The full version matrix and selection rationale are in [docs/02](docs/en/02-tech
 - **AI workbench**: multi-turn streaming chat, knowledge-base RAG, governed agent tools, organization/RBAC knowledge graph, skill library, MCP client, daily quotas and token visibility.
 - **Developer CLI**: authorization-code + PKCE login, multiple contexts, read-only queries, operational write commands, personal access tokens (PAT) and the `iboot api` escape hatch.
 - **Service governance**: route-level rate limiting at the gateway, cross-service circuit breaking and degradation, Nacos as the rule source, Sentinel dashboard, reliable approval-to-notification delivery.
+- **Zero-trust service calls**: mTLS/SPIFFE workload identity, OPA path authorization, and RFC 8693 token exchange that narrows audience/scope and never forwards the user's raw JWT.
 
 Module-level feature details are in [docs/04](docs/en/04-feature-modules.md); the AI workbench in [docs/22](docs/en/22-ai-workbench-guide.md); the CLI in [docs/25](docs/en/25-developer-cli-guide.md).
 

@@ -112,6 +112,11 @@ iboot:
     # 审计表归本服务所有，写入本 schema
     operate-log-table: sys_operate_log
   security:
+    token-exchange:
+      enabled: ${IBOOT_TOKEN_EXCHANGE_ENABLED:true}
+      client-id: ${IBOOT_TOKEN_EXCHANGE_CLIENT_ID:iboot-monitor}
+      client-secret: ${IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET:}
+      auth-base-url: ${IBOOT_TOKEN_EXCHANGE_AUTH_BASE_URL:https://iboot-auth}
     service-authorization:
       extra-rules:
         - paths: ["/druid/**"]

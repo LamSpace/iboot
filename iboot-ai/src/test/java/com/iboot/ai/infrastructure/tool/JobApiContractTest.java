@@ -74,6 +74,7 @@ class JobApiContractTest {
 
     private JobApiClient client() throws Exception {
         URL stubUrl = STUBS.findStubUrl("iboot-job");
-        return new JobApiClient(RestClient.builder().baseUrl(stubUrl.toString()).build());
+        return new JobApiClient(RestClient.builder().baseUrl(stubUrl.toString()).build(),
+                new com.iboot.ai.testsupport.StubTokenExchangeClient(true));
     }
 }
