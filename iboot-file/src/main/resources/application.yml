@@ -120,6 +120,11 @@ iboot:
       scope-url: ${IBOOT_FILE_SCOPE_URL:https://iboot-system/api/auth/scope}
       cache-seconds: ${IBOOT_FILE_SCOPE_CACHE_SECONDS:60}
   security:
+    token-exchange:
+      enabled: ${IBOOT_TOKEN_EXCHANGE_ENABLED:true}
+      client-id: ${IBOOT_TOKEN_EXCHANGE_CLIENT_ID:iboot-file}
+      client-secret: ${IBOOT_FILE_TOKEN_EXCHANGE_SECRET:}
+      auth-base-url: ${IBOOT_TOKEN_EXCHANGE_AUTH_BASE_URL:https://iboot-auth}
     service-authorization:
       extra-rules:
         - paths: ["/druid/**"]

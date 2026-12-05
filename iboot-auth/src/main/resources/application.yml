@@ -129,6 +129,28 @@ iboot:
       refresh-token-minutes: ${IBOOT_AUTH_REFRESH_TOKEN_MINUTES:30}
       jwk-key-file: ${IBOOT_AUTH_JWK_FILE:}
       brand-name: ${IBOOT_BRAND_NAME:iBoot}
+      # RFC 8693 令牌交换：每个调用方一个机密客户端，密钥为空时不登记
+      token-exchange:
+        access-token-minutes: ${IBOOT_TOKEN_EXCHANGE_ACCESS_TOKEN_MINUTES:5}
+        clients:
+          iboot-ai:
+            secret: ${IBOOT_AI_TOKEN_EXCHANGE_SECRET:}
+            audiences:
+              - iboot-system
+              - iboot-monitor
+              - iboot-job
+          iboot-file:
+            secret: ${IBOOT_FILE_TOKEN_EXCHANGE_SECRET:}
+            audiences:
+              - iboot-system
+          iboot-job:
+            secret: ${IBOOT_JOB_TOKEN_EXCHANGE_SECRET:}
+            audiences:
+              - iboot-system
+          iboot-monitor:
+            secret: ${IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET:}
+            audiences:
+              - iboot-system
     # 个人访问令牌策略：有效期默认 30 天、上限 90 天，每用户最多 10 个活动令牌
     pat:
       default-days: ${IBOOT_AUTH_PAT_DEFAULT_DAYS:30}
@@ -137,6 +159,9 @@ iboot:
   security:
     service-authorization:
       extra-rules:
+        # 令牌交换：业务服务直接访问 token endpoint；门户与网关继续使用标准 OIDC
+        - paths: ["/oauth2/token"]
+          callers: ["iboot-gateway", "iboot-portal", "iboot-ai", "iboot-file", "iboot-job", "iboot-monitor"]
         - paths: ["/druid/**"]
           callers: ["iboot-gateway"]
         - paths: ["/api/**"]

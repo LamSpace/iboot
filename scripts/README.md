@@ -113,6 +113,7 @@ CI 的 PR 任务只跑路由覆盖、构建与网关测试；定时 / 手动任�
 | `seata-tcc.sh` | Seata TCC 额度划转验收：正常划转、Try 后取消、空回滚、并发、权限、TC/system 不可用。 |
 | `trace-chain.sh` | 按 TraceID 查询链路并校验期望服务是否出现。 |
 | `cli.sh` | 开发者 CLI 端到端验收。 |
+| `token-exchange.sh` | S1 令牌交换验收：交换成功、受众/scope 收窄、受众不匹配、白名单与客户端凭据。 |
 | `log-pipeline.sh` | Kafka → Logstash → ES 日志管道单独验收。 |
 | `equivalence.sh` | 迁移期一次性校验：迁移前从旧实现录制，迁移后经网关重放比对。 |
 

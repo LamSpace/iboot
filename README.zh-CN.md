@@ -45,7 +45,7 @@
 |---|---|---|
 | **Agent Native** | 流式对话、知识库 RAG（BM25 + kNN + RRF）、受控工具编排、组织/RBAC 知识图谱、技能库（审核/发布/下架与运行快照）、MCP 客户端（工具发现、白名单与写确认） | Agent Graph、跨服务 Agent 化 |
 | **Cloud Native** | Compose 全量本地环境、共享镜像模板、一键部署脚本 | Helmfile + ACK、HPA、GitOps（Argo CD）、GraalVM Native |
-| **Security Native** | OAuth2/OIDC + PKCE、mTLS/SPIFFE、OPA、每服务凭据、证书轮换、CLI/PAT | Token Exchange（RFC 8693）、多客户端会话、微信小程序身份接入 |
+| **Security Native** | OAuth2/OIDC + PKCE、mTLS/SPIFFE、OPA、每服务凭据、证书轮换、CLI/PAT、RFC 8693 令牌交换 | 多客户端会话、微信小程序身份接入 |
 | **Micro Service Native** | 业务服务拆分、Nacos 发现、Sentinel 治理、Seata AT/TCC、outbox + RocketMQ、消费者驱动契约测试、EventStorming 边界复盘 | 分库分表 |
 | **SRE Native** | 指标、日志、链路追踪、告警、备份与恢复演练 | SLI/SLO、燃烧率告警、Trace-Log 联动、成本与弹性观测 |
 
@@ -103,6 +103,7 @@ iboot-portal ── /iboot/api ──▶ iboot-gateway :8088
 - **AI 工作台**：多轮流式对话、知识库 RAG、受控智能体工具、组织与 RBAC 知识图谱、技能库、MCP 客户端、每日配额与 token 观测。
 - **开发者 CLI**：授权码 + PKCE 登录、多 context、只读查询、运维写命令、个人访问令牌（PAT）与 `iboot api` 逃生口。
 - **服务治理**：网关路由级限流、跨服务熔断降级、Nacos 规则源、Sentinel Dashboard、审批 → 通知可靠投递。
+- **零信任服务调用**：mTLS/SPIFFE 工作负载身份、OPA 路径级授权，以及收窄 audience/scope、不转发用户原始 JWT 的 RFC 8693 令牌交换。
 
 按模块展开的功能说明见 [docs/zh/04-功能模块](docs/zh/04-功能模块.md)；AI 工作台见 [docs/zh/22](<./docs/zh/22-AI 工作台操作指南.md>)；CLI 见 [docs/zh/25](<./docs/zh/25-开发者 CLI 操作指南.md>)。
 

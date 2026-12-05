@@ -19,6 +19,8 @@ package com.iboot.monitor.infrastructure.security;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.iboot.kernel.security.SecurityUtils;
+import com.iboot.kernel.security.exchange.TokenExchangeClient;
+import com.iboot.kernel.security.exchange.TokenExchangeException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -30,6 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 管理端数据权限范围客户端。
@@ -56,19 +59,24 @@ public class PermissionScopeClient {
 
     private final Cache<Long, MonitorPermissionScope> cache;
 
+    private final TokenExchangeClient tokenExchangeClient;
+
     /**
      * 创建客户端。
      *
      * @param builder REST 客户端构建器
      * @param scopeUrl 系统服务的 scope 接口地址
      * @param cacheSeconds 缓存秒数
+     * @param tokenExchangeClient 令牌交换客户端
      */
     public PermissionScopeClient(RestClient.Builder builder,
                                  @Qualifier("loadBalancedRestClientBuilder") @Value("${iboot.monitor.permission.scope-url:http://iboot-system/api/auth/scope}")
                                  String scopeUrl,
-                                 @Value("${iboot.monitor.permission.cache-seconds:60}") long cacheSeconds) {
+                                 @Value("${iboot.monitor.permission.cache-seconds:60}") long cacheSeconds,
+                                 TokenExchangeClient tokenExchangeClient) {
         this.restClient = builder.build();
         this.scopeUrl = scopeUrl;
+        this.tokenExchangeClient = tokenExchangeClient;
         this.cache = Caffeine.newBuilder()
                 .expireAfterWrite(Duration.ofSeconds(Math.max(1L, cacheSeconds)))
                 .maximumSize(1000)
@@ -100,11 +108,14 @@ public class PermissionScopeClient {
         }
         String body;
         try {
+            String derived = tokenExchangeClient.exchange(token, "iboot-system", Set.of());
             body = restClient.get()
                     .uri(scopeUrl)
-                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + token)
+                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + derived)
                     .retrieve()
                     .body(String.class);
+        } catch (TokenExchangeException e) {
+            throw new ScopeUnavailableException("无法获取下游访问令牌", e);
         } catch (RuntimeException e) {
             throw new ScopeUnavailableException("数据权限范围服务不可用", e);
         }

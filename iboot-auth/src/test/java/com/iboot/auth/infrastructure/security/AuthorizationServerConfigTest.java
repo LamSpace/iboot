@@ -28,6 +28,7 @@ import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -63,7 +64,8 @@ class AuthorizationServerConfigTest {
      */
     @Test
     void portalClientRequiresProofKey() {
-        RegisteredClientRepository repository = config.registeredClientRepository(properties);
+        RegisteredClientRepository repository = config.registeredClientRepository(
+                properties, new BCryptPasswordEncoder());
         RegisteredClient client = repository.findByClientId(properties.getClientId());
 
         assertThat(client).isNotNull();
@@ -81,7 +83,8 @@ class AuthorizationServerConfigTest {
      */
     @Test
     void cliClientUsesLoopbackRedirectAndProofKey() {
-        RegisteredClientRepository repository = config.registeredClientRepository(properties);
+        RegisteredClientRepository repository = config.registeredClientRepository(
+                properties, new BCryptPasswordEncoder());
         RegisteredClient client = repository.findByClientId(properties.getCliClientId());
 
         assertThat(client).isNotNull();

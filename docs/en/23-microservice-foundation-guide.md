@@ -430,6 +430,7 @@ exceptions with an explicit override method.
 | `iboot-ai` | `iboot-job` | Backup status queries and triggers | Service name + load balancing | No |
 | `iboot-job` | `iboot-system` | Data scope for the job list | Service name + load balancing | No |
 | `iboot-monitor` | `iboot-system` | Data scope for the log list | Service name + load balancing | No |
+| `iboot-ai` / `iboot-file` / `iboot-job` / `iboot-monitor` | `iboot-auth` | Token exchange (RFC 8693) | Service name + load balancing | No |
 | `iboot-workflow` | `iboot-system` | Deduct quota on approval (with `TX_XID`) | Service name + load balancing | No |
 | `iboot-workflow` | `iboot-system` | Quota transfer TCC Try (with `TX_XID`) | Service name + load balancing | No |
 | `iboot-kernel` | `iboot-auth` | JWKS public key retrieval | Fixed address, overridden at deployment | **Yes** |
@@ -443,6 +444,34 @@ the caller may not yet have a complete service-discovery context; also, load-bal
 hostname as a service name, so using discovery would break absolute-address overrides. Therefore
 `jwt.jwk-set-uri` keeps the default `https://localhost:8083/oauth2/jwks`, and deployments must point
 `JWT_JWK_SET_URI` at a reachable address.
+
+### 8.9 Service-to-Service Token Exchange (S1)
+
+When a service calls downstream on behalf of a user, it no longer forwards the user's raw JWT. It acts as
+its own registered confidential client and requests an RFC 8693 token exchange, receiving a derived token
+limited to a target audience and a permission scope.
+
+- **Endpoint**: `POST /oauth2/token` with
+  `grant_type=urn:ietf:params:oauth:grant-type:token-exchange`; client authentication uses
+  `client_secret_basic`, and caller identity comes from the authentication result, not request headers.
+- **Derived token**: reuses the source session/PAT `jti`, and carries `aud` (target service), `act`
+  (caller), `scope` and narrowed `permissions`; it lives 5 minutes by default and is invalidated
+  immediately by logout, forced offline, or PAT revocation.
+- **Audience check**: resource services declare their identity through `iboot.security.audience`
+  (defaulting to `spring.application.name`) and validate it only for derived tokens carrying `act`;
+  their `aud` must match. The authorization server writes a client audience (such as `iboot-portal`)
+  into login tokens, so legacy tokens do not participate in the audience check.
+- **Covered calls**: AI tools, AI data scope, AI organization snapshots, and the data-scope queries of
+  file/job/monitor; downstream services only ever see the derived token.
+- **Fail closed**: if the auth service is unreachable, or the audience/scope is rejected, the call fails;
+  there is no fallback to the original token or anonymous access.
+- **Configuration**: the auth service registers callers and allowed audiences under
+  `iboot.auth.server.token-exchange.clients`; callers configure client id/secret and the auth base URL
+  under `iboot.security.token-exchange.*`; the auth service's path-level authorization must allow the
+  four callers to reach `/oauth2/token`; secrets come from `.env` / KMS / K8s Secret and never enter
+  the repository.
+- **Observability**: the auth service records the `iboot.token.exchange` counter (caller, audience,
+  result); audit logs record caller, user, audience and result, never token values.
 
 ## 9. Tracing
 

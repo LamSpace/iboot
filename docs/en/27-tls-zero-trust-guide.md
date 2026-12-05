@@ -254,6 +254,10 @@ profile runs).
 - Roll back with the previous commit/image and compose, or `git revert`. B1's edge rollback `IBOOT_TLS_ENABLED=false` still affects only the public entry and does not change internal TLS.
 - To roll back only B5.2 mutual authentication, remove `server.ssl.client-auth` and rebuild the services; certificates may be kept and one-way TLS clients become usable again.
 
+### 8.6 Token Exchange and Audience (S1)
+
+mTLS proves *which service* is calling; token exchange narrows *whom it represents* and *which audience it may reach*. When a service calls downstream on behalf of a user, it uses its own client credentials to obtain a derived token with narrowed `aud` / `scope`, and downstream no longer receives the user's raw JWT. A derived token with a mismatched audience is rejected by the resource service; the derived token reuses the source session `jti`, so logout, forced offline and PAT revocation take effect immediately. See [docs/en/23 §8.9](23-microservice-foundation-guide.md#89-service-to-service-token-exchange-s1) for operation and configuration details.
+
 ## 9. Log and Search Plane TLS (B3)
 
 B3 switches the centralized log and search plane to TLS on top of B2 and codifies RocketMQ's boundary as

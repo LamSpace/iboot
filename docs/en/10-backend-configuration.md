@@ -1146,3 +1146,25 @@ acceptance are in [23 Microservice Foundation Guide §16/§17](./23-microservice
 
 Memory: `apache/seata-server:2.6.0` defaults to a 2g heap; compose limits it to 256m / 512m / 256m through
 `JVM_XMS` / `JVM_XMX` / `JVM_MaxDirectMemorySize`.
+
+### 10.28 Service-to-Service Token Exchange (S1)
+
+The auth service offers RFC 8693 token exchange at the standard `/oauth2/token` endpoint; callers only
+hold a derived token narrowed to an audience and permission scope, and the raw JWT is never forwarded.
+Operations, failure semantics and regression are in
+[23 Microservice Foundation Guide §8.9](./23-microservice-foundation-guide.md#89-service-to-service-token-exchange-s1).
+
+| Configuration | Default | Description |
+|---|---|---|
+| `iboot.auth.server.token-exchange.access-token-minutes` | `${IBOOT_TOKEN_EXCHANGE_ACCESS_TOKEN_MINUTES:5}` | Derived token lifetime (minutes) |
+| `iboot.auth.server.token-exchange.clients.<client>.secret` | Per-service environment variable | Confidential client secret; empty means the client is not registered and exchange fails closed |
+| `iboot.auth.server.token-exchange.clients.<client>.audiences` | Per caller | Allowed audience allow-list |
+| `iboot.security.audience` | `spring.application.name` | Resource-service audience; checked only for derived tokens carrying `act` |
+| `iboot.security.token-exchange.enabled` | `true` in service config, `false` by kernel default | Enables exchange for the caller; off by default to protect test slices |
+| `iboot.security.token-exchange.client-id` | Service name | Caller client identity |
+| `iboot.security.token-exchange.client-secret` | Environment variable | Must match the value registered at the auth service |
+| `iboot.security.token-exchange.auth-base-url` | `https://iboot-auth` | Auth service resolved through Nacos |
+| `/oauth2/token` service authorization | Four services + gateway/portal | Auth-service path-level authorization must explicitly allow callers |
+
+Secrets are injected through `.env` / KMS / K8s Secret and never enter the repository; the production
+`docker-compose.prod.yml` overlay fails fast when they are missing.

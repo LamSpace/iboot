@@ -65,11 +65,14 @@ class PermissionScopeClientTest {
 
     private PermissionScopeClient client;
 
+    private RestClient.Builder builder;
+
     @BeforeEach
     void setUp() {
-        RestClient.Builder builder = RestClient.builder();
+        builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        client = new PermissionScopeClient(builder, SCOPE_URL, 60);
+        client = new PermissionScopeClient(builder, SCOPE_URL, 60,
+                (subjectToken, audience, scopes) -> "derived-" + subjectToken);
 
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(Map.of("userId", 1L), null, List.of()));
@@ -90,7 +93,7 @@ class PermissionScopeClientTest {
     @Test
     void parsesScopeWithCallerToken() {
         server.expect(requestTo(SCOPE_URL))
-                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer tk-1"))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer derived-tk-1"))
                 .andRespond(withSuccess(SCOPE_BODY, MediaType.APPLICATION_JSON));
 
         MonitorPermissionScope scope = client.fetchCurrentUserScope();
@@ -117,6 +120,22 @@ class PermissionScopeClientTest {
     }
 
     /**
+     * 交换失败时失败关闭，不向系统服务发起请求。
+     */
+    @Test
+    void failsClosedWhenExchangeFails() {
+        PermissionScopeClient failing = new PermissionScopeClient(builder, SCOPE_URL, 60,
+                (subjectToken, audience, scopes) -> {
+                    throw new com.iboot.kernel.security.exchange.TokenExchangeException("auth down");
+                });
+
+        assertThatThrownBy(failing::fetchCurrentUserScope)
+                .isInstanceOf(ScopeUnavailableException.class)
+                .hasMessage("无法获取下游访问令牌");
+        server.verify();
+    }
+
+    /**
      * 配置键必须落在 monitor 命名空间。
      *
      * <p>拆分时从 job 复制了实现，键名一直沿用 {@code iboot.job.permission.*}，
@@ -128,6 +147,8 @@ class PermissionScopeClientTest {
         new ApplicationContextRunner()
                 .withConfiguration(AutoConfigurations.of(PropertyPlaceholderAutoConfiguration.class))
                 .withBean("loadBalancedRestClientBuilder", RestClient.Builder.class, () -> builder)
+                .withBean(com.iboot.kernel.security.exchange.TokenExchangeClient.class,
+                        () -> (subjectToken, audience, scopes) -> subjectToken)
                 .withBean(PermissionScopeClient.class)
                 .withPropertyValues("iboot.monitor.permission.scope-url=http://sentinel.test/api/auth/scope")
                 .run(context -> {

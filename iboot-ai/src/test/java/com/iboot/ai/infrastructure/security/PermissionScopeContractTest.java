@@ -95,6 +95,7 @@ class PermissionScopeContractTest {
         AiProperties properties = new AiProperties();
         properties.getPermission().setScopeUrl(stubUrl + "/api/auth/scope");
         properties.getPermission().setCacheSeconds(60);
-        return new PermissionScopeClient(RestClient.builder(), properties);
+        return new PermissionScopeClient(RestClient.builder(), properties,
+                new com.iboot.ai.testsupport.StubTokenExchangeClient(true));
     }
 }

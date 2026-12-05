@@ -19,7 +19,9 @@ package com.iboot.auth.infrastructure.security;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 授权服务器配置。
@@ -104,6 +106,11 @@ public class AuthServerProperties {
      * 门户地址，用于登录页的回跳链接与注册入口。
      */
     private String portalUrl = "http://localhost:5173";
+
+    /**
+     * RFC 8693 令牌交换配置。
+     */
+    private TokenExchange tokenExchange = new TokenExchange();
 
     /**
      * 获取签发者地址。
@@ -337,5 +344,129 @@ public class AuthServerProperties {
      */
     public void setPortalUrl(String portalUrl) {
         this.portalUrl = portalUrl;
+    }
+
+    /**
+     * 获取令牌交换配置。
+     *
+     * @return 令牌交换配置
+     */
+    public TokenExchange getTokenExchange() {
+        return tokenExchange;
+    }
+
+    /**
+     * 设置令牌交换配置。
+     *
+     * @param tokenExchange 令牌交换配置
+     */
+    public void setTokenExchange(TokenExchange tokenExchange) {
+        this.tokenExchange = tokenExchange;
+    }
+
+    /**
+     * RFC 8693 令牌交换配置。
+     *
+     * <p>调用方以机密客户端身份请求交换；密钥为空时该客户端不会被登记，交换请求随之失败关闭。
+     */
+    public static class TokenExchange {
+
+        /**
+         * 派生令牌有效期（分钟），同时受主体令牌剩余有效期约束。
+         */
+        private long accessTokenMinutes = 5L;
+
+        /**
+         * 调用方客户端配置，键为客户端标识。
+         */
+        private Map<String, ExchangeClient> clients = new LinkedHashMap<>();
+
+        /**
+         * 获取派生令牌有效期。
+         *
+         * @return 有效期（分钟）
+         */
+        public long getAccessTokenMinutes() {
+            return accessTokenMinutes;
+        }
+
+        /**
+         * 设置派生令牌有效期。
+         *
+         * @param accessTokenMinutes 有效期（分钟）
+         */
+        public void setAccessTokenMinutes(long accessTokenMinutes) {
+            this.accessTokenMinutes = accessTokenMinutes;
+        }
+
+        /**
+         * 获取调用方客户端配置。
+         *
+         * @return 客户端标识到配置的映射
+         */
+        public Map<String, ExchangeClient> getClients() {
+            return clients;
+        }
+
+        /**
+         * 设置调用方客户端配置。
+         *
+         * @param clients 客户端标识到配置的映射
+         */
+        public void setClients(Map<String, ExchangeClient> clients) {
+            this.clients = clients;
+        }
+    }
+
+    /**
+     * 令牌交换调用方客户端配置。
+     */
+    public static class ExchangeClient {
+
+        /**
+         * 客户端密钥；为空时不登记该客户端。
+         */
+        private String secret;
+
+        /**
+         * 允许请求的受众集合。
+         */
+        private List<String> audiences = new ArrayList<>();
+
+        /**
+         * 获取客户端密钥。
+         *
+         * @return 客户端密钥
+         */
+        public String getSecret() {
+            return secret;
+        }
+
+        /**
+         * 设置客户端密钥。
+         *
+         * @param secret 客户端密钥
+         */
+        public void setSecret(String secret) {
+            this.secret = secret;
+        }
+
+        /**
+         * 获取允许请求的受众集合。
+         *
+         * @return 受众集合
+         */
+        public List<String> getAudiences() {
+            return audiences;
+        }
+
+        /**
+         * 设置允许请求的受众集合。
+         *
+         * @param audiences 受众集合
+         */
+        public void setAudiences(List<String> audiences) {
+            this.audiences = audiences;
+        }
     }
 }

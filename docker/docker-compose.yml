@@ -104,6 +104,11 @@ x-app-env: &app-env
   IBOOT_SYSTEM_BASE_URL: https://iboot-system
   # 本地开发默认值；生产通过 .env 或 KMS 注入
   IBOOT_SYSTEM_INTERNAL_TOKEN: ${IBOOT_SYSTEM_INTERNAL_TOKEN:-iboot-dev-internal-token}
+  # 令牌交换客户端密钥；认证服务与调用方必须一致
+  IBOOT_AI_TOKEN_EXCHANGE_SECRET: ${IBOOT_AI_TOKEN_EXCHANGE_SECRET:-iboot-dev-ai-exchange-secret}
+  IBOOT_FILE_TOKEN_EXCHANGE_SECRET: ${IBOOT_FILE_TOKEN_EXCHANGE_SECRET:-iboot-dev-file-exchange-secret}
+  IBOOT_JOB_TOKEN_EXCHANGE_SECRET: ${IBOOT_JOB_TOKEN_EXCHANGE_SECRET:-iboot-dev-job-exchange-secret}
+  IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET: ${IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET:-iboot-dev-monitor-exchange-secret}
   SENTINEL_DASHBOARD: https://sentinel-dashboard:8858
   TEMPO_OTLP: https://tempo:4318/v1/traces
   IBOOT_LOGGING_KAFKA_ENABLED: "true"

@@ -16,12 +16,16 @@
 
 package com.iboot.ai.infrastructure.tool;
 
+import com.iboot.kernel.security.exchange.TokenExchangeClient;
+import com.iboot.kernel.security.exchange.TokenExchangeException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+
+import java.util.Set;
 
 /**
  * 调度服务的下游客户端。
@@ -46,13 +50,18 @@ public class JobApiClient {
 
     private final RestClient restClient;
 
+    private final TokenExchangeClient tokenExchangeClient;
+
     /**
      * 创建客户端。
      *
      * @param restClient 指向调度服务的 REST 客户端
+     * @param tokenExchangeClient 令牌交换客户端
      */
-    public JobApiClient(@Qualifier("jobRestClient") RestClient restClient) {
+    public JobApiClient(@Qualifier("jobRestClient") RestClient restClient,
+                        TokenExchangeClient tokenExchangeClient) {
         this.restClient = restClient;
+        this.tokenExchangeClient = tokenExchangeClient;
     }
 
     /**
@@ -64,10 +73,11 @@ public class JobApiClient {
      */
     public String backupSummary(String token) {
         requireToken(token);
+        String derived = exchange(token, Set.of("backup:record:list"));
         try {
             return restClient.get()
                     .uri("/api/monitor/backup/summary")
-                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + token)
+                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + derived)
                     .header(VERSION_HEADER, VERSION)
                     .accept(MediaType.APPLICATION_JSON)
                     .retrieve()
@@ -88,10 +98,11 @@ public class JobApiClient {
      */
     public String triggerBackup(String token) {
         requireToken(token);
+        String derived = exchange(token, Set.of("backup:record:create"));
         try {
             return restClient.post()
                     .uri("/api/monitor/backup/records")
-                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + token)
+                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + derived)
                     .header(VERSION_HEADER, VERSION)
                     .accept(MediaType.APPLICATION_JSON)
                     .retrieve()
@@ -106,6 +117,22 @@ public class JobApiClient {
     private void requireToken(String token) {
         if (token == null || token.isBlank()) {
             throw new AdminApiException(401, "缺少登录令牌");
+        }
+    }
+
+    /**
+     * 为下游调用换取派生令牌。
+     *
+     * @param token 调用者原始令牌
+     * @param scopes 请求的权限码
+     * @return 派生令牌
+     * @throws AdminApiException 交换失败时抛出，不回退原始令牌
+     */
+    private String exchange(String token, Set<String> scopes) {
+        try {
+            return tokenExchangeClient.exchange(token, "iboot-job", scopes);
+        } catch (TokenExchangeException e) {
+            throw new AdminApiException(0, "无法获取下游访问令牌", e);
         }
     }
 

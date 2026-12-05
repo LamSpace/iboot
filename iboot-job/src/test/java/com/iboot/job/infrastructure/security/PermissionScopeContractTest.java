@@ -93,6 +93,7 @@ class PermissionScopeContractTest {
 
     private PermissionScopeClient client() throws Exception {
         URL stubUrl = STUBS.findStubUrl("iboot-system");
-        return new PermissionScopeClient(RestClient.builder(), stubUrl + "/api/auth/scope", 60);
+        return new PermissionScopeClient(RestClient.builder(), stubUrl + "/api/auth/scope", 60,
+                (subjectToken, audience, scopes) -> subjectToken);
     }
 }

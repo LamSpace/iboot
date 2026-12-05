@@ -3,7 +3,7 @@
 > 本文只保留**尚未完成**的路线与**仍然生效**的约束；已完成能力见五条 Native 线的「已完成」与 [§3 业务能力基线](#3-业务能力基线)，
 > 用户视角的功能清单与启动方式见 [README](README.md)，每次交付的完整过程见 `openspec/changes/archive/`。
 > 项目性质：技术栈练习项目，在可运行的管理系统之上把 **Agent / Cloud / Security / Micro Service / SRE Native** 五种能力做成系统默认属性。
-> 每个条目都带验收判据，判据不成立的条目不进路线图。最近更新：2026-12-03
+> 每个条目都带验收判据，判据不成立的条目不进路线图。最近更新：2026-12-05
 
 ## 目录
 
@@ -52,14 +52,14 @@
 |---|---|---|
 | **Agent Native** | AI 是系统的一等执行单元 | 对话、RAG、编排、图谱、技能库、MCP 已落地；图编排、知识编译未开始 |
 | **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 已就位；K8s/Helm/CI/CD 未开始 |
-| **Security Native** | 每次调用都被验证 | B0–B6 已完成；Token Exchange、多客户端会话未开始 |
+| **Security Native** | 每次调用都被验证 | B0–B6 与 Token Exchange 已完成；多客户端会话未开始 |
 | **Micro Service Native** | 边界由领域模型驱动且可验证 | 拆分与治理已完成；契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘已完成（两条链路，报告 docs/zh/30），两个边界变更单已实施并归档 |
 | **SRE Native** | 告警和运维动作由 SLO/错误预算驱动 | 可观测栈、SLO 基线、燃烧率告警/Runbook 与 Trace-Log 关联已完成；上云与成本观测未开始 |
 
 跨线依赖：
 
 - Cloud Native 是 SRE 上云与 Security 网格化的运行底座。
-- Security Native 的 Token Exchange、多客户端会话可先于 Cloud Native 落地。
+- Security Native 的多客户端会话可先于 Cloud Native 落地。
 - Agent Native 的跨服务 Agent 化依赖 Micro Service Native 的边界与 Security Native 的授权。
 - Micro Service Native 的契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘（M2）已完成两条链路，报告见 [docs/zh/30](<./docs/zh/30-微服务边界复盘.md>)，两个边界变更单已实施并归档。
 
@@ -225,6 +225,7 @@ A6 来自 2026-11-28 对 LLM Wiki 的评估：定位为 RAG 之上的编译层�
 | 本地 TLS 与零信任基线 | 全链路 HTTPS/mTLS、每服务证书与 SPIFFE 身份、路径级授权、证书轮换、表/键级最小权限、OPA 与 SPIRE 演示 | 全部服务与中间件 | [docs/zh/27](<./docs/zh/27-TLS 与零信任操作指南.md>)、[docs/zh/23 §19](<./docs/zh/23-微服务底座操作指南.md>) |
 | 开发者 CLI 与 PAT | 登录、只读/写命令、PAT、scope、`authType`、审计认证方式 | `iboot-cli`、`iboot-auth` | [docs/zh/25](<./docs/zh/25-开发者 CLI 操作指南.md>)、[docs/zh/26](<./docs/zh/26-CI 与个人访问令牌.md>) |
 | 审计与在线会话 | 操作/登录/运行日志、在线会话 | `iboot-monitor` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
+| 服务间令牌交换 | RFC 8693 派生令牌：受众白名单、scope 收窄、随来源会话/PAT 撤销、失败关闭 | `iboot-auth`、`iboot-kernel`、`iboot-ai`、`iboot-file`、`iboot-job`、`iboot-monitor` | [docs/zh/23 §8.9](<./docs/zh/23-微服务底座操作指南.md#89-服务间令牌交换s1>) |
 
 #### 6.2.1 开发者入口（CLI）
 
@@ -277,7 +278,6 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 
 | ID | 内容 | 技术 / 约束 | 时机 | 验收判据 |
 |---|---|---|---|---|
-| S1 | Token Exchange | RFC 8693；服务代表用户调用时签发收窄 scope/audience 的派生令牌；Spring Security 7 支持情况先 spike；原始 JWT 不转发 | 下一步 | workflow 以用户身份调 file 时使用派生令牌；原始 JWT 不转发；audience 不匹配被拒 |
 | S2 | Secret 管理 | K8s Secret 走 KMS/ACK Secret；CI Secrets 不入仓；与 C3 同步 | 下一步（C3 同步） | 仓库无明文密钥；轮换流程可执行 |
 | S3 | 微信小程序身份接入 | `/api/auth/wechat/token` 与 `/bind`；`auth_wechat_binding` 表；wx.login → jscode2session；未绑定返回 5 分钟一次性 bindTicket；绑定必须验证既有凭据并复用失败计数/锁定；appsecret 只在服务端；session_key 不下发；openid 按 PII 脱敏；网关 auth 白名单加新端点；登录端点限流；审计写 `browser=WeChat MiniProgram`、`os=WeChat` | 后续（C3/C4 提供公网 HTTPS 后） | 首次进入返回未绑定且不签发业务令牌；正确凭据绑定成功并静默登录；错误密码计入锁定；未绑定 openid 调业务接口 401；A 用户只见自己的数据；令牌过期静默重登一次不死循环；审批通过/驳回审计有操作人；客户端与日志无 appsecret/session_key；生产域名 HTTPS + 443 + 备案 + 白名单；v3 下载不暴露 MinIO 内网地址；v3 订阅消息仅授权后发送 |
 | S4 | 多客户端会话模型 | 会话键改为 `userId + clientType`；驱逐只在同类型内发生；在线列表显示客户端类型；涉及 `online_token` 键设计与在线列表 | 下一步（S3 前置） | 门户登录不驱逐小程序会话；管理员强制下线覆盖所有类型；在线列表可区分客户端类型 |
@@ -437,7 +437,7 @@ Trace-Log 关联的告警入口使用本地 Grafana 地址 `https://localhost:30
 - Argo CD：进入 C7 时定版本。
 - Kind：进入 C3 时按目标 K8s minor 选定；本地与 ACK 不要求同 minor，清单保持兼容。
 - Spring Cloud Kubernetes：跟随 Spring Cloud 2025.1.x，待验证。
-- Spring Security 7 Token Exchange：待 spike。
+- Spring Security 7 Token Exchange：已完成。SAS 7.0.3 自带 RFC 8693 转换器与客户端认证，provider 按本项目会话/PAT 模型自研，见 [docs/zh/23 §8.9](<./docs/zh/23-微服务底座操作指南.md#89-服务间令牌交换s1>)。
 - AgentScope Java 2.0.1 Graph：待 spike。
 
 Spring Cloud Contract 5.0.3 与 RestAssured 7.0.0 已完成 Boot 4 验证并落地，契约测试见

@@ -16,6 +16,7 @@
 
 package com.iboot.ai.infrastructure.tool;
 
+import com.iboot.ai.testsupport.StubTokenExchangeClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -47,11 +48,16 @@ class JobApiClientTest {
 
     private JobApiClient client;
 
+    private StubTokenExchangeClient tokenExchangeClient;
+
+    private RestClient.Builder builder;
+
     @BeforeEach
     void setUp() {
-        RestClient.Builder builder = RestClient.builder();
+        builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        client = new JobApiClient(builder.baseUrl("http://job.test").build());
+        tokenExchangeClient = new StubTokenExchangeClient();
+        client = new JobApiClient(builder.baseUrl("http://job.test").build(), tokenExchangeClient);
     }
 
     /**
@@ -60,7 +66,7 @@ class JobApiClientTest {
     @Test
     void backupSummarySendsTokenAndVersion() {
         server.expect(requestTo("http://job.test/api/monitor/backup/summary"))
-                .andExpect(header("Authorization", "Bearer tk-1"))
+                .andExpect(header("Authorization", "Bearer derived-tk-1"))
                 .andExpect(header("Accept-Version", "1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":{\"enabled\":true}}",
                         MediaType.APPLICATION_JSON));
@@ -68,6 +74,7 @@ class JobApiClientTest {
         String body = client.backupSummary("tk-1");
 
         assertThat(body).contains("\"enabled\":true");
+        assertThat(tokenExchangeClient.calls()).containsExactly("iboot-job:[backup:record:list]");
         server.verify();
     }
 
@@ -78,12 +85,13 @@ class JobApiClientTest {
     void triggerBackupUsesPost() {
         server.expect(requestTo("http://job.test/api/monitor/backup/records"))
                 .andExpect(method(HttpMethod.POST))
-                .andExpect(header("Authorization", "Bearer tk-1"))
+                .andExpect(header("Authorization", "Bearer derived-tk-1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":{\"id\":7}}", MediaType.APPLICATION_JSON));
 
         String body = client.triggerBackup("tk-1");
 
         assertThat(body).contains("\"id\":7");
+        assertThat(tokenExchangeClient.calls()).containsExactly("iboot-job:[backup:record:create]");
         server.verify();
     }
 
@@ -98,6 +106,22 @@ class JobApiClientTest {
         assertThatThrownBy(() -> client.backupSummary("tk-1"))
                 .isInstanceOf(AdminApiException.class)
                 .hasMessage("无权访问下游接口");
+    }
+
+    /**
+     * 交换失败时失败关闭，不向调度服务发起请求。
+     */
+    @Test
+    void failsClosedWhenExchangeFails() {
+        JobApiClient failing = new JobApiClient(builder.baseUrl("http://job.test").build(),
+                (subject, audience, scopes) -> {
+                    throw new com.iboot.kernel.security.exchange.TokenExchangeException("auth down");
+                });
+
+        assertThatThrownBy(() -> failing.backupSummary("tk-1"))
+                .isInstanceOf(AdminApiException.class)
+                .hasMessage("无法获取下游访问令牌");
+        server.verify();
     }
 
     /**

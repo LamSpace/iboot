@@ -22,6 +22,8 @@ import org.springframework.cloud.contract.stubrunner.junit.StubRunnerExtension;
 import org.springframework.cloud.contract.stubrunner.spring.StubRunnerProperties;
 import org.springframework.web.client.RestClient;
 
+import com.iboot.ai.testsupport.StubTokenExchangeClient;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -89,6 +91,6 @@ class AdminApiContractTest {
     private AdminApiClient client(String adminUrl, String monitorUrl) {
         RestClient admin = RestClient.builder().baseUrl(adminUrl).build();
         RestClient monitor = RestClient.builder().baseUrl(monitorUrl).build();
-        return new AdminApiClient(admin, monitor);
+        return new AdminApiClient(admin, monitor, new StubTokenExchangeClient(true));
     }
 }

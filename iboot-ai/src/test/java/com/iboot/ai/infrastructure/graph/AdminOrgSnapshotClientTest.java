@@ -19,6 +19,7 @@ package com.iboot.ai.infrastructure.graph;
 import com.iboot.ai.application.service.graph.GraphSyncException;
 import com.iboot.ai.domain.graph.GraphSnapshot;
 import com.iboot.ai.infrastructure.config.GraphProperties;
+import com.iboot.ai.testsupport.StubTokenExchangeClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -84,14 +85,19 @@ class AdminOrgSnapshotClientTest {
 
     private GraphProperties properties;
 
+    private StubTokenExchangeClient tokenExchangeClient;
+
+    private RestClient.Builder builder;
+
     @BeforeEach
     void setUp() {
         properties = new GraphProperties();
         properties.getSync().setPageSize(200);
         properties.getSync().setMaxPages(50);
-        RestClient.Builder builder = RestClient.builder().baseUrl(BASE_URL);
+        builder = RestClient.builder().baseUrl(BASE_URL);
         server = MockRestServiceServer.bindTo(builder).build();
-        client = new AdminOrgSnapshotClient(builder.build(), properties);
+        tokenExchangeClient = new StubTokenExchangeClient();
+        client = new AdminOrgSnapshotClient(builder.build(), properties, tokenExchangeClient);
     }
 
     @Test
@@ -174,9 +180,25 @@ class AdminOrgSnapshotClientTest {
                 .hasMessageContaining("权限");
     }
 
+    /**
+     * 交换失败时失败关闭，不向 admin 发起请求。
+     */
+    @Test
+    void failsClosedWhenExchangeFails() {
+        AdminOrgSnapshotClient failing = new AdminOrgSnapshotClient(builder.build(), properties,
+                (subject, audience, scopes) -> {
+                    throw new com.iboot.kernel.security.exchange.TokenExchangeException("auth down");
+                });
+
+        assertThatThrownBy(() -> failing.fetch("test-token"))
+                .isInstanceOf(GraphSyncException.class)
+                .hasMessage("无法获取下游访问令牌");
+        server.verify();
+    }
+
     private void expectBaseRequests() {
         server.expect(requestTo(BASE_URL + "/api/dept/list"))
-                .andExpect(header("Authorization", "Bearer test-token"))
+                .andExpect(header("Authorization", "Bearer derived-test-token"))
                 .andRespond(withSuccess(DEPTS, MediaType.APPLICATION_JSON));
         server.expect(requestTo(BASE_URL + "/api/menu/list")).andRespond(withSuccess(MENUS, MediaType.APPLICATION_JSON));
         server.expect(requestTo(BASE_URL + "/api/role/list?pageNum=1&pageSize=200"))

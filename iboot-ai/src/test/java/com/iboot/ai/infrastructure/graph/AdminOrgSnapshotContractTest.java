@@ -79,6 +79,7 @@ class AdminOrgSnapshotContractTest {
         properties.getSync().setPageSize(200);
         properties.getSync().setMaxPages(50);
         return new AdminOrgSnapshotClient(
-                RestClient.builder().baseUrl(stubUrl.toString()).build(), properties);
+                RestClient.builder().baseUrl(stubUrl.toString()).build(), properties,
+                new com.iboot.ai.testsupport.StubTokenExchangeClient(true));
     }
 }
