@@ -229,6 +229,7 @@ Alerts:
 | No SSE deltas | Proxy buffering or client parsing error | Confirm empty `choices` are not treated as completion; check proxy buffering |
 | Conversation list is empty | Conversation index TTL expired or the user has no conversations | Normal; start a new conversation |
 | Authentication 401 | Wrong `jwt.jwk-set-uri`, stale auth-service public key, or logged-out session | Check the JWK address and log in again |
+| Model call fails with `PKIX path building failed` | The JVM trust store only has the local CA, or it was not rebuilt | Run `scripts/tls-init.sh --sync-only` to rebuild the merged trust store (local CA + JDK public roots) and restart `iboot-ai`; verify with `scripts/regress/truststore.sh` |
 
 ## 9. Testing
 

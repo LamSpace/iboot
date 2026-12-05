@@ -23,9 +23,10 @@ Encryption scope completed so far:
 ### 2.1 Generation
 
 ```bash
-scripts/tls-init.sh          # Generate/re-sign when missing or remaining validity < 30 days
-scripts/tls-init.sh --force  # Force re-sign
-scripts/tls-init.sh --check  # Only check validity and certificate purposes
+scripts/tls-init.sh             # Generate/re-sign when missing or remaining validity < 30 days
+scripts/tls-init.sh --force     # Force re-sign
+scripts/tls-init.sh --check     # Only check validity and certificate purposes
+scripts/tls-init.sh --sync-only # Only rebuild the trust store and runtime copies
 ```
 
 Certificates are written to `docker/certs/` (ignored by `.gitignore`):
@@ -37,7 +38,7 @@ Certificates are written to `docker/certs/` (ignored by `.gitignore`):
 | `portal.pem` / `portal-key.pem` | Shared leaf certificate for the portal, Nacos, Tempo and observability consoles; the portal also uses it as the client certificate for upstream access |
 | `services/<service>.pem` / `<service>-key.pem` | Each deployable service's own leaf certificate and key, used for both server and client identity |
 | `clients/prometheus.pem` / `clients/blackbox.pem` and similar | Probe client certificates for Prometheus and blackbox |
-| `truststore.p12` | Java trust store, password `changeit` |
+| `truststore.p12` | Java trust store with the local CA plus JDK public roots, password `changeit` |
 
 The shared portal certificate's SANs cover `localhost`, `127.0.0.1`, `::1`, `host.docker.internal`,
 `*.iboot.local` and all service names; each service certificate's SANs cover its own service name,
@@ -46,8 +47,8 @@ include both `serverAuth` and `clientAuth`; probe client certificates include on
 B5.2, `--check` rejects old certificates missing `clientAuth` and re-signs automatically.
 
 The first generation creates the local CA with `mkcert`; afterwards leaf certificates are signed by
-`openssl` with the same CA; `truststore.p12` and the browser trust chain stay unchanged. The script
-depends on `mkcert`, `openssl` and `keytool`. When mkcert is missing:
+`openssl` with the same CA; the browser trust chain stays unchanged. The script depends on `mkcert`,
+`openssl` and `keytool`. When mkcert is missing:
 
 ```bash
 # Ubuntu
@@ -55,6 +56,19 @@ sudo apt-get install -y mkcert libnss3-tools
 # Or build from source
 go install filippo.io/mkcert@v1.4.4
 export PATH="$(go env GOPATH)/bin:$PATH"
+```
+
+`truststore.p12` merges the JDK's own `cacerts` (public roots) with the local CA: internal mTLS is
+still validated by the local CA, while public endpoints such as model services are validated by
+public roots. It never uses trust-all or disables hostname verification. The script locates `cacerts`
+in this order: `IBOOT_TRUSTSTORE_CACERTS`, `$JAVA_HOME/lib/security/cacerts`, then the path derived
+from the `java` executable. If none exists it fails and asks for an explicit path instead of
+generating a local-CA-only trust store. After a JDK upgrade, rerun `scripts/tls-init.sh --sync-only`
+and restart the processes that use this trust store. To verify:
+
+```bash
+keytool -list -keystore docker/certs/truststore.p12 -storepass changeit \
+  | grep -E 'iboot-local-ca-|trustedCertEntry' | wc -l
 ```
 
 ### 2.2 Browser Trust
@@ -206,6 +220,7 @@ the public entry.
 - Spring clients use the SSL bundle (`spring.http.clients.ssl.bundle=iboot`) and automatically present their own service certificate as the client certificate; the gateway additionally sets `spring.cloud.gateway.server.webflux.httpclient.ssl.ssl-bundle=iboot`.
 - Portal nginx presents the portal certificate with `proxy_ssl_certificate`; the host Vite proxy sets `ca` / `cert` / `key`. Prometheus and blackbox use `clients/prometheus.pem` and `clients/blackbox.pem` respectively.
 - Non-Spring clients such as Druid, the MinIO SDK and the Neo4j driver use the JVM trust store: `-Djavax.net.ssl.trustStore=docker/certs/truststore.p12`.
+- That trust store contains both the local CA and the JDK public roots: internal components are still validated only by the local CA, while public endpoints are validated by public roots. Restart the process after rebuilding the trust store.
 - On the host, `dev-init.sh` injects it into every Java process; in Docker, compose injects it through `JAVA_TOOL_OPTIONS`.
 - Nacos registration instances use `secure=true`, and the gateway's `lb://` chooses HTTPS accordingly. Host services register with `127.0.0.1` (covered by certificate SANs), and Docker services register by service name (resolved by Docker DNS).
 
@@ -221,6 +236,7 @@ the public entry.
 ### 8.4 Acceptance
 
 ```bash
+scripts/regress/truststore.sh
 REG_CACERT="$PWD/docker/certs/ca/rootCA.pem" scripts/regress/tls.sh
 REG_CACERT="$PWD/docker/certs/ca/rootCA.pem" scripts/regress/internal-tls.sh
 REG_CACERT="$PWD/docker/certs/ca/rootCA.pem" scripts/regress/regress.sh
