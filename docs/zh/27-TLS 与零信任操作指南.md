@@ -25,9 +25,10 @@
 ### 2.1 生成
 
 ```bash
-scripts/tls-init.sh          # 不存在或剩余有效期 < 30 天时生成/重签
-scripts/tls-init.sh --force  # 强制重签
-scripts/tls-init.sh --check  # 只检查有效期与证书用途
+scripts/tls-init.sh             # 不存在或剩余有效期 < 30 天时生成/重签
+scripts/tls-init.sh --force     # 强制重签
+scripts/tls-init.sh --check     # 只检查有效期与证书用途
+scripts/tls-init.sh --sync-only # 只重建信任库与运行期副本
 ```
 
 证书写入 `docker/certs/`（已被 `.gitignore` 忽略）：
@@ -39,7 +40,7 @@ scripts/tls-init.sh --check  # 只检查有效期与证书用途
 | `portal.pem` / `portal-key.pem` | 门户、Nacos、Tempo 与可观测控制台的共享叶子证书；门户也用它作为访问上游的客户端证书 |
 | `services/<service>.pem` / `<service>-key.pem` | 十个可部署服务各自的叶子证书与私钥，同时用于服务端与客户端身份 |
 | `clients/prometheus.pem` / `clients/blackbox.pem` 等 | Prometheus 与 blackbox 的探针客户端证书 |
-| `truststore.p12` | Java 信任库，口令 `changeit` |
+| `truststore.p12` | Java 信任库，本地 CA + JDK 公共根证书，口令 `changeit` |
 
 共享门户证书的 SAN 覆盖 `localhost`、`127.0.0.1`、`::1`、`host.docker.internal`、
 `*.iboot.local` 与全部服务名；每个服务证书的 SAN 覆盖自身服务名、`localhost`、
@@ -48,7 +49,7 @@ scripts/tls-init.sh --check  # 只检查有效期与证书用途
 会拒绝缺少 `clientAuth` 的旧证书，并自动重签。
 
 首次生成由 `mkcert` 创建本地 CA，之后叶子证书由 `openssl` 使用同一 CA 签发；
-`truststore.p12` 与浏览器信任链保持不变。脚本依赖 `mkcert`、`openssl` 与 `keytool`。mkcert 缺失时：
+浏览器信任链保持不变。脚本依赖 `mkcert`、`openssl` 与 `keytool`。mkcert 缺失时：
 
 ```bash
 # Ubuntu
@@ -56,6 +57,18 @@ sudo apt-get install -y mkcert libnss3-tools
 # 或从源码构建
 go install filippo.io/mkcert@v1.4.4
 export PATH="$(go env GOPATH)/bin:$PATH"
+```
+
+`truststore.p12` 由 JDK 自带的 `cacerts`（公共根证书）与本地 CA 合并生成：内部 mTLS
+仍由本地 CA 校验，公网端点（如模型服务）由公共根证书校验；不使用 trust-all，也不
+关闭主机名校验。脚本依次按 `IBOOT_TRUSTSTORE_CACERTS`、`$JAVA_HOME/lib/security/cacerts`、
+`java` 可执行文件实际路径定位 `cacerts`，找不到时失败并提示显式指定，不会生成只含
+本地 CA 的信任库。JDK 升级后需要重跑 `scripts/tls-init.sh --sync-only` 并重启使用该
+信任库的进程。验证方式：
+
+```bash
+keytool -list -keystore docker/certs/truststore.p12 -storepass changeit \
+  | grep -E 'iboot-local-ca-|trustedCertEntry' | wc -l
 ```
 
 ### 2.2 浏览器信任
@@ -218,6 +231,8 @@ B2 在不改变公开入口的前提下，把门户到网关、服务间、JWKS 
   `clients/blackbox.pem`。
 - Druid、MinIO SDK、Neo4j 驱动等非 Spring 客户端使用 JVM 信任库：
   `-Djavax.net.ssl.trustStore=docker/certs/truststore.p12`。
+- 该信任库同时包含本地 CA 与 JDK 公共根证书：内部组件仍只由本地 CA 校验，公网端点
+  由公共根证书校验。重建信任库后需重启对应进程才会生效。
 - 宿主机由 `dev-init.sh` 为每个 Java 进程注入；Docker 由 compose 的
   `JAVA_TOOL_OPTIONS` 注入。
 - Nacos 注册实例的 `secure=true`，网关的 `lb://` 据此选择 HTTPS。宿主机服务以
@@ -235,6 +250,7 @@ B2 在不改变公开入口的前提下，把门户到网关、服务间、JWKS 
 ### 8.4 验收
 
 ```bash
+scripts/regress/truststore.sh
 REG_CACERT="$PWD/docker/certs/ca/rootCA.pem" scripts/regress/tls.sh
 REG_CACERT="$PWD/docker/certs/ca/rootCA.pem" scripts/regress/internal-tls.sh
 REG_CACERT="$PWD/docker/certs/ca/rootCA.pem" scripts/regress/regress.sh

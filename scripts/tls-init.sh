@@ -6,6 +6,7 @@
 #   scripts/tls-init.sh --force      强制重签
 #   scripts/tls-init.sh --check      只检查证书，不生成
 #   scripts/tls-init.sh --sync-runtime 只重建信任库与运行期副本（CA 轮换阶段使用）
+#   scripts/tls-init.sh --sync-only    同 --sync-runtime，便于记忆的别名
 #
 # 证书目录默认是 docker/certs（已在 .gitignore 中）。浏览器信任需要另外执行一次
 # `CAROOT=<证书目录>/ca mkcert -install`，该步骤可能需要管理员权限，脚本不代为执行。
@@ -13,10 +14,14 @@
 # 叶子证书由 mkcert 生成的本地 CA 通过 openssl 签发，EKU 同时包含 serverAuth 与
 # clientAuth，服务证书因此可以直接作为服务间 mTLS 的客户端身份。
 #
+# 信任库由 JDK 自带的 cacerts（公共根证书）与本地 CA 合并生成，同时支持公网端点与
+# 本地 mTLS。JDK 升级后需要重跑 --sync-runtime 并重启使用该信任库的进程。
+#
 # 可用环境变量：
-#   IBOOT_TLS_CERT_DIR   证书输出目录，默认 <repo>/docker/certs
-#   IBOOT_TLS_CAROOT     mkcert 的 CAROOT，默认 <证书目录>/ca
-#   MKCERT               mkcert 可执行文件，默认从 PATH 查找
+#   IBOOT_TLS_CERT_DIR       证书输出目录，默认 <repo>/docker/certs
+#   IBOOT_TLS_CAROOT         mkcert 的 CAROOT，默认 <证书目录>/ca
+#   MKCERT                   mkcert 可执行文件，默认从 PATH 查找
+#   IBOOT_TRUSTSTORE_CACERTS JDK cacerts 路径，默认依次取 JAVA_HOME 与 java 命令推导
 
 set -euo pipefail
 
@@ -93,7 +98,7 @@ for arg in "$@"; do
     case "$arg" in
         --force) FORCE=1 ;;
         --check) CHECK_ONLY=1 ;;
-        --sync-runtime) SYNC_ONLY=1 ;;
+        --sync-runtime|--sync-only) SYNC_ONLY=1 ;;
         -h|--help) usage; exit 0 ;;
         *) printf '[ERROR] 未知参数：%s\n' "$arg" >&2; exit 2 ;;
     esac
@@ -301,9 +306,39 @@ check_expiry() {
     log "exporter 证书有效：${#EXPORTER_NAMES[@]} 张（$SERVICE_DIR）"
 }
 
+# 定位 JDK 公共信任库：显式变量优先，其次 JAVA_HOME，最后由 java 可执行文件推导。
+locate_jdk_cacerts() {
+    local java_bin candidate
+    if [ -n "${IBOOT_TRUSTSTORE_CACERTS:-}" ]; then
+        [ -f "$IBOOT_TRUSTSTORE_CACERTS" ] \
+            || fail "IBOOT_TRUSTSTORE_CACERTS 指向的文件不存在：$IBOOT_TRUSTSTORE_CACERTS"
+        printf '%s\n' "$IBOOT_TRUSTSTORE_CACERTS"
+        return 0
+    fi
+    if [ -n "${JAVA_HOME:-}" ] && [ -f "$JAVA_HOME/lib/security/cacerts" ]; then
+        printf '%s\n' "$JAVA_HOME/lib/security/cacerts"
+        return 0
+    fi
+    java_bin="$(command -v java 2>/dev/null || true)"
+    if [ -n "$java_bin" ]; then
+        candidate="$(readlink -f "$java_bin" 2>/dev/null || true)"
+        if [ -n "$candidate" ]; then
+            candidate="$(dirname "$(dirname "$candidate")")/lib/security/cacerts"
+            if [ -f "$candidate" ]; then
+                printf '%s\n' "$candidate"
+                return 0
+            fi
+        fi
+    fi
+    fail "无法定位 JDK cacerts，请设置 IBOOT_TRUSTSTORE_CACERTS=/path/to/cacerts"
+}
+
+# 合并信任库：先复制 JDK 公共根证书，再导入本地 CA，重复执行先删除再重建。
 build_truststore() {
+    local cacerts tmp ca n=0 public_count
+    cacerts="$(locate_jdk_cacerts)"
     log "生成 Java 信任库：$TRUSTSTORE"
-    local tmp ca n=0
+    log "  公共根证书：$cacerts"
     tmp="$(mktemp -d)"
     # rootCA.pem 在 CA 轮换窗口内可能是多张 CA 的 bundle；逐张导入。
     awk -v dir="$tmp" '
@@ -311,6 +346,19 @@ build_truststore() {
         n > 0 { print > (dir "/ca-" n ".pem") }
     ' "$ROOT_CA"
     rm -f "$TRUSTSTORE"
+    keytool -importkeystore -noprompt \
+        -srckeystore "$cacerts" \
+        -srcstorepass changeit \
+        -destkeystore "$TRUSTSTORE" \
+        -deststoretype PKCS12 \
+        -deststorepass changeit >/dev/null 2>&1
+    public_count="$(keytool -list -keystore "$TRUSTSTORE" -storepass changeit 2>/dev/null \
+        | grep -c 'trustedCertEntry' || true)"
+    if [ "$public_count" -lt 1 ]; then
+        rm -rf "$tmp"
+        rm -f "$TRUSTSTORE"
+        fail "JDK cacerts 中没有可用根证书：$cacerts（检查 IBOOT_TRUSTSTORE_CACERTS）"
+    fi
     for ca in "$tmp"/ca-*.pem; do
         [ -f "$ca" ] || continue
         keytool -importcert -noprompt \
@@ -318,12 +366,13 @@ build_truststore() {
             -file "$ca" \
             -keystore "$TRUSTSTORE" \
             -storetype PKCS12 \
-            -storepass changeit >/dev/null
+            -storepass changeit >/dev/null 2>&1
         n=$((n + 1))
     done
     rm -rf "$tmp"
     [ -f "$TRUSTSTORE" ] || fail "Java 信任库生成失败：$TRUSTSTORE"
     chmod 644 "$TRUSTSTORE"
+    log "  已合并公共根证书 ${public_count} 张、本地 CA ${n} 张"
 }
 
 if [ "$CHECK_ONLY" -eq 1 ]; then
