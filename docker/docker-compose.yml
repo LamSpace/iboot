@@ -368,7 +368,8 @@ services:
   spire-demo:
     image: ghcr.io/spiffe/spire-agent:1.12.4
     container_name: iboot-spire-demo
-    profiles: ["spire"]
+    # 独立 profile：demo 需要额外的注册条目，由 scripts/spire-up.sh 单独启动。
+    profiles: ["spire-demo"]
     entrypoint: ["/opt/spire/bin/spire-agent"]
     command: ["api", "fetch", "x509", "-socketPath", "/run/spire/sockets/agent.sock", "-output", "json"]
     volumes:
@@ -423,7 +424,10 @@ services:
       # Druid 入口只保存基础路径，门户按所选模块拼接 /console/{service}/druid/index.html
       SYS_DRUID_MONITOR_URL: ${SYS_DRUID_MONITOR_URL:-/console}
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-system.p12:/certs/client.p12:ro
       - ./certs/runtime/services/iboot-system.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-system-key.pem:/certs/nacos-client-key.pem:ro
@@ -481,7 +485,10 @@ services:
       ELASTICSEARCH_USERNAME: iboot_ai
       ELASTICSEARCH_PASSWORD: ${ES_AI_PASSWORD:?ES_AI_PASSWORD 必须在 .env 中设置}
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-ai.p12:/certs/client.p12:ro
       - ./certs/runtime/services/iboot-ai.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-ai-key.pem:/certs/nacos-client-key.pem:ro
@@ -533,7 +540,10 @@ services:
       IBOOT_TLS_KEY_FILE: /certs/services/iboot-file-key.pem
       JAVA_OPTIONS: "-Xms256m -Xmx512m --enable-native-access=ALL-UNNAMED"
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-file.p12:/certs/client.p12:ro
       - ./certs/runtime/services/iboot-file.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-file-key.pem:/certs/nacos-client-key.pem:ro
@@ -582,7 +592,10 @@ services:
       # 持久化签名密钥：认证服务重启后仍能验证此前签发的令牌
       IBOOT_AUTH_JWK_FILE: /app/keys/iboot-auth-jwk.json
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-auth.p12:/certs/client.p12:ro
       - ./certs/runtime/services/iboot-auth.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-auth-key.pem:/certs/nacos-client-key.pem:ro
@@ -629,7 +642,10 @@ services:
       IBOOT_ROCKETMQ_ACCESS_KEY: ${ROCKETMQ_NOTIFY_ACCESS_KEY:?ROCKETMQ_NOTIFY_ACCESS_KEY 必须在 .env 中设置}
       IBOOT_ROCKETMQ_SECRET_KEY: ${ROCKETMQ_NOTIFY_SECRET_KEY:?ROCKETMQ_NOTIFY_SECRET_KEY 必须在 .env 中设置}
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-notify.p12:/certs/client.p12:ro
       - ./certs/runtime/services/iboot-notify.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-notify-key.pem:/certs/nacos-client-key.pem:ro
@@ -679,7 +695,10 @@ services:
       # 容器内没有 docker CLI；启用备份会触发启动自检失败
       IBOOT_BACKUP_ENABLED: "false"
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-job.p12:/certs/client.p12:ro
       - ./certs/runtime/services/iboot-job.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-job-key.pem:/certs/nacos-client-key.pem:ro
@@ -730,7 +749,10 @@ services:
       - data
       - tx
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-workflow.p12:/certs/client.p12:ro
       - ./certs/runtime/services/iboot-workflow.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-workflow-key.pem:/certs/nacos-client-key.pem:ro
@@ -776,7 +798,10 @@ services:
       ELASTICSEARCH_USERNAME: iboot_monitor
       ELASTICSEARCH_PASSWORD: ${ES_MONITOR_PASSWORD:?ES_MONITOR_PASSWORD 必须在 .env 中设置}
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-monitor.p12:/certs/client.p12:ro
       - ./certs/runtime/services/iboot-monitor.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-monitor-key.pem:/certs/nacos-client-key.pem:ro
@@ -817,7 +842,10 @@ services:
       JAVA_OPTIONS: "-Xms256m -Xmx512m --enable-native-access=ALL-UNNAMED"
       SPRING_PROFILES_ACTIVE: nacos
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-gateway.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-gateway-key.pem:/certs/nacos-client-key.pem:ro
       - admin_logs:/app/logs
@@ -860,7 +888,10 @@ services:
       IBOOT_OPS_SECURITY_ENABLED: "false"
       IBOOT_OPS_USER: ops
     volumes:
-      - ./certs/runtime:/certs:ro
+      # 父目录不整体挂载：Docker 无法在只读父挂载下创建单文件挂载点
+      - ./certs/runtime/truststore.p12:/certs/truststore.p12:ro
+      - ./certs/runtime/ca/rootCA.pem:/certs/ca/rootCA.pem:ro
+      - ./certs/runtime/services:/certs/services:ro
       - ./certs/runtime/services/iboot-ops.pem:/certs/nacos-client.pem:ro
       - ./certs/runtime/services/iboot-ops-key.pem:/certs/nacos-client-key.pem:ro
       - admin_logs:/app/logs
