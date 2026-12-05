@@ -235,7 +235,7 @@ Full Docker deployment uses Silo by default (`IBOOT_FILE_STORAGE_TYPE=silo`). Co
 
 ## Internal TLS and mTLS (B2 / B5.1 / B5.2 / B5.3)
 
-- Business services and the gateway mount `./certs/runtime:/certs:ro` and use `server.ssl` through `IBOOT_TLS_CERT_DIR=/certs`; each service then loads its own `services/<service>.pem` certificate through `IBOOT_TLS_CERT_FILE` / `IBOOT_TLS_KEY_FILE`. `JAVA_TOOL_OPTIONS` injects the PKCS12 truststore.
+- Business services and the gateway mount `truststore.p12`, `ca/rootCA.pem` and `services/` separately as read-only paths under `/certs` (not the whole `/certs` directory, because Docker cannot create single-file mountpoints such as `/certs/client.p12` under a read-only parent mount), and use `server.ssl` through `IBOOT_TLS_CERT_DIR=/certs`; each service then loads its own `services/<service>.pem` certificate through `IBOOT_TLS_CERT_FILE` / `IBOOT_TLS_KEY_FILE`. `JAVA_TOOL_OPTIONS` injects the PKCS12 truststore.
 - Service ports set `server.ssl.client-auth=need` and accept only client certificates signed by the local CA; service certificate EKUs include both `serverAuth` and `clientAuth`.
 - Portal nginx mounts `portal.pem` and uses `proxy_ssl_certificate` for upstream access; Prometheus and blackbox scrape service ports with dedicated certificates under `/certs/clients/`.
 - The four exporters provide HTTPS + client certificates only; Prometheus scrapes with its own client certificate, configured in `scripts/exporters/`. Certificate rotation entry: `scripts/tls-rotate.sh`.

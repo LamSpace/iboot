@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "0131ad279f7184bbbaa5204684c0cbc3f115fdbf4ebbba1529115f82bb296230",
-      "enSha256": "9b899932f4655992fdc356662ec3625e89575a8523da32a2dcecb4250ae72692"
+      "sourceSha256": "247bd4fd4119a9ab56da43307759a6f648c112ee7e8c25b08689f355038f2216",
+      "enSha256": "1fc00f889569a4c946b48fd913d00fe475b1c04b6ec75c5d5391456e3b9dc164"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",
@@ -244,8 +244,8 @@
     {
       "source": "docker/README.md",
       "en": "docker/README.en.md",
-      "sourceSha256": "108e15a192157933924577552bc7a82effff272e0a1635b6536bcc53c8552341",
-      "enSha256": "754e16d710e2ccdaa8e42f8bb44b8709a9387cb0ba62d1ccaa27abca8e806c7b"
+      "sourceSha256": "4eb1863f6b4a9c6512e8d8ce9bac948d9f90b4eca9466bd967a633e7e1cd615d",
+      "enSha256": "45772aa83c61e8b1d3acdeb78aff53eb877ebe5a654ef1f6f27709cfa2cc61f5"
     },
     {
       "source": "scripts/README.md",
