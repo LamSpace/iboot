@@ -31,8 +31,8 @@ import java.util.List;
  * @author iBoot Team
  * @since 1.0.0
  */
-public record AgentChatRequest(@NotNull Long agentId,
+public record AgentChatRequest(@NotNull(message = "智能体 ID 不能为空") Long agentId,
                                String conversationId,
-                               @NotBlank String content,
+                               @NotBlank(message = "消息内容不能为空") String content,
                                List<String> skillIds) {
 }

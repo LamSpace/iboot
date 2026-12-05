@@ -44,9 +44,9 @@ import java.util.Map;
  * @author iBoot Team
  * @since 1.0.0
  */
-public record McpServerRequest(@NotBlank String name,
-                               @NotBlank String url,
-                               @NotNull McpTransport transport,
+public record McpServerRequest(@NotBlank(message = "MCP 服务名称不能为空") String name,
+                               @NotBlank(message = "MCP 服务地址不能为空") String url,
+                               @NotNull(message = "MCP 传输方式不能为空") McpTransport transport,
                                boolean enabled,
                                Map<String, String> headers,
                                String authHeaderName,
@@ -54,5 +54,7 @@ public record McpServerRequest(@NotBlank String name,
                                String authPrefix,
                                List<String> allowedTools,
                                List<String> readOnlyTools,
-                               @Min(1) @Max(300) Integer requestTimeoutSeconds) {
+                               @Min(value = 1, message = "调用超时不能小于 1 秒")
+                               @Max(value = 300, message = "调用超时不能超过 300 秒")
+                               Integer requestTimeoutSeconds) {
 }

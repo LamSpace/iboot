@@ -11,7 +11,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-COMPOSE=(docker compose -f "$ROOT/docker/docker-compose.yml" --profile spire)
+COMPOSE=(docker compose -f "$ROOT/docker/docker-compose.yml" --profile spire --profile spire-demo)
 CA_DIR="$ROOT/docker/spire/ca"
 BUNDLE_DIR="$ROOT/docker/spire/bundle"
 SERVER_SOCKET="/run/spire/server/api.sock"

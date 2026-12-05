@@ -135,7 +135,7 @@ Observability components (started by default; `up core` starts only the core):
 
 Graph database profile: Neo4j `7474` (HTTP) and `7687` (Bolt TLS), both bound to `127.0.0.1`.
 
-SPIRE profile (`spire`): `spire-server`, `spire-agent` and `spire-demo` verify Workload API/SVID;
+SPIRE profile (`spire`): `spire-server` and `spire-agent` provide the Workload API; `spire-demo` lives in its own `spire-demo` profile and is registered and started by `scripts/spire-up.sh` to verify SVID;
 `dev-init.sh` starts this profile by default and fetches SVIDs for the ten host services; full Compose mode
 overlays `docker/docker-compose.svid.yml` with the `svid` profile, running a one-off certificate sidecar
 per service and writing named volumes. `IBOOT_SVID_ENABLED=false` falls back to mkcert; SVID refresh is in

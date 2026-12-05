@@ -244,8 +244,8 @@
     {
       "source": "docker/README.md",
       "en": "docker/README.en.md",
-      "sourceSha256": "debb310a6ffae284249f4778a9b129ac4c8e968509aeb8156e4ea5aac9e05a2e",
-      "enSha256": "4570258aa7c46fb5c4a01c09dc3aad37a97b7fff1a2552a298705e02f405121a"
+      "sourceSha256": "108e15a192157933924577552bc7a82effff272e0a1635b6536bcc53c8552341",
+      "enSha256": "754e16d710e2ccdaa8e42f8bb44b8709a9387cb0ba62d1ccaa27abca8e806c7b"
     },
     {
       "source": "scripts/README.md",

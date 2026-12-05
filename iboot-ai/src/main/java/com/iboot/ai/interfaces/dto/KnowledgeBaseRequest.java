@@ -34,6 +34,8 @@ import java.util.List;
  */
 public record KnowledgeBaseRequest(@NotBlank(message = "知识库名称不能为空") String name,
                                    String description,
-                                   @Min(1) @Max(5) Integer visibility,
+                                   @Min(value = 1, message = "可见范围必须在 1-5 之间")
+                                   @Max(value = 5, message = "可见范围必须在 1-5 之间")
+                                   Integer visibility,
                                    List<Long> sharedDeptIds) {
 }

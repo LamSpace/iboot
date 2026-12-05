@@ -84,8 +84,8 @@
     </el-card>
 
     <el-dialog v-model="dialogVisible" :title="t('ai.knowledge.create')" width="520px">
-      <el-form :model="form" label-width="110px">
-        <el-form-item :label="t('ai.knowledge.name')">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="110px">
+        <el-form-item :label="t('ai.knowledge.name')" prop="name" required>
           <el-input v-model="form.name" maxlength="128" />
         </el-form-item>
         <el-form-item :label="t('ai.knowledge.description')">
@@ -119,9 +119,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { ElMessage, ElMessageBox, type UploadRequestOptions } from "element-plus";
+import {
+  ElMessage,
+  ElMessageBox,
+  type FormInstance,
+  type FormRules,
+  type UploadRequestOptions,
+} from "element-plus";
 import { usePermissionStore } from "@/stores/permission";
 import {
   createKnowledgeBase,
@@ -150,6 +156,12 @@ const uploading = ref(false);
 const saving = ref(false);
 const dialogVisible = ref(false);
 const form = ref({ name: "", description: "", visibility: 5, sharedDeptText: "" });
+const formRef = ref<FormInstance>();
+const rules: FormRules = {
+  name: [
+    { required: true, whitespace: true, message: t("ai.knowledge.nameRequired"), trigger: "blur" },
+  ],
+};
 let pollTimer: number | undefined;
 
 const visibilityOptions = computed(() =>
@@ -225,11 +237,13 @@ function stopPolling(): void {
 function openCreate(): void {
   form.value = { name: "", description: "", visibility: 5, sharedDeptText: "" };
   dialogVisible.value = true;
+  nextTick(() => formRef.value?.clearValidate());
 }
 
 async function save(): Promise<void> {
-  if (!form.value.name.trim()) {
-    ElMessage.warning(t("ai.knowledge.nameRequired"));
+  try {
+    await formRef.value?.validate();
+  } catch {
     return;
   }
   saving.value = true;

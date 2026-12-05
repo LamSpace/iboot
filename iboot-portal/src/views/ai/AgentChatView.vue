@@ -38,6 +38,12 @@
             <MarkdownContent v-if="message.role === 'ASSISTANT'" :content="message.text" />
             <template v-else>{{ message.text }}</template>
           </div>
+          <div v-if="message.skills?.length" class="agent-chat__skills">
+            <span class="agent-chat__skills-label">{{ t("ai.agent.appliedSkills") }}</span>
+            <el-tag v-for="skill in message.skills" :key="skill" size="small" type="success">
+              {{ skill }}
+            </el-tag>
+          </div>
           <div v-if="message.steps?.length" class="agent-chat__steps">
             <el-tag v-for="(step, stepIndex) in message.steps" :key="stepIndex" size="small" type="info">
               {{ step }}
@@ -88,6 +94,7 @@ interface ChatMessage {
   role: "USER" | "ASSISTANT";
   text: string;
   steps?: string[];
+  skills?: string[];
 }
 
 interface PendingAction {
@@ -183,6 +190,9 @@ function handleEvent(event: AiStreamEvent, assistant: ChatMessage): void {
     conversationId.value = event.conversationId;
     if (event.runId) {
       assistant.steps?.push(t("ai.agent.start"));
+    }
+    if (event.skills?.length) {
+      assistant.skills = event.skills.map((skill) => skill.name || skill.skillId);
     }
   } else if (event.type === "step") {
     activeTool.value = event.tool;
@@ -352,6 +362,19 @@ function scrollToBottom(): void {
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
+}
+
+.agent-chat__skills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.agent-chat__skills-label {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 
 .agent-chat__pending {

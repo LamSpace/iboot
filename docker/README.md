@@ -131,7 +131,7 @@ APM 对比 profile（`apm`，默认不启动，实验结束可整体删除）：
 
 图数据库 profile：Neo4j `7474`（HTTP）、`7687`（Bolt TLS），均绑定 `127.0.0.1`。
 
-SPIRE profile（`spire`）：`spire-server`、`spire-agent` 与 `spire-demo` 验证 Workload API/SVID；
+SPIRE profile（`spire`）：`spire-server` 与 `spire-agent` 提供 Workload API；`spire-demo` 在独立的 `spire-demo` profile，由 `scripts/spire-up.sh` 注册并启动以验证 SVID；
 `dev-init.sh` 默认启动该 profile，为宿主机十个服务取回 SVID；Compose 全量模式由
 `docker/docker-compose.svid.yml` 叠加 `svid` profile，为每个服务运行一次性取证 sidecar 并写入命名卷。
 `IBOOT_SVID_ENABLED=false` 可回退 mkcert；SVID 刷新见 `scripts/docker-svid-refresh.sh`，

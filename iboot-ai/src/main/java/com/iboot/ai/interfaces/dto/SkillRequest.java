@@ -31,6 +31,6 @@ import jakarta.validation.constraints.NotNull;
  * @author iBoot Team
  * @since 1.0.0
  */
-public record SkillRequest(@NotBlank String content,
-                           @NotNull SkillVisibility visibility) {
+public record SkillRequest(@NotBlank(message = "技能内容不能为空") String content,
+                           @NotNull(message = "技能可见范围不能为空") SkillVisibility visibility) {
 }
