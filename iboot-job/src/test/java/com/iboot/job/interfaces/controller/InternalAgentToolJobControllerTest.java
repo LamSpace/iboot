@@ -20,6 +20,7 @@ import com.iboot.job.application.service.JobApplicationService;
 import com.iboot.job.application.service.JobQueryApplicationService;
 import com.iboot.job.application.service.backup.BackupApplicationService;
 import com.iboot.job.application.service.backup.BackupSummary;
+import com.iboot.job.infrastructure.agent.AgentTriggerClient;
 import com.iboot.job.infrastructure.config.ApiVersionConfig;
 import com.iboot.kernel.logging.Log;
 import com.iboot.kernel.security.JwtSecurityConfig;
@@ -48,6 +49,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -75,6 +77,9 @@ class InternalAgentToolJobControllerTest {
 
     @MockitoBean
     private BackupApplicationService backupApplicationService;
+
+    @MockitoBean
+    private AgentTriggerClient agentTriggerClient;
 
     @MockitoBean
     private JwtTokenUtil jwtTokenUtil;
@@ -188,6 +193,7 @@ class InternalAgentToolJobControllerTest {
                 .andExpect(status().isOk());
 
         verify(jobApplicationService).runJob(7L);
+        verifyNoInteractions(agentTriggerClient);
     }
 
     /**

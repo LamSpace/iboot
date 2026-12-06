@@ -248,7 +248,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * @return 声明包含 {@code act} 时返回 {@code true}
      */
     private boolean isDerived(Claims claims) {
-        return claims.get("act") != null;
+        return claims.get(Constants.ACT) != null;
     }
 
     /**
@@ -301,6 +301,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         principal.put("nickname", claims.get("nickname"));
         principal.put("jti", claims.getId());
         principal.put(Constants.PAT_CLAIM, isPat(claims));
+        Object act = claims.get(Constants.ACT);
+        if (act != null) {
+            principal.put(Constants.ACT, act);
+        }
         return principal;
     }
 

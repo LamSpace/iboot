@@ -21,6 +21,8 @@ import com.iboot.workflow.application.service.ApprovalDetail;
 import com.iboot.workflow.application.service.ApprovalItem;
 import com.iboot.workflow.application.service.LeaveQuotaTransferApplicationService;
 import com.iboot.workflow.application.service.quota.LeaveQuotaSnapshot;
+import com.iboot.workflow.infrastructure.agent.AgentTriggerClient;
+import com.iboot.kernel.agent.AgentTriggerEvent;
 import com.iboot.kernel.logging.Log;
 import com.iboot.kernel.logging.BusinessTypeEnum;
 import com.iboot.kernel.web.BusinessException;
@@ -48,6 +50,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Year;
+import java.util.Map;
 
 /**
  * 审批中心控制器。
@@ -74,11 +77,15 @@ public class ApprovalController {
 
     private final LeaveQuotaTransferApplicationService leaveQuotaTransferApplicationService;
 
+    private final AgentTriggerClient agentTriggerClient;
+
     @SuppressWarnings("all")
     public ApprovalController(final ApprovalApplicationService approvalApplicationService,
-                              final LeaveQuotaTransferApplicationService leaveQuotaTransferApplicationService) {
+                              final LeaveQuotaTransferApplicationService leaveQuotaTransferApplicationService,
+                              final AgentTriggerClient agentTriggerClient) {
         this.approvalApplicationService = approvalApplicationService;
         this.leaveQuotaTransferApplicationService = leaveQuotaTransferApplicationService;
+        this.agentTriggerClient = agentTriggerClient;
     }
 
     /**
@@ -97,6 +104,7 @@ public class ApprovalController {
                 request.getLeaveType(), request.getStartTime(), request.getEndTime(), request.getReason());
         LeaveApplicationResponse response = new LeaveApplicationResponse();
         fillApplication(response, application, null, null);
+        trigger(AgentTriggerEvent.APPROVAL_SUBMITTED, application.getId());
         return Result.success(response);
     }
 
@@ -225,6 +233,7 @@ public class ApprovalController {
                                 @Valid @RequestBody ApprovalDecisionRequest request) {
         approvalApplicationService.approve(id, SecurityUtils.getCurrentUserId(),
                 SecurityUtils.getCurrentUsername(), request.getComment());
+        trigger(AgentTriggerEvent.APPROVAL_APPROVED, id);
         return Result.success();
     }
 
@@ -243,7 +252,20 @@ public class ApprovalController {
                                @Valid @RequestBody ApprovalDecisionRequest request) {
         approvalApplicationService.reject(id, SecurityUtils.getCurrentUserId(),
                 SecurityUtils.getCurrentUsername(), request.getComment());
+        trigger(AgentTriggerEvent.APPROVAL_REJECTED, id);
         return Result.success();
+    }
+
+    /**
+     * 在业务成功后异步上报触发事件；失败由客户端吞掉，不影响审批结果。
+     *
+     * @param event 事件
+     * @param id    申请 ID
+     */
+    private void trigger(AgentTriggerEvent event, Long id) {
+        agentTriggerClient.trigger(event, String.valueOf(id),
+                "approval:" + event.name().toLowerCase() + ":" + id,
+                Map.of("applicationId", String.valueOf(id)));
     }
 
     private PageResult<ApprovalItemResponse> toItemPage(final PageResult<ApprovalItem> page) {

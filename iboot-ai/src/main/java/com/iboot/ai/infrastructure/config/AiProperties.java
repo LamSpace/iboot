@@ -16,7 +16,14 @@
 
 package com.iboot.ai.infrastructure.config;
 
+import com.iboot.kernel.agent.AgentTriggerEvent;
+import jakarta.annotation.PostConstruct;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * AI 服务自有配置。
@@ -248,6 +255,11 @@ public class AiProperties {
          */
         private Graph graph = new Graph();
 
+        /**
+         * 声明式触发配置。
+         */
+        private Triggers triggers = new Triggers();
+
         public boolean isEnabled() {
             return enabled;
         }
@@ -357,6 +369,24 @@ public class AiProperties {
         }
 
         /**
+         * 返回声明式触发配置。
+         *
+         * @return 触发配置
+         */
+        public Triggers getTriggers() {
+            return triggers;
+        }
+
+        /**
+         * 设置声明式触发配置。
+         *
+         * @param triggers 触发配置
+         */
+        public void setTriggers(Triggers triggers) {
+            this.triggers = triggers == null ? new Triggers() : triggers;
+        }
+
+        /**
          * 图编排配置。
          *
          * <p>控制图运行开关、节点尝试上限、确认有效期、单图节点数与检查点输出上限；
@@ -442,6 +472,192 @@ public class AiProperties {
                 this.executionTimeoutSeconds = executionTimeoutSeconds;
             }
         }
+
+        /**
+         * 声明式触发配置。
+         *
+         * <p>调用方只上报事件与业务引用；智能体、Prompt 模板与所需权限由本配置固定，
+         * 非法或重复定义在启动时失败。
+         */
+        public static class Triggers {
+
+            /**
+             * 是否启用触发，默认关闭。
+             */
+            private boolean enabled;
+
+            /**
+             * 业务变量总字符上限。
+             */
+            private int maxVariablesChars = 4_000;
+
+            /**
+             * 事件到智能体的声明式定义。
+             */
+            private List<TriggerDefinition> definitions = new ArrayList<>();
+
+            /**
+             * 校验触发配置。
+             *
+             * @throws IllegalStateException 定义非法或重复时抛出
+             */
+            public void validate() {
+                if (maxVariablesChars < 1) {
+                    throw new IllegalStateException("触发变量长度上限必须为正数");
+                }
+                Set<String> keys = new HashSet<>();
+                for (TriggerDefinition definition : definitions == null ? List.<TriggerDefinition>of() : definitions) {
+                    if (definition == null) {
+                        throw new IllegalStateException("触发定义不能为空");
+                    }
+                    definition.validate();
+                    String key = definition.getSource() + ":" + definition.getEvent();
+                    if (!keys.add(key)) {
+                        throw new IllegalStateException("触发定义重复：" + key);
+                    }
+                }
+            }
+
+            public boolean isEnabled() {
+                return enabled;
+            }
+
+            public void setEnabled(boolean enabled) {
+                this.enabled = enabled;
+            }
+
+            public int getMaxVariablesChars() {
+                return maxVariablesChars;
+            }
+
+            public void setMaxVariablesChars(int maxVariablesChars) {
+                this.maxVariablesChars = maxVariablesChars;
+            }
+
+            public List<TriggerDefinition> getDefinitions() {
+                return definitions;
+            }
+
+            public void setDefinitions(List<TriggerDefinition> definitions) {
+                this.definitions = definitions == null ? new ArrayList<>() : definitions;
+            }
+        }
+
+        /**
+         * 一条声明式触发定义。
+         */
+        public static class TriggerDefinition {
+
+            /**
+             * 事件名，必须是 {@link AgentTriggerEvent} 的名称。
+             */
+            private String event;
+
+            /**
+             * 业务来源，必须与事件声明的来源一致。
+             */
+            private String source;
+
+            /**
+             * 目标智能体 ID。
+             */
+            private Long agentId;
+
+            /**
+             * Prompt 模板；变量按单次字符串替换，不做表达式求值。
+             */
+            private String promptTemplate;
+
+            /**
+             * 发起用户必须具备的权限码；为空表示不额外要求。
+             */
+            private String requiredPermission;
+
+            /**
+             * 是否启用该定义，默认启用。
+             */
+            private boolean enabled = true;
+
+            /**
+             * 校验单条定义。
+             *
+             * @throws IllegalStateException 字段缺失或来源不匹配时抛出
+             */
+            public void validate() {
+                if (event == null || event.isBlank()) {
+                    throw new IllegalStateException("触发事件不能为空");
+                }
+                AgentTriggerEvent parsed;
+                try {
+                    parsed = AgentTriggerEvent.parse(event);
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalStateException("未知触发事件：" + event, e);
+                }
+                if (source == null || source.isBlank()) {
+                    throw new IllegalStateException("触发来源不能为空：" + event);
+                }
+                if (!parsed.source().equals(source)) {
+                    throw new IllegalStateException("触发来源不匹配：" + event + " 应来自 " + parsed.source());
+                }
+                if (agentId == null || agentId <= 0) {
+                    throw new IllegalStateException("触发智能体 ID 非法：" + event);
+                }
+                if (promptTemplate == null || promptTemplate.isBlank()) {
+                    throw new IllegalStateException("触发 Prompt 模板不能为空：" + event);
+                }
+                if (promptTemplate.length() > 20_000) {
+                    throw new IllegalStateException("触发 Prompt 模板过长：" + event);
+                }
+            }
+
+            public String getEvent() {
+                return event;
+            }
+
+            public void setEvent(String event) {
+                this.event = event;
+            }
+
+            public String getSource() {
+                return source;
+            }
+
+            public void setSource(String source) {
+                this.source = source;
+            }
+
+            public Long getAgentId() {
+                return agentId;
+            }
+
+            public void setAgentId(Long agentId) {
+                this.agentId = agentId;
+            }
+
+            public String getPromptTemplate() {
+                return promptTemplate;
+            }
+
+            public void setPromptTemplate(String promptTemplate) {
+                this.promptTemplate = promptTemplate;
+            }
+
+            public String getRequiredPermission() {
+                return requiredPermission;
+            }
+
+            public void setRequiredPermission(String requiredPermission) {
+                this.requiredPermission = requiredPermission;
+            }
+
+            public boolean isEnabled() {
+                return enabled;
+            }
+
+            public void setEnabled(boolean enabled) {
+                this.enabled = enabled;
+            }
+        }
     }
 
     /**
@@ -520,6 +736,16 @@ public class AiProperties {
 
         public void setCacheSeconds(long cacheSeconds) {
             this.cacheSeconds = cacheSeconds;
+        }
+    }
+
+    /**
+     * 绑定完成后校验触发定义，非法配置使服务启动失败。
+     */
+    @PostConstruct
+    void validate() {
+        if (agent != null && agent.getTriggers() != null) {
+            agent.getTriggers().validate();
         }
     }
 }

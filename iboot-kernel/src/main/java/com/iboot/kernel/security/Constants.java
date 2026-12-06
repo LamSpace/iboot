@@ -106,6 +106,11 @@ public class Constants {
     public static final String PERMISSIONS = "permissions";
 
     /**
+     * 令牌交换派生令牌中的调用方声明键。
+     */
+    public static final String ACT = "act";
+
+    /**
      * 安全上下文中的角色集合键。
      */
     public static final String ROLES = "roles";

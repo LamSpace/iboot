@@ -60,12 +60,12 @@ class SchemaMigratorTest {
         MysqlDataSource dataSource = dataSource();
 
         MigrateResult first = migrateWithRetry(dataSource);
-        assertThat(first.migrationsExecuted).isEqualTo(24);
-        assertThat(countTables(dataSource)).isEqualTo(89);
+        assertThat(first.migrationsExecuted).isEqualTo(25);
+        assertThat(countTables(dataSource)).isEqualTo(90);
 
         MigrateResult second = migrateWithRetry(dataSource);
         assertThat(second.migrationsExecuted).isZero();
-        assertThat(countTables(dataSource)).isEqualTo(89);
+        assertThat(countTables(dataSource)).isEqualTo(90);
 
         assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.tables "
                 + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_user_pat'")).isEqualTo(1);

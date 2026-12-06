@@ -106,13 +106,17 @@ Chain A has no systemic distributed-monolith problem; shared-database reads and 
 
 ### 3.1 Current State
 
-Tool calls reach downstream internal tool endpoints with a derived token for the caller; a full graph sync reads organization data with the caller token, then replaces the graph in one transaction.
+Tool calls reach downstream internal tool endpoints with a derived token for the caller; a full graph sync reads organization data with the caller token, then replaces the graph in one transaction. A4b adds the reverse link: after a successful user action, approval and job services trigger a read-only `iboot-ai` run with the operator's derived token.
 
 ```text
-[Portal] /api/ai/chat (SSE)
-   |
-   v
-ai ChatApplicationService -> Agent runtime
+[Portal] /api/ai/chat (SSE)          [Portal] /api/approval/*, /api/job/*/analyze
+   |                                     |
+   v                                     v
+ai ChatApplicationService          workflow/job AgentTriggerClient
+   |                                     |
+   |                                     | user token -> aud=iboot-ai derived token
+   |                                     v
+   +--------------------------> ai AgentTriggerService -> Agent runtime
    |
    +-- AgentToolRegistry (allowlist)
    |     +-- QueryUsersTool --------> AdminApiClient -> system /internal/agent-tools/system/users
@@ -150,8 +154,16 @@ ai ChatApplicationService -> Agent runtime
 | `ai → monitor` `GET /internal/agent-tools/monitor/login-logs` | Sync HTTP | Derived token (`aud=iboot-monitor`) | Internal tool contract | 401/403/503 fail-closed |
 | `ai → job` backup and job tools | Sync HTTP | Derived token (`aud=iboot-job`) | Internal tool contract | Write tool requires confirmation |
 | `ai → workflow` approval tools | Sync HTTP | Derived token (`aud=iboot-workflow`) | Internal tool contract | Write tool requires confirmation |
+| `workflow → ai` `POST /internal/agent-triggers/runs` | Sync HTTP | Derived token (`aud=iboot-ai`, `act=iboot-workflow`) | Internal trigger contract | 401/403/409/429; failure does not affect approval |
+| `job → ai` `POST /internal/agent-triggers/runs` | Sync HTTP | Derived token (`aud=iboot-ai`, `act=iboot-job`) | Internal trigger contract | 401/403/409/429; failure does not affect the job action |
 | `ai → Neo4j` | Private graph store | Local driver | No cross-service contract | Graph unavailable → 503 |
 | `ai → LLM / Embedding` | External HTTP | Service credentials | External contract | Identifiable run failure |
+
+The trigger chain uses chained token exchange: `workflow/job` exchanges the user token for
+`aud=iboot-ai`, and `iboot-ai` exchanges again for `aud=iboot-workflow`/`iboot-job` to call read-only
+tools. The original user token is never forwarded; `act` preserves the full chain and
+`max-act-depth` bounds its length. Trigger runs allow read-only tools only, and a failure never rolls
+back the approval or job action.
 
 ### 3.4 Hotspots
 

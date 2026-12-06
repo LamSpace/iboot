@@ -132,9 +132,13 @@ iboot:
       # RFC 8693 令牌交换：每个调用方一个机密客户端，密钥为空时不登记
       token-exchange:
         access-token-minutes: ${IBOOT_TOKEN_EXCHANGE_ACCESS_TOKEN_MINUTES:5}
+        # 链式交换最大 act 节点数；A4b 允许 workflow/job → ai → 业务服务两跳
+        max-act-depth: ${IBOOT_TOKEN_EXCHANGE_MAX_ACT_DEPTH:3}
         clients:
           iboot-ai:
             secret: ${IBOOT_AI_TOKEN_EXCHANGE_SECRET:}
+            # 只有 AI 可以把业务服务换出的派生令牌继续作为主体
+            allow-derived-subject: true
             audiences:
               - iboot-system
               - iboot-monitor
@@ -148,10 +152,16 @@ iboot:
             secret: ${IBOOT_JOB_TOKEN_EXCHANGE_SECRET:}
             audiences:
               - iboot-system
+              - iboot-ai
           iboot-monitor:
             secret: ${IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET:}
             audiences:
               - iboot-system
+          # 审批服务在触发 Agent 时代表用户换取 aud=iboot-ai 的派生令牌
+          iboot-workflow:
+            secret: ${IBOOT_WORKFLOW_TOKEN_EXCHANGE_SECRET:}
+            audiences:
+              - iboot-ai
     # 个人访问令牌策略：有效期默认 30 天、上限 90 天，每用户最多 10 个活动令牌
     pat:
       default-days: ${IBOOT_AUTH_PAT_DEFAULT_DAYS:30}
@@ -162,7 +172,7 @@ iboot:
       extra-rules:
         # 令牌交换：业务服务直接访问 token endpoint；门户与网关继续使用标准 OIDC
         - paths: ["/oauth2/token"]
-          callers: ["iboot-gateway", "iboot-portal", "iboot-ai", "iboot-file", "iboot-job", "iboot-monitor"]
+          callers: ["iboot-gateway", "iboot-portal", "iboot-ai", "iboot-file", "iboot-job", "iboot-monitor", "iboot-workflow"]
         - paths: ["/druid/**"]
           callers: ["iboot-gateway"]
         - paths: ["/api/**"]

@@ -242,6 +242,10 @@ class JwtAuthenticationFilterTest {
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
         assertThat(SecurityUtils.getCurrentUserId()).isEqualTo(7L);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> principal = (Map<String, Object>) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+        assertThat(principal).containsEntry(Constants.ACT, Map.of("sub", "iboot-ai"));
     }
 
     /**
@@ -256,6 +260,10 @@ class JwtAuthenticationFilterTest {
                 mock(FilterChain.class));
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> principal = (Map<String, Object>) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+        assertThat(principal).doesNotContainKey(Constants.ACT);
     }
 
     private MockHttpServletRequest request(String path, String token) {

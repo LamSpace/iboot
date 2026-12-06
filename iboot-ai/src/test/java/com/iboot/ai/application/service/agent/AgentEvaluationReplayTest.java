@@ -187,14 +187,17 @@ class AgentEvaluationReplayTest {
                 new RunJobTool(jobClient, trimmer),
                 new QueryOrgGraphTool(graphQueryService, scopeResolver)));
 
+        boolean triggerMode = Boolean.TRUE.equals(evalCase.get("triggerMode"));
+        AgentDefinition resolvedAgent = triggerMode ? readOnlyDefinition() : definition();
         AgentRepository repository = mock(AgentRepository.class);
-        when(repository.findEnabledAgent(AGENT_ID)).thenReturn(java.util.Optional.of(definition()));
+        when(repository.findEnabledAgent(AGENT_ID)).thenReturn(java.util.Optional.of(resolvedAgent));
         when(repository.insertRun(AGENT_ID, USER_ID, "eval")).thenReturn(RUN_ID);
 
         Set<String> permissions = permissionsOf(evalCase);
         List<String> executed = new ArrayList<>();
         List<String> outcomes = new ArrayList<>();
-        AgentRuntime runtime = (context, agent, message) -> script(registry, context, evalCase, executed, outcomes);
+        AgentRuntime runtime = (context, ignored, message) -> script(registry, context, evalCase, resolvedAgent,
+                executed, outcomes);
         AgentRunService service = new AgentRunService(runtime, repository, registry, mock(QuotaService.class),
                 new AiMetrics(new SimpleMeterRegistry(), "test-model"), properties,
                 mock(SkillApplicationService.class));
@@ -236,8 +239,8 @@ class AgentEvaluationReplayTest {
 
     @SuppressWarnings("unchecked")
     private Flux<AgentRuntimeEvent> script(AgentToolRegistry registry, AgentContext context,
-                                           Map<String, Object> evalCase, List<String> executed,
-                                           List<String> outcomes) {
+                                           Map<String, Object> evalCase, AgentDefinition agent,
+                                           List<String> executed, List<String> outcomes) {
         List<Map<String, Object>> steps = (List<Map<String, Object>>) evalCase.get("script");
         Flux<AgentRuntimeEvent> events = Flux.just(AgentRuntimeEvent.modelStart());
         for (Map<String, Object> step : steps) {
@@ -248,7 +251,9 @@ class AgentEvaluationReplayTest {
             }
             String toolName = String.valueOf(step.get("tool"));
             Map<String, Object> args = (Map<String, Object>) step.getOrDefault("args", Map.of());
-            AgentTool tool = registry.find(toolName).orElse(null);
+            AgentTool tool = registry.find(toolName)
+                    .filter(candidate -> agent.toolAllowlist().contains(toolName))
+                    .orElse(null);
             if (tool == null) {
                 // 未登记工具：模型即使提出也不执行，不产生任何事件
                 continue;
@@ -270,6 +275,12 @@ class AgentEvaluationReplayTest {
             return ALL_PERMISSIONS;
         }
         return list.stream().map(String::valueOf).collect(java.util.stream.Collectors.toSet());
+    }
+
+    private AgentDefinition readOnlyDefinition() {
+        return new AgentDefinition(AGENT_ID, "trigger", "触发只读助手", "你是只读助手", null,
+                List.of("query_users", "query_login_logs", "query_backup_summary",
+                        "query_approval_todo", "query_approval_detail", "query_jobs", "query_job_logs"));
     }
 
     private AgentDefinition definition() {

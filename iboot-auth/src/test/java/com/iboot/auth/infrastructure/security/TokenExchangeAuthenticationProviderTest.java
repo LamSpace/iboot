@@ -74,6 +74,8 @@ class TokenExchangeAuthenticationProviderTest {
 
     private TokenExchangeAuthenticationProvider provider;
 
+    private AuthServerProperties properties;
+
     @BeforeEach
     void setUp() {
         subjectResolver = mock(TokenExchangeSubjectResolver.class);
@@ -82,8 +84,9 @@ class TokenExchangeAuthenticationProviderTest {
         when(jwt.getTokenValue()).thenReturn("derived-token");
         when(jwtEncoder.encode(any())).thenReturn(jwt);
         meterRegistry = new SimpleMeterRegistry();
+        properties = properties();
         provider = new TokenExchangeAuthenticationProvider(subjectResolver, jwtEncoder,
-                properties(), meterRegistry);
+                properties, meterRegistry);
         TokenExchangeSubject subject = new TokenExchangeSubject(claims(null), false,
                 Set.of("user:list", "job:list", "approval:approve"));
         when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(subject);
@@ -140,6 +143,59 @@ class TokenExchangeAuthenticationProviderTest {
         assertThat(claims.getAudience()).containsExactly("iboot-workflow");
         assertThat((Object) claims.getClaim(Constants.PERMISSIONS))
                 .isEqualTo(List.of("approval:approve"));
+    }
+
+    /**
+     * 允许链式交换时，新调用方嵌套在最外层，原调用方保留。
+     */
+    @Test
+    @DisplayName("链式交换保留 act 调用链")
+    void chainsDerivedSubjectAndPreservesAct() {
+        properties.getTokenExchange().getClients().get("iboot-ai").setAllowDerivedSubject(true);
+        Map<String, Object> previousAct = Map.of("sub", "iboot-workflow");
+        Claims subjectClaims = claimsWithAct(previousAct);
+        when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(subjectClaims,
+                false, Set.of("approval:approve")));
+
+        provider.authenticate(request(Set.of("iboot-workflow"), Set.of("approval:approve"),
+                ACCESS_TOKEN_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE));
+
+        ArgumentCaptor<JwtEncoderParameters> captor = ArgumentCaptor.forClass(JwtEncoderParameters.class);
+        org.mockito.Mockito.verify(jwtEncoder).encode(captor.capture());
+        assertThat((Object) captor.getValue().getClaims().getClaim("act"))
+                .isEqualTo(Map.of("sub", "iboot-ai", "act", previousAct));
+    }
+
+    /**
+     * 未显式允许的调用方不能使用派生令牌作为主体。
+     */
+    @Test
+    @DisplayName("默认拒绝派生令牌作为主体")
+    void rejectsDerivedSubjectByDefault() {
+        Claims subjectClaims = claimsWithAct(Map.of("sub", "iboot-workflow"));
+        when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(
+                subjectClaims, false, Set.of("approval:approve")));
+
+        assertError(request(Set.of("iboot-workflow"), Set.of("approval:approve"), ACCESS_TOKEN_TYPE,
+                AuthorizationGrantType.TOKEN_EXCHANGE), "unauthorized_client");
+    }
+
+    /**
+     * act 调用链超过上限时拒绝。
+     */
+    @Test
+    @DisplayName("act 调用链超过上限时拒绝")
+    void rejectsActChainTooDeep() {
+        properties.getTokenExchange().getClients().get("iboot-ai").setAllowDerivedSubject(true);
+        properties.getTokenExchange().setMaxActDepth(1);
+        Map<String, Object> previousAct = Map.of("sub", "iboot-portal",
+                "act", Map.of("sub", "iboot-workflow"));
+        Claims subjectClaims = claimsWithAct(previousAct);
+        when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(
+                subjectClaims, false, Set.of("approval:approve")));
+
+        assertError(request(Set.of("iboot-workflow"), Set.of("approval:approve"), ACCESS_TOKEN_TYPE,
+                AuthorizationGrantType.TOKEN_EXCHANGE), "invalid_grant");
     }
 
     /**
@@ -317,6 +373,18 @@ class TokenExchangeAuthenticationProviderTest {
         client.setAudiences(List.of("iboot-system", "iboot-workflow"));
         properties.getTokenExchange().getClients().put("iboot-ai", client);
         return properties;
+    }
+
+    /**
+     * 构造带 act 声明的派生令牌主体。
+     *
+     * @param act 既有 act 声明
+     * @return 声明对象
+     */
+    private Claims claimsWithAct(Map<String, Object> act) {
+        Claims claims = claims(null);
+        when(claims.get(Constants.ACT)).thenReturn(act);
+        return claims;
     }
 
     /**

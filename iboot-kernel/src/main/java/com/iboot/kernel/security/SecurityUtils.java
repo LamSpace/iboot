@@ -118,6 +118,25 @@ public class SecurityUtils {
     }
 
     /**
+     * 读取派生令牌的调用方标识。
+     *
+     * <p>取 {@code act} 声明中最外层的 {@code sub}；普通登录令牌没有该声明时返回 {@code null}。
+     *
+     * @return 调用方标识；不存在时返回 {@code null}
+     */
+    public static String getCurrentAct() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof Map<?, ?> principal)) {
+            return null;
+        }
+        Object act = principal.get(Constants.ACT);
+        if (act instanceof Map<?, ?> actMap && actMap.get("sub") instanceof String subject) {
+            return subject;
+        }
+        return null;
+    }
+
+    /**
      * 判断当前请求是否使用个人访问令牌认证。
      *
      * <p>PAT 不能用于管理令牌自身；控制器据此拒绝签发与撤销请求。

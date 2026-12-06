@@ -382,6 +382,11 @@ public class AuthServerProperties {
         private Map<String, ExchangeClient> clients = new LinkedHashMap<>();
 
         /**
+         * 允许的最长 {@code act} 调用链节点数，默认 3。
+         */
+        private int maxActDepth = 3;
+
+        /**
          * 获取派生令牌有效期。
          *
          * @return 有效期（分钟）
@@ -416,6 +421,24 @@ public class AuthServerProperties {
         public void setClients(Map<String, ExchangeClient> clients) {
             this.clients = clients;
         }
+
+        /**
+         * 获取最长 {@code act} 调用链节点数。
+         *
+         * @return 最大节点数
+         */
+        public int getMaxActDepth() {
+            return maxActDepth;
+        }
+
+        /**
+         * 设置最长 {@code act} 调用链节点数。
+         *
+         * @param maxActDepth 最大节点数
+         */
+        public void setMaxActDepth(int maxActDepth) {
+            this.maxActDepth = maxActDepth;
+        }
     }
 
     /**
@@ -432,6 +455,11 @@ public class AuthServerProperties {
          * 允许请求的受众集合。
          */
         private List<String> audiences = new ArrayList<>();
+
+        /**
+         * 是否允许把带 {@code act} 的派生令牌作为主体继续交换。
+         */
+        private boolean allowDerivedSubject;
 
         /**
          * 获取客户端密钥。
@@ -467,6 +495,24 @@ public class AuthServerProperties {
          */
         public void setAudiences(List<String> audiences) {
             this.audiences = audiences;
+        }
+
+        /**
+         * 获取是否允许派生令牌作为主体。
+         *
+         * @return 允许时返回 {@code true}
+         */
+        public boolean isAllowDerivedSubject() {
+            return allowDerivedSubject;
+        }
+
+        /**
+         * 设置是否允许派生令牌作为主体。
+         *
+         * @param allowDerivedSubject 是否允许
+         */
+        public void setAllowDerivedSubject(boolean allowDerivedSubject) {
+            this.allowDerivedSubject = allowDerivedSubject;
         }
     }
 }

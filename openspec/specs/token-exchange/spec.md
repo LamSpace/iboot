@@ -38,7 +38,7 @@
 
 ### Requirement: 主体令牌必须有效
 
-`subject_token` MUST 是认证服务签发且当前有效的访问令牌，包括门户会话令牌与个人访问令牌。系统 MUST 校验签名、令牌类型、来源会话或 PAT 的撤销记录以及主体身份；签名非法、已过期、已撤销或找不到来源会话的令牌 MUST 被拒绝，且 MUST NOT 签发派生令牌。
+`subject_token` MUST 是认证服务签发且当前有效的访问令牌，包括门户会话令牌与个人访问令牌。系统 MUST 校验签名、令牌类型、来源会话或 PAT 的撤销记录以及主体身份；签名非法、已过期、已撤销或找不到来源会话的令牌 MUST 被拒绝，且 MUST NOT 签发派生令牌。派生令牌 MAY 作为 `subject_token` 用于链式交换；系统 MUST 校验其签名、来源会话或 PAT 的撤销记录与 `act` 调用方，但 MUST NOT 要求其受众包含授权服务器。
 
 #### Scenario: 门户会话令牌有效
 
@@ -62,6 +62,18 @@
 - **THEN** 交换被拒绝
 - **AND** 错误响应不得泄露令牌内容
 
+#### Scenario: 派生令牌可作为主体
+
+- **WHEN** `iboot-ai` 以 `iboot-workflow` 先前交换得到的、受众为 `iboot-ai` 的派生令牌作为主体，请求面向 `iboot-workflow` 的受众
+- **THEN** 交换成功，最终令牌仍绑定原用户会话
+- **AND** 最终令牌只包含本次请求的 scope
+
+#### Scenario: 非受信任调用方不能链式交换
+
+- **WHEN** 未登记为可链式交换的调用方尝试使用带 `act` 的派生令牌作为主体
+- **THEN** 交换被拒绝
+- **AND** 不签发派生令牌
+
 ### Requirement: 调用方与受众白名单
 
 每个调用方客户端 MUST 配置允许请求的受众集合。请求的 `audience` 不在该客户端的允许集合内时 MUST 被拒绝并返回可辨识的 `invalid_target` 语义。系统 MUST NOT 依据调用方自报的身份或请求参数扩大允许范围。
@@ -79,7 +91,7 @@
 
 ### Requirement: 派生令牌收窄
 
-派生令牌 MUST 携带 `aud`（请求的受众）、`act`（调用方身份）、收窄后的权限集合与短有效期。`permissions` MUST 等于主体有效权限与请求 `scope`（权限码集合）的交集；未请求 scope 时 `permissions` MUST 为空。请求包含主体不具备或未知的权限码时 MUST 被拒绝并返回 `invalid_scope`。派生令牌有效期 MUST 不超过配置的交换有效期；PAT 主体 MUST NOT 超过 PAT 剩余有效期；门户主体由共享会话控制，会话过期后即使令牌自身 `exp` 未到 MUST 失效。用户 ID、用户名与部门 MUST 保持不变。
+派生令牌 MUST 携带 `aud`（请求的受众）、`act`（调用方身份）、收窄后的权限集合与短有效期。`permissions` MUST 等于主体有效权限与请求 `scope`（权限码集合）的交集；未请求 scope 时 `permissions` MUST 为空。请求包含主体不具备或未知的权限码时 MUST 被拒绝并返回 `invalid_scope`。派生令牌有效期 MUST 不超过配置的交换有效期；PAT 主体 MUST NOT 超过 PAT 剩余有效期；门户主体由共享会话控制，会话过期后即使令牌自身 `exp` 未到 MUST 失效。用户 ID、用户名与部门 MUST 保持不变。链式交换时，`act` MUST 保留既有调用链，新调用方作为最外层 `act`，原调用方保留在嵌套 `act` 中。
 
 #### Scenario: 权限取交集
 
@@ -104,6 +116,12 @@
 - **WHEN** 主体令牌只剩 2 分钟有效期，而交换配置的有效期为 5 分钟
 - **THEN** 派生令牌的有效期不超过 2 分钟
 
+#### Scenario: 链式交换保留 act 链
+
+- **WHEN** `iboot-workflow` 先把用户令牌换为 `aud=iboot-ai`，`iboot-ai` 再换为 `aud=iboot-workflow`
+- **THEN** 最终令牌的 `act` 以 `iboot-ai` 为最外层调用方
+- **AND** 嵌套 `act` 保留 `iboot-workflow`
+
 ### Requirement: 撤销随来源会话
 
 派生令牌 MUST 复用主体令牌的 `jti` 与来源会话或 PAT 的撤销记录，MUST NOT 写入新的在线名单、改变在线列表或驱逐会话。主体会话登出、被强制下线或 PAT 被撤销后，派生令牌的下一次请求 MUST 失败。派生令牌的短有效期 MUST 独立生效，不能因来源会话仍然有效而延长。
@@ -127,7 +145,7 @@
 
 ### Requirement: 原始令牌不转发与失败关闭
 
-调用方服务 MUST 只使用派生令牌访问下游，MUST NOT 把用户的原始访问令牌转发给任何下游服务或外部系统。交换失败时，调用 MUST 失败关闭；MUST NOT 回退到原始令牌、匿名调用、服务账号或系统账号。
+调用方服务 MUST 只使用派生令牌访问下游，MUST NOT 把用户的原始访问令牌转发给任何下游服务或外部系统。交换失败时，调用 MUST 失败关闭；MUST NOT 回退到原始令牌、匿名调用、服务账号或系统账号。链式交换 MUST 继续使用派生令牌作为主体，MUST NOT 借链式交换回退到原始令牌。
 
 #### Scenario: 下游只收到派生令牌
 
@@ -147,9 +165,15 @@
 - **THEN** 调用失败关闭
 - **AND** 调用方不自行签发或缓存其他令牌替代
 
+#### Scenario: 链式交换仍不转发原始令牌
+
+- **WHEN** `iboot-ai` 在收到派生令牌后需要调用 `iboot-workflow`
+- **THEN** 它使用派生令牌继续交换
+- **AND** 用户原始令牌不会到达 `iboot-workflow`
+
 ### Requirement: 交换可审计且不泄露令牌
 
-每次交换 MUST 记录调用方、主体用户、目标受众、请求 scope、结果与失败原因，且 MUST NOT 记录主体令牌、派生令牌或客户端密钥。审计记录 MUST 进入现有日志与审计入口，可按调用方与结果检索。
+每次交换 MUST 记录调用方、主体用户、目标受众、请求 scope、结果与失败原因，且 MUST NOT 记录主体令牌、派生令牌或客户端密钥。审计记录 MUST 进入现有日志与审计入口，可按调用方与结果检索。链式交换的审计 MUST 记录完整的 `act` 调用链与链深度。
 
 #### Scenario: 成功交换可追溯
 
@@ -167,3 +191,9 @@
 
 - **WHEN** 检索交换相关日志
 - **THEN** 日志中不出现 `subject_token`、派生令牌或客户端密钥的完整值
+
+#### Scenario: 链式交换可追溯
+
+- **WHEN** 一次交换使用派生令牌作为主体
+- **THEN** 审计记录包含完整 `act` 调用链与链深度
+- **AND** 不包含任何令牌原文

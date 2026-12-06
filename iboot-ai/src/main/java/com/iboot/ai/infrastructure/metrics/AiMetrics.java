@@ -253,6 +253,38 @@ public class AiMetrics {
     }
 
     /**
+     * 记录一次声明式触发的接收结果。
+     *
+     * @param source 业务来源
+     * @param event  事件名
+     * @param result 结果：accepted、no_definition、duplicate、rejected、failed
+     */
+    public void agentTrigger(String source, String event, String result) {
+        Counter.builder("iboot.ai.agent.trigger")
+                .tag("source", source)
+                .tag("event", event)
+                .tag("result", result)
+                .register(registry)
+                .increment();
+    }
+
+    /**
+     * 记录一次声明式触发运行的结果。
+     *
+     * @param source 业务来源
+     * @param event  事件名
+     * @param status 运行状态
+     */
+    public void agentTriggerRun(String source, String event, String status) {
+        Counter.builder("iboot.ai.agent.trigger.runs")
+                .tag("source", source)
+                .tag("event", event)
+                .tag("status", status)
+                .register(registry)
+                .increment();
+    }
+
+    /**
      * 记录一次工具调用。
      *
      * @param tool    工具名

@@ -119,6 +119,17 @@ class JwtTokenVerifierTest {
     }
 
     /**
+     * 主体验签模式跳过受众校验，供链式令牌交换使用。
+     */
+    @Test
+    void subjectVerificationSkipsAudienceCheck() {
+        JwtTokenVerifier verifier = verifier(true, "iboot-file");
+
+        assertThat(verifier.verify(rsaToken("iboot-system"))).isNull();
+        assertThat(verifier.verifyForSubject(rsaToken("iboot-system"))).isNotNull();
+    }
+
+    /**
      * 存量令牌没有受众声明时保持兼容。
      */
     @Test

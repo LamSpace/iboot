@@ -22,12 +22,14 @@ import com.iboot.workflow.application.service.ApprovalItem;
 import com.iboot.workflow.application.service.LeaveQuotaTransferApplicationService;
 import com.iboot.kernel.web.BusinessException;
 import com.iboot.kernel.web.PageResult;
+import com.iboot.kernel.agent.AgentTriggerEvent;
 import com.iboot.kernel.security.JwtSecurityConfig;
 import com.iboot.kernel.security.JwtTokenUtil;
 import com.iboot.workflow.domain.workflow.model.LeaveApplication;
 import com.iboot.workflow.domain.workflow.model.LeaveStatus;
 import com.iboot.workflow.domain.workflow.model.WorkflowHistoryItem;
 import com.iboot.workflow.domain.workflow.model.WorkflowTask;
+import com.iboot.workflow.infrastructure.agent.AgentTriggerClient;
 import com.iboot.workflow.infrastructure.config.ApiVersionConfig;
 import com.iboot.workflow.interfaces.advisor.CloudEventResponseBodyAdvice;
 import org.junit.jupiter.api.Test;
@@ -54,6 +56,11 @@ import java.util.Map;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -88,6 +95,9 @@ class ApprovalControllerTest {
     private LeaveQuotaTransferApplicationService leaveQuotaTransferApplicationService;
 
     @MockitoBean
+    private AgentTriggerClient agentTriggerClient;
+
+    @MockitoBean
     private JwtTokenUtil jwtTokenUtil;
 
     @MockitoBean
@@ -115,6 +125,78 @@ class ApprovalControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.code").value(200))
                 .andExpect(jsonPath("$.data.data.status").value("PENDING"));
+    }
+
+    /**
+     * 请假提交成功后触发一次。
+     */
+    @Test
+    void applyTriggersAgent() throws Exception {
+        when(service.submit(anyLong(), any(), anyLong(), any(), any(), any(), any()))
+                .thenReturn(application(LeaveStatus.PENDING));
+
+        mockMvc.perform(post("/api/approval/leave")
+                        .with(authentication(auth("approval:apply")))
+                        .header(VERSION_HEADER, "1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"approverId":2,"leaveType":"ANNUAL","startTime":"2026-11-02T09:00:00",
+                                 "endTime":"2026-11-03T18:00:00","reason":"回家"}
+                                """))
+                .andExpect(status().isOk());
+
+        verify(agentTriggerClient).trigger(eq(AgentTriggerEvent.APPROVAL_SUBMITTED), eq("10"),
+                eq("approval:approval_submitted:10"), eq(Map.of("applicationId", "10")));
+    }
+
+    /**
+     * 审批成功事件在业务成功后触发一次。
+     */
+    @Test
+    void approveTriggersAgent() throws Exception {
+        mockMvc.perform(post("/api/approval/10/approve")
+                        .with(authentication(auth("approval:approve")))
+                        .header(VERSION_HEADER, "1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"同意\"}"))
+                .andExpect(status().isOk());
+
+        verify(agentTriggerClient).trigger(eq(AgentTriggerEvent.APPROVAL_APPROVED), eq("10"),
+                eq("approval:approval_approved:10"), eq(Map.of("applicationId", "10")));
+    }
+
+    /**
+     * 审批驳回事件在业务成功后触发一次。
+     */
+    @Test
+    void rejectTriggersAgent() throws Exception {
+        mockMvc.perform(post("/api/approval/10/reject")
+                        .with(authentication(auth("approval:approve")))
+                        .header(VERSION_HEADER, "1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"材料不全\"}"))
+                .andExpect(status().isOk());
+
+        verify(agentTriggerClient).trigger(eq(AgentTriggerEvent.APPROVAL_REJECTED), eq("10"),
+                eq("approval:approval_rejected:10"), eq(Map.of("applicationId", "10")));
+    }
+
+    /**
+     * 业务失败不触发智能体。
+     */
+    @Test
+    void businessFailureDoesNotTriggerAgent() throws Exception {
+        doThrow(new BusinessException(409, "申请已处理")).when(service)
+                .approve(anyLong(), anyLong(), any(), any());
+
+        mockMvc.perform(post("/api/approval/10/approve")
+                        .with(authentication(auth("approval:approve")))
+                        .header(VERSION_HEADER, "1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"comment\":\"同意\"}"))
+                .andExpect(status().isOk());
+
+        verify(agentTriggerClient, never()).trigger(any(), any(), any(), anyMap());
     }
 
     /**

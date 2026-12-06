@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -345,6 +346,17 @@ public class JobApplicationService {
      */
     public Optional<JobLog> getJobLogById(Long id) {
         return jobLogRepository.findById(id);
+    }
+
+    /**
+     * 获取任务最近一次执行日志。
+     *
+     * @param jobId 任务 ID
+     * @return 最近一条日志；任务尚未执行时为空
+     */
+    public Optional<JobLog> findLatestLog(Long jobId) {
+        return jobLogRepository.findByJobId(jobId).stream()
+                .max(Comparator.comparing(JobLog::getId));
     }
 
     /**

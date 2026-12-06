@@ -174,6 +174,16 @@ class GatewayRoutingTest {
     }
 
     /**
+     * 内部 Agent 触发端点不进入外部路由。
+     */
+    @Test
+    void doesNotRouteInternalAgentTriggerEndpoints() {
+        webTestClient().post().uri("/internal/agent-triggers/runs")
+                .exchange()
+                .expectStatus().isNotFound();
+    }
+
+    /**
      * 未登记的服务名不会命中任何控制台路由。
      */
     @Test

@@ -1,0 +1,23 @@
+name: 审批通过触发被接受
+description: 业务服务以用户派生令牌上报审批通过事件，AI 返回触发与运行标识
+request:
+  method: POST
+  url: /internal/agent-triggers/runs
+  headers:
+    Authorization: Bearer test-token
+    Content-Type: application/json
+  body:
+    event: APPROVAL_APPROVED
+    sourceRef: "42"
+    eventId: evt-1
+    variables:
+      applicationId: "42"
+response:
+  status: 202
+  headers:
+    Content-Type: application/json
+  body:
+    triggerId: 10
+    runId: 20
+    status: RECEIVED
+    noop: false

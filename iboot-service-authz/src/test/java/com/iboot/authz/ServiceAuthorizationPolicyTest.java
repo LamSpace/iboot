@@ -94,6 +94,22 @@ class ServiceAuthorizationPolicyTest {
         assertThat(policy.isDenied("/internal/agent-tools/approval/todo", null)).isTrue();
     }
 
+    @Test
+    void agentTriggerEndpointsOnlyAllowWorkflowAndJob() {
+        ServiceAuthorizationProperties properties = new ServiceAuthorizationProperties();
+        properties.setExtraRules(List.of(
+                rule(List.of("/internal/agent-triggers/**"), List.of("iboot-workflow", "iboot-job"))));
+        properties.setRules(List.of(rule(List.of("/api/**"), List.of("iboot-gateway"))));
+
+        ServiceAuthorizationPolicy policy = new ServiceAuthorizationPolicy(properties);
+
+        assertThat(policy.isDenied("/internal/agent-triggers/runs", "iboot-workflow")).isFalse();
+        assertThat(policy.isDenied("/internal/agent-triggers/runs", "iboot-job")).isFalse();
+        assertThat(policy.isDenied("/internal/agent-triggers/runs", "iboot-ai")).isTrue();
+        assertThat(policy.isDenied("/internal/agent-triggers/runs", "iboot-gateway")).isTrue();
+        assertThat(policy.isDenied("/internal/agent-triggers/runs", null)).isTrue();
+    }
+
     private static ServiceAuthorizationRule rule(final List<String> paths, final List<String> callers) {
         ServiceAuthorizationRule rule = new ServiceAuthorizationRule();
         rule.setPaths(paths);
