@@ -493,6 +493,9 @@ results, OCR pages and quota rejections, plus agent runs, tool calls, confirmati
 blocking. The 1.4 graph metrics (`iboot_ai_graph_*`) are scraped by the same Prometheus job and are not
 yet on a preset dashboard; query them in Grafana by template dimension as needed.
 A3 adds three prebuilt panels: graph runs, graph node p95 duration, and graph retries/confirmations.
+A4a adds no new metrics: cross-service tools reuse the existing tool-call, confirmation and run-outcome
+metrics. The approval and job internal write endpoints record operation logs with an "智能体工具-*"
+title so agent-originated writes stay distinguishable from manual operations.
 
 ### 11.7.2 Sentinel Governance Metrics
 

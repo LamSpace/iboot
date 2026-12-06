@@ -65,7 +65,7 @@ class JobApiClientTest {
      */
     @Test
     void backupSummarySendsTokenAndVersion() {
-        server.expect(requestTo("http://job.test/api/monitor/backup/summary"))
+        server.expect(requestTo("http://job.test/internal/agent-tools/job/backups/summary"))
                 .andExpect(header("Authorization", "Bearer derived-tk-1"))
                 .andExpect(header("Accept-Version", "1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":{\"enabled\":true}}",
@@ -83,7 +83,7 @@ class JobApiClientTest {
      */
     @Test
     void triggerBackupUsesPost() {
-        server.expect(requestTo("http://job.test/api/monitor/backup/records"))
+        server.expect(requestTo("http://job.test/internal/agent-tools/job/backups"))
                 .andExpect(method(HttpMethod.POST))
                 .andExpect(header("Authorization", "Bearer derived-tk-1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":{\"id\":7}}", MediaType.APPLICATION_JSON));
@@ -96,11 +96,58 @@ class JobApiClientTest {
     }
 
     /**
+     * 任务列表携带筛选与分页参数。
+     */
+    @Test
+    void jobsSendsFilters() {
+        server.expect(requestTo("http://job.test/internal/agent-tools/job/list"
+                        + "?pageNum=1&pageSize=5&jobName=backup&status=1"))
+                .andExpect(header("Authorization", "Bearer derived-tk-1"))
+                .andRespond(withSuccess("{\"code\":200,\"data\":[]}", MediaType.APPLICATION_JSON));
+
+        client.jobs("tk-1", "backup", 1, 1, 5);
+
+        assertThat(tokenExchangeClient.calls()).containsExactly("iboot-job:[job:list]");
+        server.verify();
+    }
+
+    /**
+     * 任务日志携带任务 ID 与分页参数。
+     */
+    @Test
+    void jobLogsSendsJobId() {
+        server.expect(requestTo("http://job.test/internal/agent-tools/job/7/logs?pageNum=1&pageSize=10"))
+                .andExpect(header("Authorization", "Bearer derived-tk-1"))
+                .andRespond(withSuccess("{\"code\":200,\"data\":[]}", MediaType.APPLICATION_JSON));
+
+        client.jobLogs("tk-1", 7L, 1, 10);
+
+        assertThat(tokenExchangeClient.calls()).containsExactly("iboot-job:[job:log]");
+        server.verify();
+    }
+
+    /**
+     * 立即执行任务使用 POST 与 job:run。
+     */
+    @Test
+    void runJobUsesPost() {
+        server.expect(requestTo("http://job.test/internal/agent-tools/job/7/run"))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("Authorization", "Bearer derived-tk-1"))
+                .andRespond(withSuccess("{\"code\":200,\"data\":null}", MediaType.APPLICATION_JSON));
+
+        client.runJob("tk-1", 7L);
+
+        assertThat(tokenExchangeClient.calls()).containsExactly("iboot-job:[job:run]");
+        server.verify();
+    }
+
+    /**
      * 下游 403 映射为可辨识异常。
      */
     @Test
     void mapsForbiddenToException() {
-        server.expect(requestTo("http://job.test/api/monitor/backup/summary"))
+        server.expect(requestTo("http://job.test/internal/agent-tools/job/backups/summary"))
                 .andRespond(withStatus(HttpStatus.FORBIDDEN));
 
         assertThatThrownBy(() -> client.backupSummary("tk-1"))

@@ -278,6 +278,8 @@ iboot:
       extra-rules:
         - paths: ["/internal/leave/quota/**"]
           callers: ["iboot-workflow"]
+        - paths: ["/internal/agent-tools/**"]
+          callers: ["iboot-ai"]
         - paths: ["/api/auth/scope"]
           callers: ["iboot-file", "iboot-monitor", "iboot-job", "iboot-ai", "iboot-gateway"]
         - paths: ["/api/user/**", "/api/log/login/**", "/api/dept/**", "/api/menu/**", "/api/role/**"]
@@ -317,8 +319,9 @@ iboot:
       # 监控
       - /actuator/**
       - /druid/**
-      # 服务间内部端点：不经网关暴露，由共享密钥头鉴权
-      - /internal/**
+      # 服务间内部端点：不经网关暴露，由共享密钥头鉴权。
+      # 逐条列出而不是 /internal/**，避免 Agent 工具端点被整体免鉴权。
+      - /internal/leave/quota/**
 
   # 请假额度：系统服务独占额度数据，内部端点供审批服务调用
   leave-quota:

@@ -1,0 +1,22 @@
+name: 智能体触发备份
+description: AI 备份工具通过内部端点触发 job 手动备份，响应不套 CloudEvents 信封
+request:
+  method: POST
+  url: /internal/agent-tools/job/backups
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    code: 200
+    data:
+      backupNo: B20261101-1
+      triggerType: MANUAL
+      status: RUNNING
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

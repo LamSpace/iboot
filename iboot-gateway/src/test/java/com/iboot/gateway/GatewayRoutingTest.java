@@ -161,6 +161,19 @@ class GatewayRoutingTest {
     }
 
     /**
+     * 内部 Agent 工具端点不进入外部路由。
+     */
+    @Test
+    void doesNotRouteInternalAgentToolEndpoints() {
+        for (String uri : new String[]{"/internal/agent-tools/approval/todo",
+                "/internal/agent-tools/job/list", "/internal/agent-tools/system/users"}) {
+            webTestClient().get().uri(uri)
+                    .exchange()
+                    .expectStatus().isNotFound();
+        }
+    }
+
+    /**
      * 未登记的服务名不会命中任何控制台路由。
      */
     @Test

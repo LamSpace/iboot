@@ -28,6 +28,7 @@ import com.iboot.system.application.service.MenuApplicationService;
 import com.iboot.system.application.service.PostApplicationService;
 import com.iboot.system.application.service.RoleApplicationService;
 import com.iboot.system.application.service.UserApplicationService;
+import com.iboot.system.application.service.UserQueryApplicationService;
 import com.iboot.system.application.service.tcc.LeaveQuotaTransferTccAction;
 import com.iboot.system.common.util.MonitorUtils;
 import com.iboot.system.domain.system.model.Dept;
@@ -39,12 +40,14 @@ import com.iboot.system.infrastructure.config.ApiVersionConfig;
 import com.iboot.system.interfaces.controller.AuthController;
 import com.iboot.system.interfaces.controller.DeptController;
 import com.iboot.system.interfaces.controller.InternalLeaveQuotaController;
+import com.iboot.system.interfaces.controller.InternalAgentToolUserController;
 import com.iboot.system.interfaces.controller.InternalLeaveQuotaTransferController;
 import com.iboot.system.interfaces.controller.MenuController;
 import com.iboot.system.interfaces.controller.RoleController;
 import com.iboot.system.interfaces.controller.UserController;
 import com.iboot.system.interfaces.dto.response.UserResponse;
 import com.iboot.system.interfaces.dto.response.UserScopeResponse;
+import com.iboot.kernel.web.PageResult;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +65,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -83,7 +87,7 @@ import static org.mockito.Mockito.when;
  */
 @WebMvcTest(controllers = {InternalLeaveQuotaController.class, AuthController.class,
         InternalLeaveQuotaTransferController.class, UserController.class, DeptController.class,
-        MenuController.class, RoleController.class})
+        MenuController.class, RoleController.class, InternalAgentToolUserController.class})
 @Import({ApiVersionConfig.class, MonitorUtils.class, SystemContractBase.SecurityTestConfig.class})
 @TestPropertySource(properties = {
         "iboot.leave-quota.internal-token=test-internal-token",
@@ -120,6 +124,12 @@ public abstract class SystemContractBase {
      */
     @MockitoBean
     protected UserApplicationService userApplicationService;
+
+    /**
+     * 用户列表查询服务，供智能体内部工具端点使用。
+     */
+    @MockitoBean
+    protected UserQueryApplicationService userQueryApplicationService;
 
     /**
      * 配置应用服务。
@@ -205,6 +215,9 @@ public abstract class SystemContractBase {
         when(userMapper.toResponseList(anyList())).thenReturn(List.of(
                 UserResponse.builder().id(10L).username("alice").nickname("爱丽丝")
                         .deptId(2L).status(1).roleIds(List.of(5L)).build()));
+        when(userQueryApplicationService.page(anyInt(), anyInt(), any(), any(), any()))
+                .thenReturn(new PageResult<>(List.of(UserResponse.builder().id(10L).username("alice")
+                        .nickname("爱丽丝").deptId(2L).status(1).roleIds(List.of(5L)).build()), 1L, 1, 200));
 
         when(deptApplicationService.getAllDepts()).thenReturn(List.of(
                 Dept.builder().id(1L).deptCode("HQ").deptName("总经办").status(1).build(),

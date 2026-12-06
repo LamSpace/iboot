@@ -1,0 +1,103 @@
+/*
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.iboot.ai.infrastructure.tool.admin;
+
+import com.iboot.ai.domain.agent.AgentContext;
+import com.iboot.ai.domain.agent.ApprovalGrant;
+import com.iboot.ai.domain.agent.PendingAction;
+import com.iboot.ai.domain.agent.ToolOutcome;
+import com.iboot.ai.infrastructure.config.AiProperties;
+import com.iboot.ai.infrastructure.tool.ToolArguments;
+import com.iboot.ai.infrastructure.tool.ToolResultTrimmer;
+import com.iboot.ai.infrastructure.tool.WorkflowApiClient;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+/**
+ * {@link RejectLeaveTool} 的单元测试。
+ *
+ * @author iBoot Team
+ * @since 1.0.0
+ */
+class RejectLeaveToolTest {
+
+    private static final String PERMISSION = "approval:approve";
+
+    private final WorkflowApiClient client = mock(WorkflowApiClient.class);
+
+    private final RejectLeaveTool tool = new RejectLeaveTool(client,
+            new ToolResultTrimmer(new AiProperties()));
+
+    private final List<PendingAction> pending = new ArrayList<>();
+
+    /**
+     * 无授权：返回待确认并登记动作，下游零请求。
+     */
+    @Test
+    void registersPendingWithoutGrant() {
+        Map<String, Object> arguments = Map.of("id", 10L, "comment", "材料不全");
+
+        ToolOutcome outcome = tool.execute(context(null), arguments);
+
+        assertThat(outcome.status()).isEqualTo(ToolOutcome.Status.PENDING);
+        assertThat(pending).hasSize(1);
+        assertThat(pending.getFirst().toolName()).isEqualTo("reject_leave");
+        assertThat(pending.getFirst().argsDigest()).isEqualTo(ToolArguments.digest(arguments));
+        verifyNoInteractions(client);
+    }
+
+    /**
+     * 授权匹配：真正调用下游。
+     */
+    @Test
+    void executesWithMatchingGrant() {
+        Map<String, Object> arguments = Map.of("id", 10L, "comment", "材料不全");
+        when(client.reject("tk-1", 10L, "材料不全")).thenReturn("{\"code\":200}");
+
+        ToolOutcome outcome = tool.execute(context(new ApprovalGrant("reject_leave",
+                ToolArguments.digest(arguments))), arguments);
+
+        assertThat(outcome.status()).isEqualTo(ToolOutcome.Status.OK);
+        verify(client).reject("tk-1", 10L, "材料不全");
+    }
+
+    /**
+     * 驳回原因为空：失败且不登记。
+     */
+    @Test
+    void failsWithoutComment() {
+        ToolOutcome outcome = tool.execute(context(null), Map.of("id", 10L, "comment", " "));
+
+        assertThat(outcome.status()).isEqualTo(ToolOutcome.Status.FAILED);
+        assertThat(pending).isEmpty();
+        verifyNoInteractions(client);
+    }
+
+    private AgentContext context(ApprovalGrant grant) {
+        return new AgentContext(1L, "tk-1", Set.of(PERMISSION), null, grant, pending::add);
+    }
+}

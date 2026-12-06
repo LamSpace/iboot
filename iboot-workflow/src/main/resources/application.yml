@@ -137,6 +137,8 @@ iboot:
   security:
     service-authorization:
       extra-rules:
+        - paths: ["/internal/agent-tools/**"]
+          callers: ["iboot-ai"]
         - paths: ["/druid/**"]
           callers: ["iboot-gateway"]
         - paths: ["/api/**"]

@@ -30,9 +30,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 以调用者身份代理访问 system 与 monitor 接口。
+ * 以调用者身份代理访问 system 与 monitor 的内部工具端点。
  *
- * <p>用户数据经系统服务，登录日志经监控服务；所有请求携带调用者的 Bearer 令牌与固定的
+ * <p>用户数据经系统服务，登录日志经监控服务；所有请求携带调用者的派生令牌与固定的
  * API 版本头，权限与数据范围由提供者校验，本类不复刻鉴权逻辑。响应以原始 JSON 字符串
  * 返回，由 {@link ToolResultTrimmer} 负责裁剪。
  *
@@ -87,7 +87,7 @@ public class AdminApiClient {
         params.put("username", username);
         params.put("status", status);
         return get(adminRestClient, exchange(token, "iboot-system", Set.of("user:list")),
-                "/api/user/list", params);
+                "/internal/agent-tools/system/users", params);
     }
 
     /**
@@ -115,7 +115,7 @@ public class AdminApiClient {
         params.put("beginTime", beginTime);
         params.put("endTime", endTime);
         return get(monitorRestClient, exchange(token, "iboot-monitor", Set.of("loginlog:list")),
-                "/api/log/login/list", params);
+                "/internal/agent-tools/monitor/login-logs", params);
     }
 
     /**

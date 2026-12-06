@@ -35,6 +35,7 @@ jwt:
 iboot:
   ai:
     agent:
+      workflow-base-url: http://iboot-workflow
       graph:
         # 测试 profile 打开图开关；具体图测试再按需打开 iboot.ai.agent.enabled
         enabled: true

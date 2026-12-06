@@ -71,7 +71,8 @@ class AdminApiClientTest {
      */
     @Test
     void queryUsersSendsTokenAndPaging() {
-        adminServer.expect(requestTo("http://admin.test/api/user/list?pageNum=1&pageSize=10&username=ali&status=1"))
+        adminServer.expect(requestTo("http://admin.test/internal/agent-tools/system/users"
+                        + "?pageNum=1&pageSize=10&username=ali&status=1"))
                 .andExpect(header("Authorization", "Bearer derived-tk-1"))
                 .andExpect(header("Accept-Version", "1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":[]}", MediaType.APPLICATION_JSON));
@@ -89,8 +90,8 @@ class AdminApiClientTest {
      */
     @Test
     void queryLoginLogsSendsFilters() {
-        monitorServer.expect(requestTo("http://monitor.test/api/log/login/list?pageNum=1&pageSize=10"
-                        + "&username=ali&ipAddress=10.0.0.1&status=0"))
+        monitorServer.expect(requestTo("http://monitor.test/internal/agent-tools/monitor/login-logs"
+                        + "?pageNum=1&pageSize=10&username=ali&ipAddress=10.0.0.1&status=0"))
                 .andExpect(header("Authorization", "Bearer derived-tk-1"))
                 .andRespond(withSuccess("{\"code\":200,\"data\":[]}", MediaType.APPLICATION_JSON));
 

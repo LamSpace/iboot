@@ -1,0 +1,22 @@
+name: 智能体查询备份概览
+description: AI 备份工具通过内部端点查询 job 备份概览，响应不套 CloudEvents 信封
+request:
+  method: GET
+  url: /internal/agent-tools/job/backups/summary
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    code: 200
+    data:
+      enabled: true
+      totalCount: 1
+      totalSize: 1024
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

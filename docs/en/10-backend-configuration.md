@@ -772,6 +772,7 @@ iboot:
       enabled: ${IBOOT_AI_AGENT_ENABLED:false}
       admin-base-url: ${IBOOT_AI_AGENT_ADMIN_BASE_URL:https://iboot-system}
       job-base-url: ${IBOOT_AI_AGENT_JOB_BASE_URL:https://iboot-job}
+      workflow-base-url: ${IBOOT_AI_AGENT_WORKFLOW_BASE_URL:https://iboot-workflow}
       monitor-base-url: ${IBOOT_AI_AGENT_MONITOR_BASE_URL:https://iboot-monitor}
       max-steps: ${IBOOT_AI_AGENT_MAX_STEPS:6}
       step-timeout-seconds: ${IBOOT_AI_AGENT_STEP_TIMEOUT_SECONDS:30}
@@ -784,11 +785,45 @@ iboot:
 |---|---|
 | `admin-base-url` | Base address used by the tool proxy to call iboot-system; can be the gateway address or a Nacos service name |
 | `job-base-url` | Base address used by backup tools to call iboot-job |
+| `workflow-base-url` | Base address used by approval tools to call iboot-workflow internal tool endpoints |
 | `monitor-base-url` | Base address used by the login log tool to call iboot-monitor; matches the gateway `/api/log/**` route |
 | `max-steps` | Maximum model invocation steps per run; exceeding it ends with `step_limit` |
 | `step-timeout-seconds` | Read timeout for a single downstream call |
 | `max-result-chars` / `max-result-rows` | Truncation limits before tool results enter the model context |
 | `approval-ttl-seconds` | Validity of a pending write action; expired actions are rejected |
+
+### Cross-Service Agent Tool Endpoints (A4a)
+
+Approval, job, user, login-log and backup tools now use `/internal/agent-tools/**`. These endpoints
+are not under `/api/**`, are not routed by the gateway and are not in the shared-secret whitelist.
+Owners keep JWT and `@PreAuthorize`; service authorization allows only the `iboot-ai` certificate.
+AI exchanges the user token for a derived token with `aud=iboot-workflow` or `aud=iboot-job`.
+
+```yaml
+# Auth service: add the workflow audience to the iboot-ai exchange client
+# Business services: restrict internal tool endpoints to iboot-ai
+iboot:
+  auth:
+    server:
+      token-exchange:
+        clients:
+          iboot-ai:
+            audiences:
+              - iboot-system
+              - iboot-monitor
+              - iboot-job
+              - iboot-workflow
+  security:
+    service-authorization:
+      extra-rules:
+        - paths: ["/internal/agent-tools/**"]
+          callers: ["iboot-ai"]
+```
+
+The `iboot-system` anonymous whitelist is narrowed from `/internal/**` to
+`/internal/leave/quota/**` so the new tool endpoints cannot bypass JWT. Local development may leave
+service authorization off; JWT and the absence of a gateway route still apply. Full-stack and
+production should enable mTLS and service authorization.
 
 ### Graph Orchestration Configuration (A3)
 

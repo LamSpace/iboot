@@ -139,6 +139,7 @@ iboot:
               - iboot-system
               - iboot-monitor
               - iboot-job
+              - iboot-workflow
           iboot-file:
             secret: ${IBOOT_FILE_TOKEN_EXCHANGE_SECRET:}
             audiences:

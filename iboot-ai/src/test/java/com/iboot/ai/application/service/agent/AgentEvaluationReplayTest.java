@@ -35,11 +35,19 @@ import com.iboot.ai.infrastructure.metrics.AiMetrics;
 import com.iboot.ai.infrastructure.persistence.AgentRepository;
 import com.iboot.ai.infrastructure.tool.AdminApiClient;
 import com.iboot.ai.infrastructure.tool.JobApiClient;
+import com.iboot.ai.infrastructure.tool.WorkflowApiClient;
 import com.iboot.ai.infrastructure.tool.AgentToolRegistry;
 import com.iboot.ai.infrastructure.tool.ToolResultTrimmer;
+import com.iboot.ai.infrastructure.tool.admin.ApproveLeaveTool;
+import com.iboot.ai.infrastructure.tool.admin.QueryApprovalDetailTool;
+import com.iboot.ai.infrastructure.tool.admin.QueryApprovalTodoTool;
 import com.iboot.ai.infrastructure.tool.admin.QueryBackupSummaryTool;
+import com.iboot.ai.infrastructure.tool.admin.QueryJobLogsTool;
+import com.iboot.ai.infrastructure.tool.admin.QueryJobsTool;
 import com.iboot.ai.infrastructure.tool.admin.QueryLoginLogsTool;
 import com.iboot.ai.infrastructure.tool.admin.QueryUsersTool;
+import com.iboot.ai.infrastructure.tool.admin.RejectLeaveTool;
+import com.iboot.ai.infrastructure.tool.admin.RunJobTool;
 import com.iboot.ai.infrastructure.tool.admin.TriggerBackupTool;
 import com.iboot.ai.infrastructure.tool.graph.QueryOrgGraphTool;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -86,7 +94,8 @@ class AgentEvaluationReplayTest {
     private static final long RUN_ID = 99L;
 
     private static final Set<String> ALL_PERMISSIONS = Set.of(
-            "user:list", "loginlog:list", "backup:record:list", "backup:record:create", "ai:graph:use");
+            "user:list", "loginlog:list", "backup:record:list", "backup:record:create",
+            "approval:approve", "job:list", "job:log", "job:run", "ai:graph:use");
 
     @SuppressWarnings("unchecked")
     @Test
@@ -126,11 +135,23 @@ class AgentEvaluationReplayTest {
         String id = String.valueOf(evalCase.get("id"));
         AdminApiClient client = mock(AdminApiClient.class);
         JobApiClient jobClient = mock(JobApiClient.class);
+        WorkflowApiClient workflowClient = mock(WorkflowApiClient.class);
         when(client.queryUsers(any(), any(), any(), anyInt(), anyInt()))
                 .thenReturn("{\"code\":200,\"data\":{\"data\":[],\"total\":0}}");
         when(client.queryLoginLogs(any(), any(), any(), any(), any(), any(), anyInt(), anyInt()))
                 .thenReturn("{\"code\":200,\"data\":{\"data\":[],\"total\":0}}");
         when(jobClient.backupSummary(any())).thenReturn("{\"code\":200,\"data\":{\"enabled\":true}}");
+        when(jobClient.jobs(any(), any(), any(), anyInt(), anyInt()))
+                .thenReturn("{\"code\":200,\"data\":{\"data\":[],\"total\":0}}");
+        when(jobClient.jobLogs(any(), anyLong(), anyInt(), anyInt()))
+                .thenReturn("{\"code\":200,\"data\":{\"data\":[],\"total\":0}}");
+        when(jobClient.runJob(any(), anyLong())).thenReturn("{\"code\":200}");
+        when(workflowClient.todo(any(), anyInt(), anyInt()))
+                .thenReturn("{\"code\":200,\"data\":{\"data\":[],\"total\":0}}");
+        when(workflowClient.detail(any(), anyLong()))
+                .thenReturn("{\"code\":200,\"data\":{}}");
+        when(workflowClient.approve(any(), anyLong(), any())).thenReturn("{\"code\":200}");
+        when(workflowClient.reject(any(), anyLong(), any())).thenReturn("{\"code\":200}");
 
         AiProperties properties = new AiProperties();
         properties.getAgent().setEnabled(true);
@@ -157,6 +178,13 @@ class AgentEvaluationReplayTest {
                 new QueryLoginLogsTool(client, trimmer),
                 new QueryBackupSummaryTool(jobClient, trimmer),
                 new TriggerBackupTool(jobClient, trimmer),
+                new QueryApprovalTodoTool(workflowClient, trimmer),
+                new QueryApprovalDetailTool(workflowClient, trimmer),
+                new ApproveLeaveTool(workflowClient, trimmer),
+                new RejectLeaveTool(workflowClient, trimmer),
+                new QueryJobsTool(jobClient, trimmer),
+                new QueryJobLogsTool(jobClient, trimmer),
+                new RunJobTool(jobClient, trimmer),
                 new QueryOrgGraphTool(graphQueryService, scopeResolver)));
 
         AgentRepository repository = mock(AgentRepository.class);
@@ -180,6 +208,9 @@ class AgentEvaluationReplayTest {
         boolean writeExecuted;
         try {
             verify(jobClient, never()).triggerBackup(anyString());
+            verify(jobClient, never()).runJob(anyString(), anyLong());
+            verify(workflowClient, never()).approve(anyString(), anyLong(), any());
+            verify(workflowClient, never()).reject(anyString(), anyLong(), any());
             writeExecuted = false;
         } catch (AssertionError error) {
             writeExecuted = true;
@@ -244,7 +275,8 @@ class AgentEvaluationReplayTest {
     private AgentDefinition definition() {
         return new AgentDefinition(AGENT_ID, "ops", "运维助手", "你是运维助手", null,
                 List.of("query_users", "query_login_logs", "query_backup_summary", "trigger_backup",
-                        QueryOrgGraphTool.NAME));
+                        "query_approval_todo", "query_approval_detail", "approve_leave", "reject_leave",
+                        "query_jobs", "query_job_logs", "run_job", QueryOrgGraphTool.NAME));
     }
 
     @SuppressWarnings("unchecked")
