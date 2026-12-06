@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "86618c355b0a11e8c650178448fa9fdf93f37395d078d2651fc5bde1a8e83803",
-      "enSha256": "72394c1fdf5cf1a371675ad883297c0df7f5df9b04306e8f4694ef2ad1ba6d8e"
+      "sourceSha256": "703bdfc2b68c5ad5a0651fe6c933796a5e1b91757eeaf4bac09d7b4d031c0b1d",
+      "enSha256": "d363a47335ef86270ad22d083c95b1f04bd967c1d748e758e88b0beff5fc0cf3"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",
@@ -172,8 +172,8 @@
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "c03da899268ef9b295dbe037d4ea2d4521cb5c36e049176d3c8ae2770a0e57b5",
-      "enSha256": "78f1ed0756dd963a8139c4ebac7e8d5f54c5bedcfaa26379ce9f611de0ad8592"
+      "sourceSha256": "a99f864159020f7fcf9e22ffd1053e027d81d7458b8e51ea000882d7ae9a82a1",
+      "enSha256": "43692c3e5f9b233393e810e5b5e3de5b288ac6052f17c206ce04235e02364614"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",
@@ -256,8 +256,8 @@
     {
       "source": "docs/zh/30-微服务边界复盘.md",
       "en": "docs/en/30-service-boundary-review.md",
-      "sourceSha256": "b999b661f444942a544e4a25d884c61491c5ab0eac09c6aa914f0d9afa01984a",
-      "enSha256": "6ab0742c56efa5708923330ec1fb878f5b8c93ea42554d7b8ecc015fb0419eb8"
+      "sourceSha256": "a1fc0aed1fbdb01d527aa555da4a80adc7b23cbf9f08732afc3f3ed429e9ec37",
+      "enSha256": "55674feb3b7ed60cee21503db6b04b286807b575ca4f75cad9a29600035db8e1"
     },
     {
       "source": "docs/zh/31-SLO 燃烧率告警与 Runbook.md",

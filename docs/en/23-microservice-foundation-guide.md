@@ -458,15 +458,20 @@ limited to a target audience and a permission scope.
   (caller), `scope` and narrowed `permissions`; it lives 5 minutes by default and is invalidated
   immediately by logout, forced offline, or PAT revocation.
 - **Audience check**: resource services declare their identity through `iboot.security.audience`
-  (defaulting to `spring.application.name`) and validate it only for derived tokens carrying `act`;
-  their `aud` must match. The authorization server writes a client audience (such as `iboot-portal`)
-  into login tokens, so legacy tokens do not participate in the audience check.
+  (defaulting to `spring.application.name`) and validate it for derived tokens carrying `act` and for
+  service tokens; their `aud` must match. The authorization server writes a client audience (such as
+  `iboot-portal`) into login tokens, so legacy user tokens do not participate in the audience check.
+- **Service principal**: internal calls without a user token (job-failure analysis) obtain a
+  short-lived token through `client_credentials`, carrying `typ=service`, `client_id`, `uid=0` and a
+  narrow scope. A service token cannot access `/api/**` and may be used as an exchange subject for a
+  downstream audience.
 - **Covered calls**: AI tools, AI data scope, AI organization snapshots, and the data-scope queries of
   file/job/monitor; downstream services only ever see the derived token.
 - **Fail closed**: if the auth service is unreachable, or the audience/scope is rejected, the call fails;
   there is no fallback to the original token or anonymous access.
 - **Configuration**: the auth service registers callers and allowed audiences under
-  `iboot.auth.server.token-exchange.clients`; callers configure client id/secret and the auth base URL
+  `iboot.auth.server.token-exchange.clients`, and `client_credentials` service principals with narrow
+  scopes under `token-exchange.service-clients`; callers configure client id/secret and the auth base URL
   under `iboot.security.token-exchange.*`; the auth service's path-level authorization must allow the
   four callers to reach `/oauth2/token`; secrets come from `.env` / KMS / K8s Secret and never enter
   the repository.

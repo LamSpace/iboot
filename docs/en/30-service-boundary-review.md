@@ -106,7 +106,7 @@ Chain A has no systemic distributed-monolith problem; shared-database reads and 
 
 ### 3.1 Current State
 
-Tool calls reach downstream internal tool endpoints with a derived token for the caller; a full graph sync reads organization data with the caller token, then replaces the graph in one transaction. A4b adds the reverse link: after a successful user action, approval and job services trigger a read-only `iboot-ai` run with the operator's derived token.
+Tool calls reach downstream internal tool endpoints with a derived token for the caller; a full graph sync reads organization data with the caller token, then replaces the graph in one transaction. A4b adds the reverse link: after a successful user action, approval and job services trigger a read-only `iboot-ai` run with the operator's derived token, while job-failure analysis is triggered by `iboot-job` with a service-principal token when no user token exists.
 
 ```text
 [Portal] /api/ai/chat (SSE)          [Portal] /api/approval/*, /api/job/*/analyze
@@ -117,6 +117,10 @@ ai ChatApplicationService          workflow/job AgentTriggerClient
    |                                     | user token -> aud=iboot-ai derived token
    |                                     v
    +--------------------------> ai AgentTriggerService -> Agent runtime
+   |
+[Job failure] job JobFailureAnalysisService
+   |  client_credentials service token -> aud=iboot-ai
+   +--------------------------> ai AgentTriggerService
    |
    +-- AgentToolRegistry (allowlist)
    |     +-- QueryUsersTool --------> AdminApiClient -> system /internal/agent-tools/system/users
@@ -156,6 +160,7 @@ ai ChatApplicationService          workflow/job AgentTriggerClient
 | `ai → workflow` approval tools | Sync HTTP | Derived token (`aud=iboot-workflow`) | Internal tool contract | Write tool requires confirmation |
 | `workflow → ai` `POST /internal/agent-triggers/runs` | Sync HTTP | Derived token (`aud=iboot-ai`, `act=iboot-workflow`) | Internal trigger contract | 401/403/409/429; failure does not affect approval |
 | `job → ai` `POST /internal/agent-triggers/runs` | Sync HTTP | Derived token (`aud=iboot-ai`, `act=iboot-job`) | Internal trigger contract | 401/403/409/429; failure does not affect the job action |
+| `job → ai` `POST /internal/agent-triggers/runs` (job-failure analysis) | Sync HTTP | Service token (`typ=service`, `client_id=iboot-job`) | Internal trigger contract | 401/403/409/503; failure does not affect the job result |
 | `ai → Neo4j` | Private graph store | Local driver | No cross-service contract | Graph unavailable → 503 |
 | `ai → LLM / Embedding` | External HTTP | Service credentials | External contract | Identifiable run failure |
 
