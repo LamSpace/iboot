@@ -34,5 +34,9 @@ jwt:
 
 iboot:
   ai:
+    agent:
+      graph:
+        # 测试 profile 打开图开关；具体图测试再按需打开 iboot.ai.agent.enabled
+        enabled: true
     rag:
       enabled: false

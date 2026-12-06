@@ -20,6 +20,7 @@ import com.iboot.ai.application.service.ConversationNotFoundException;
 import com.iboot.ai.application.service.agent.AgentNotFoundException;
 import com.iboot.ai.application.service.agent.AgentRunConflictException;
 import com.iboot.ai.application.service.agent.AgentRunExpiredException;
+import com.iboot.ai.application.service.agentgraph.AgentGraphNotFoundException;
 import com.iboot.ai.application.service.KnowledgeAccessDeniedException;
 import com.iboot.ai.application.service.ModelCallException;
 import com.iboot.ai.application.service.QuotaExceededException;
@@ -91,6 +92,18 @@ public class AiExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleAgentNotFound(AgentNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(Map.of("code", "agent_not_found", "message", exception.getMessage()));
+    }
+
+    /**
+     * 图或图运行不存在。
+     *
+     * @param exception 异常
+     * @return 404
+     */
+    @ExceptionHandler(AgentGraphNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleGraphNotFound(AgentGraphNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("code", "agent_graph_not_found", "message", exception.getMessage()));
     }
 
     /**

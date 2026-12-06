@@ -23,6 +23,7 @@ still keep the original commands.
 | [Seata 2.5.0 Compatibility Spike Report](./seata-2.5-spike-report.md) | `2026-11-10-add-seata-at-leave-quota` | Go: Seata 2.5.0 AT works on Boot 4 / JDK 25; Druid auto-proxying and undo_log rollback verified | Merged into `iboot-system` / `iboot-workflow` |
 | [Seata TCC Spike Report](./seata-tcc-spike-report.md) | `2026-11-10-add-seata-tcc-quota-transfer` | Go: non-proxied data source, TCC over HTTP, coordinator callbacks and single-TCC-branch rollback all pass | Merged into `iboot-system` / `iboot-workflow` |
 | [ShardingSphere-JDBC 5.5.3 + Spring Boot 4 Compatibility Spike Report](./sharding-boot4-report.md) | `spike-sharding-boot4` | Go (with conditions): JDBC 5.5.3 works on Boot 4 / JDK 25; add 6 modules explicitly, and `HASH_MOD` is not valid for explicit `tables` | Temporary project `spike/sharding-boot4/`, deleted after verification |
+| [Agent Graph Runtime Spike Report](./agent-graph-runtime-report.md) | `spike-agent-graph-runtime` | Go (with conditions): AgentScope 2.0.1 has no graph API; the lightweight executor passes pause/resume/retry/replay, and existing confirm does not resume the graph | Temporary test-scope prototype, deleted |
 | [TLS and Zero Trust Spike Report](./tls-zero-trust-spike-report.md) | — (B0 preliminary research; later change `add-edge-tls`) | Conditional Go: L1 works; Nacos needs a `file:` path and `JAVA_TOOL_OPTIONS`; RocketMQ encrypts but does not authenticate or enforce; Seata has no native TLS | Temporary CA, containers and scripts deleted |
 
 ## Usage Conventions

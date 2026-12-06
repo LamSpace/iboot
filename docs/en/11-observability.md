@@ -474,6 +474,11 @@ public class AuthService {
 | `iboot_ai_agent_approvals_total` | Counter | Confirmation decisions, by `decision=approved/rejected` |
 | `iboot_ai_agent_approval_bypass_blocked_total` | Counter | Blocked unauthorized execution attempts (should be 0 in production) |
 | `iboot_ai_agent_steps` | Counter | Cumulative model invocation steps |
+| `iboot_ai_agent_graph_runs_total` | Counter | Graph runs, by `outcome=completed/pending/rejected/expired/failed` |
+| `iboot_ai_agent_graph_node_duration_seconds` | Timer | Graph node duration, by `type` and `status` |
+| `iboot_ai_agent_graph_retries_total` | Counter | Graph node retries, by `node` |
+| `iboot_ai_agent_graph_approvals_total` | Counter | Graph-level confirmation decisions, by `decision=approved/rejected/expired` |
+| `iboot_ai_agent_graph_failures_total` | Counter | Graph run failures, by `code` |
 | `iboot_ai_graph_sync_total` | Counter | Graph sync count, by `outcome=success/failure` |
 | `iboot_ai_graph_sync_duration_seconds` | Timer | Sync duration, by `outcome` |
 | `iboot_ai_graph_queries_total` | Counter | Graph query count, by `template` and `outcome` |
@@ -487,6 +492,7 @@ dashboard is "iBoot AI Metrics" (uid `iboot-ai-metrics`), covering RAG requests,
 results, OCR pages and quota rejections, plus agent runs, tool calls, confirmation decisions and bypass
 blocking. The 1.4 graph metrics (`iboot_ai_graph_*`) are scraped by the same Prometheus job and are not
 yet on a preset dashboard; query them in Grafana by template dimension as needed.
+A3 adds three prebuilt panels: graph runs, graph node p95 duration, and graph retries/confirmations.
 
 ### 11.7.2 Sentinel Governance Metrics
 

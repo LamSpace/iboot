@@ -46,8 +46,8 @@
     {
       "source": "docs/zh/07-数据库设计.md",
       "en": "docs/en/07-database-design.md",
-      "sourceSha256": "eaea51a67ea81de78e09cfdb937e94112b701091dd37c44e31c5f529e9e26cc3",
-      "enSha256": "e9ee90f6bc50b8774f1b6ca1edd61ac1723f5fa9896aa43e8794224087f6159c"
+      "sourceSha256": "62cb2d6d07dc378714dfd704d1060af00eb1c0a4dc5ce0abe92317711e3ac37d",
+      "enSha256": "4fd186380c26469d83c5e90e08cfcc5e6ae40b70d4e940d55035761d41f24079"
     },
     {
       "source": "docs/zh/09-后端技术架构详解.md",
@@ -58,8 +58,8 @@
     {
       "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "32866378f8cae14cba2f5fef27886b4889a4b3655dd9d4c65fc3aa7bf98a1b02",
-      "enSha256": "ae3e76e835b5df3e841c76178b350dd68329902a020c5103f3230ad4c92b3642"
+      "sourceSha256": "9b26da054ef79e5c5fb09e2de5d2f70bbe1782fd00e14aa3c2e8cad1fd5af3ab",
+      "enSha256": "1a66420ee2b73f3888768ae3c28eafab2de8f36f82052c62842ba0decb87df68"
     },
     {
       "source": "docs/zh/08-部署指南.md",
@@ -118,8 +118,8 @@
     {
       "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "e9b00d8914d9a7acf3482bc2db9e58ca5365f9aed68b0f17e1552a9ff1f359d9",
-      "enSha256": "4f67b551163df942c577649e611841b9c1a913eee80b6a4e88bd9b603df75aa6"
+      "sourceSha256": "31b850de6f0408c97549754863bfa5b284ebfea7fec296793affd583b2591170",
+      "enSha256": "8ee456931c8bba302a20c7989b1d49c2f502033c30f2a73fb7563498e1ff278e"
     },
     {
       "source": "docs/zh/20-多渠道通知操作指南.md",
@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "247bd4fd4119a9ab56da43307759a6f648c112ee7e8c25b08689f355038f2216",
-      "enSha256": "1fc00f889569a4c946b48fd913d00fe475b1c04b6ec75c5d5391456e3b9dc164"
+      "sourceSha256": "ff65d87ce9bfa7a09cb5a556d8e5ae7c571028f8cb5dfc26fa53b78d8e7e500b",
+      "enSha256": "da420185e3d78806501e7b696ad55d4efa662d1c631288f677d2c2813a646246"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",
@@ -184,8 +184,8 @@
     {
       "source": "docs/zh/spike/README.md",
       "en": "docs/en/spike/README.md",
-      "sourceSha256": "85b0bed0e64c9aec559152656ffcde0a1d0d3a9484d4d15e9aba119eef5869a7",
-      "enSha256": "caa11883fa0fa2d079323586100a2ce819773e47779b929089d7e779d3f1bc2a"
+      "sourceSha256": "5a01062f369499830585a33770aa0d7e4b998ce948206295676a5abfe39dabb8",
+      "enSha256": "0588100312c60a5a20ac69adeac1f44ec23aa4697142e6aab4056fb193fa6dc7"
     },
     {
       "source": "docs/zh/spike/graph-1.4-report.md",
@@ -276,6 +276,12 @@
       "en": "docs/en/spike/sharding-boot4-report.md",
       "sourceSha256": "fb313189f3d171069e5dfff09661dd692dd65f676d071915e5afd8c6de3b5bff",
       "enSha256": "9755a6efc6135cca706d5154543b23eae4855a5d382a6d03d1f1b6b82997d4aa"
+    },
+    {
+      "source": "docs/zh/spike/agent-graph-runtime-report.md",
+      "en": "docs/en/spike/agent-graph-runtime-report.md",
+      "sourceSha256": "4c5b528a3d98f8305b2433c9cb485b596efe74ad976ee8f3f3b7593fa2df1f92",
+      "enSha256": "2316ece9ab99b4c3f4f70c3e8d8cc387113259dff858bc7088215f317de1cfaf"
     }
   ],
   "pending": [],
@@ -325,6 +331,7 @@
     "docs/zh/30-微服务边界复盘.md": "docs/en/30-service-boundary-review.md",
     "docs/zh/31-SLO 燃烧率告警与 Runbook.md": "docs/en/31-slo-burn-rate-alerts-runbook.md",
     "docs/zh/32-日志敏感字段清理与凭据轮换.md": "docs/en/32-log-sanitization-and-credential-rotation.md",
-    "docs/zh/spike/sharding-boot4-report.md": "docs/en/spike/sharding-boot4-report.md"
+    "docs/zh/spike/sharding-boot4-report.md": "docs/en/spike/sharding-boot4-report.md",
+    "docs/zh/spike/agent-graph-runtime-report.md": "docs/en/spike/agent-graph-runtime-report.md"
   }
 }

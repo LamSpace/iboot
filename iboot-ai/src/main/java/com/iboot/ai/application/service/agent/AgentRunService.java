@@ -152,18 +152,42 @@ public class AgentRunService {
         AgentDefinition runAgent = agent.withSkills(skills);
         String skillIdsJson = skills.isEmpty() ? null : MAPPER.writeValueAsString(
                 skills.stream().map(SkillSnapshot::skillId).toList());
-        long runId = skills.isEmpty()
-                ? repository.insertRun(agentId, context.userId(), conversationId)
-                : repository.insertRun(agentId, context.userId(), conversationId, skillIdsJson);
+        return streamResolved(context, runAgent, conversationId, message, skillIdsJson);
+    }
+
+    /**
+     * 执行一次已解析定义的运行。
+     *
+     * <p>供图编排的 Agent 节点复用：调用方已经解析并校验了 {@link AgentDefinition}，
+     * 本方法不再按 ID 查库，但仍创建运行记录、检查配额、映射事件并写入审计与指标。
+     *
+     * @param context        调用者上下文
+     * @param agent          已解析的智能体定义
+     * @param conversationId 会话 ID
+     * @param message        用户消息
+     * @return 运行事件流
+     * @throws AgentNotFoundException 定义缺少 ID
+     */
+    public Flux<AgentRunEvent> stream(AgentContext context, AgentDefinition agent, String conversationId,
+                                      String message) {
+        if (agent.id() == null) {
+            throw new AgentNotFoundException("智能体定义缺少 ID");
+        }
+        return streamResolved(context, agent.withSkills(List.of()), conversationId, message, null);
+    }
+
+    private Flux<AgentRunEvent> streamResolved(AgentContext context, AgentDefinition agent,
+                                               String conversationId, String message, String skillIdsJson) {
+        long runId = skillIdsJson == null
+                ? repository.insertRun(agent.id(), context.userId(), conversationId)
+                : repository.insertRun(agent.id(), context.userId(), conversationId, skillIdsJson);
         RunState state = new RunState(runId, context.userId(), properties.getAgent().getApprovalTtlSeconds());
         AgentContext runContext = new AgentContext(context.userId(), context.bearerToken(), context.permissions(),
                 runId, null, state.pending::set);
-
-        Flux<AgentRunEvent> body = Flux.just(AgentRunEvent.meta(runId, conversationId, agentId, skills))
-                .concatWith(runtime.stream(runContext, runAgent, message)
+        Flux<AgentRunEvent> body = Flux.just(AgentRunEvent.meta(runId, conversationId, agent.id(), agent.skills()))
+                .concatWith(runtime.stream(runContext, agent, message)
                         .takeUntil(event -> state.pending.get() != null)
                         .concatMap(event -> handle(state, event)));
-
         return body
                 .concatWith(Flux.defer(() -> state.finish(repository, metrics)))
                 .onErrorResume(error -> Mono.just(state.fail(repository, metrics, error)));

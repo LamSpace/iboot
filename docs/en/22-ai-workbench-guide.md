@@ -887,3 +887,60 @@ external service is never contacted.
 | Tool count is zero | No allowed tools, or all were skipped by the Schema limit | Select allowed tools and check service logs |
 | The model cannot see MCP tools | Server disabled, tool not allowed, or not in the agent allow-list | Check server, allowed tools and agent allow-list in order |
 | Calls always stop at confirmation | The tool is not in the read-only list | Add it explicitly if it should skip confirmation |
+
+## 16. Graph Orchestration (A3)
+
+Graph orchestration is disabled by default; when both `iboot.ai.agent.enabled=true` and
+`iboot.ai.agent.graph.enabled=true` are set, `/api/ai/agent/graphs/**` becomes available.
+Graph definitions are registered in code; v1 supports only sequential graphs with one active node.
+
+### 16.1 Capabilities and Boundaries
+
+- Nodes: tool nodes and Agent nodes; Agent nodes allow only read-only tools.
+- Execution: nodes run in edge order; write tools stop at confirmation and continue after approval;
+  failures retry according to `retryable` and the configured limit.
+- Checkpoint: graph runs are stored in `ai_agent_graph_run` and can resume from a new instance.
+- Boundaries: no parallel branches, join, loops, subgraphs or graph management page; A4 cross-service
+  agentization is out of scope here.
+
+### 16.2 Defining a Graph in Code
+
+```java
+@Bean
+AgentGraphDefinition opsGraph() {
+    return new AgentGraphDefinition("ops-demo", "ops demo", "read",
+            List.of(AgentGraphNode.tool("read", QueryUsersTool.NAME, Map.of(), false),
+                    AgentGraphNode.tool("write", TriggerBackupTool.NAME, Map.of(), false),
+                    AgentGraphNode.agent("summary", 1L, false)),
+            Map.of("read", List.of("write"), "write", List.of("summary")));
+}
+```
+
+Graph names must be unique; the entry, edges, cycles, node count and single outgoing edge per node
+are validated at startup.
+
+### 16.3 Execution and Retry
+
+Start returns 202 with the run view; the client polls the query endpoint. A write tool node returns
+`PENDING_APPROVAL`; confirmation executes it once and continues, while rejection or expiry does not
+execute. Agent nodes allow only read-only tools and fail closed when a write tool is configured.
+Failed nodes retry according to `retryable` and `iboot.ai.agent.graph.max-attempts`; completed nodes
+are not executed again.
+
+### 16.4 Endpoints and Permissions
+
+All endpoints require `ai:agent:use`; runs are user-scoped. Start and confirm return the current view,
+and the client polls the query endpoint.
+
+```bash
+curl -s -X POST https://localhost/api/ai/agent/graphs/ops-demo/runs -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"input":"check users"}'
+curl -s https://localhost/api/ai/agent/graphs/runs/1 -H "Authorization: Bearer $TOKEN"
+curl -s -X POST https://localhost/api/ai/agent/graphs/runs/1/confirm -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"approve":true}'
+```
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/ai/agent/graphs` | List registered graphs |
+| `POST /api/ai/agent/graphs/{name}/runs` | Start a run and return 202 |
+| `GET /api/ai/agent/graphs/runs/{runId}` | Query a run |
+| `POST /api/ai/agent/graphs/runs/{runId}/confirm` | Approve or reject |
