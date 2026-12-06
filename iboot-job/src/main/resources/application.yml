@@ -118,6 +118,10 @@ iboot:
   # 操作审计：审计表归 iboot-monitor 所有，本服务跨 schema 写入，退出条件见 docs/zh/23 §11.10
   logging:
     operate-log-table: sys_operate_log
+  # 声明式触发：手动“分析最近一次执行”异步发给 iboot-ai；默认关闭
+  agent-trigger:
+    enabled: ${IBOOT_AGENT_TRIGGER_ENABLED:false}
+    ai-base-url: ${IBOOT_AI_BASE_URL:https://iboot-ai}
   security:
     token-exchange:
       enabled: ${IBOOT_TOKEN_EXCHANGE_ENABLED:true}

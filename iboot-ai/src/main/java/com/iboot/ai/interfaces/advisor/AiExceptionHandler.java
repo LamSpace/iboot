@@ -20,6 +20,7 @@ import com.iboot.ai.application.service.ConversationNotFoundException;
 import com.iboot.ai.application.service.agent.AgentNotFoundException;
 import com.iboot.ai.application.service.agent.AgentRunConflictException;
 import com.iboot.ai.application.service.agent.AgentRunExpiredException;
+import com.iboot.ai.application.service.agent.AgentTriggerException;
 import com.iboot.ai.application.service.agentgraph.AgentGraphNotFoundException;
 import com.iboot.ai.application.service.KnowledgeAccessDeniedException;
 import com.iboot.ai.application.service.ModelCallException;
@@ -128,6 +129,18 @@ public class AiExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleAgentExpired(AgentRunExpiredException exception) {
         return ResponseEntity.status(HttpStatus.GONE)
                 .body(Map.of("code", "agent_run_expired", "message", exception.getMessage()));
+    }
+
+    /**
+     * 声明式触发被拒绝。
+     *
+     * @param exception 触发异常
+     * @return 异常自带的状态码与稳定错误码
+     */
+    @ExceptionHandler(AgentTriggerException.class)
+    public ResponseEntity<Map<String, Object>> handleAgentTrigger(AgentTriggerException exception) {
+        return ResponseEntity.status(exception.getStatus())
+                .body(Map.of("code", exception.getCode(), "message", exception.getMessage()));
     }
 
     /**

@@ -38,7 +38,8 @@ import java.util.Set;
  *
  * <p>按本项目既有的会话语义校验主体：自包含令牌先验签，再按 {@code pat} 声明区分
  * {@code pat_tokens:<jti>} 与 {@code login_tokens:<jti>}。门户令牌的有效期由共享会话决定，
- * 与资源端一致，不因 JWT 自身过期而拒绝；PAT 额外校验自身过期时间。
+ * 与资源端一致，不因 JWT 自身过期而拒绝；PAT 额外校验自身过期时间。派生令牌也可作为
+ * 链式交换的主体，此时受众不参与校验，但派生令牌自身的 {@code exp} 必须有效。
  *
  * <p>解析失败统一抛出 {@code invalid_grant}，不区分「令牌不存在」与「已被撤销」，避免
  * 通过交换端点探测会话状态。
@@ -90,7 +91,7 @@ public class TokenExchangeSubjectResolver {
      * @throws OAuth2AuthenticationException 令牌签名非法、会话或 PAT 已撤销、PAT 已过期时抛出
      */
     public TokenExchangeSubject resolve(String subjectToken) {
-        JwtTokenVerifier.VerifiedToken verified = tokenVerifier.verify(subjectToken);
+        JwtTokenVerifier.VerifiedToken verified = tokenVerifier.verifyForSubject(subjectToken);
         if (verified == null || verified.legacy()) {
             throw invalidGrant("主体令牌无法验证");
         }
@@ -101,12 +102,31 @@ public class TokenExchangeSubjectResolver {
             throw invalidGrant("主体令牌缺少身份标识");
         }
         boolean pat = isPat(claims);
+        requireDerivedTokenActive(claims);
         if (pat) {
             requirePatActive(claims, tokenId);
         } else {
             requireSessionActive(tokenId);
         }
         return new TokenExchangeSubject(claims, pat, effectivePermissions(claims, pat));
+    }
+
+    /**
+     * 派生令牌作为主体时，短有效期仍独立生效。
+     *
+     * <p>门户主体本身按共享会话判定，但链式交换产生的派生令牌已经带有独立 {@code exp}；
+     * 不校验会让过期的派生令牌换出新令牌，绕过短有效期约束。
+     *
+     * @param claims 主体令牌声明
+     */
+    private void requireDerivedTokenActive(Claims claims) {
+        if (claims.get("act") == null) {
+            return;
+        }
+        Date expiration = claims.getExpiration();
+        if (expiration == null || expiration.toInstant().isBefore(Instant.now(clock))) {
+            throw invalidGrant("主体令牌已过期");
+        }
     }
 
     /**

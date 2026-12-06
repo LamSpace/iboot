@@ -55,6 +55,26 @@ class AiMetricsTest {
     }
 
     @Test
+    void recordsTriggerMetrics() {
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        AiMetrics metrics = new AiMetrics(registry, "qwen3.8-flash");
+
+        metrics.agentTrigger("workflow", "APPROVAL_APPROVED", "accepted");
+        metrics.agentTrigger("workflow", "APPROVAL_APPROVED", "duplicate");
+        metrics.agentTriggerRun("workflow", "APPROVAL_APPROVED", "completed");
+
+        assertThat(registry.get("iboot.ai.agent.trigger")
+                .tag("source", "workflow").tag("event", "APPROVAL_APPROVED")
+                .tag("result", "accepted").counter().count()).isEqualTo(1.0);
+        assertThat(registry.get("iboot.ai.agent.trigger")
+                .tag("source", "workflow").tag("event", "APPROVAL_APPROVED")
+                .tag("result", "duplicate").counter().count()).isEqualTo(1.0);
+        assertThat(registry.get("iboot.ai.agent.trigger.runs")
+                .tag("source", "workflow").tag("event", "APPROVAL_APPROVED")
+                .tag("status", "completed").counter().count()).isEqualTo(1.0);
+    }
+
+    @Test
     void recordsGraphMetrics() {
         SimpleMeterRegistry registry = new SimpleMeterRegistry();
         AiMetrics metrics = new AiMetrics(registry, "qwen3.8-flash");

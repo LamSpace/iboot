@@ -99,19 +99,37 @@ public class JwtTokenVerifier {
      * @throws TokenVersionRetiredException 令牌使用已停用的算法时抛出
      */
     public VerifiedToken verify(String token) {
+        return verifyInternal(token, true);
+    }
+
+    /**
+     * 校验令牌作为交换主体时的有效性，不校验受众。
+     *
+     * <p>令牌交换链中的派生令牌受众是上一跳的目标服务，授权服务器不能要求它包含自身；
+     * 本方法仍执行签名、算法与过期声明解析，主体会话或 PAT 的撤销由调用方继续校验。
+     *
+     * @param token 令牌原文
+     * @return 校验结果；签名非法或算法不受支持时返回 {@code null}
+     * @throws TokenVersionRetiredException 令牌使用已停用的算法时抛出
+     */
+    public VerifiedToken verifyForSubject(String token) {
+        return verifyInternal(token, false);
+    }
+
+    private VerifiedToken verifyInternal(String token, boolean validateAudience) {
         try {
             Jws<Claims> jws = Jwts.parser()
                     .keyLocator(this::locateKey)
                     .build()
                     .parseSignedClaims(token);
-            if (!audienceMatches(jws.getPayload())) {
+            if (!audienceMatches(jws.getPayload(), validateAudience)) {
                 return null;
             }
             return new VerifiedToken(jws.getPayload(), isLegacy(jws.getHeader()));
         } catch (TokenVersionRetiredException e) {
             throw e;
         } catch (ExpiredJwtException e) {
-            if (!audienceMatches(e.getClaims())) {
+            if (!audienceMatches(e.getClaims(), validateAudience)) {
                 return null;
             }
             return new VerifiedToken(e.getClaims(), isLegacy(e.getHeader()));
@@ -127,11 +145,12 @@ public class JwtTokenVerifier {
      * 使面向其他服务的派生令牌不能跨服务重放。授权服务器会给登录令牌写入客户端受众
      * （如 {@code iboot-portal}），因此未带 {@code act} 的存量令牌不参与受众校验。
      *
-     * @param claims 令牌声明
+     * @param claims           令牌声明
+     * @param validateAudience 是否校验受众
      * @return 允许访问时返回 {@code true}
      */
-    private boolean audienceMatches(Claims claims) {
-        if (audience == null || audience.isBlank() || claims.get("act") == null) {
+    private boolean audienceMatches(Claims claims, boolean validateAudience) {
+        if (!validateAudience || audience == null || audience.isBlank() || claims.get("act") == null) {
             return true;
         }
         Set<String> audiences = claims.getAudience();

@@ -63,7 +63,7 @@ jobs:
         run: mvn -B -pl iboot-kernel test -Dtest=AuditShardingIT
 
       - name: 安装契约桩
-        run: mvn -B -Pcontract -pl iboot-system,iboot-auth,iboot-monitor,iboot-job -DskipTests install
+        run: mvn -B -Pcontract -pl iboot-system,iboot-auth,iboot-monitor,iboot-job,iboot-ai -DskipTests install
 
       - name: 契约测试（提供者）
         timeout-minutes: 8
@@ -73,14 +73,17 @@ jobs:
           mvn -B -Pcontract -pl iboot-auth clean test -Dtest='AuthTest,OidcTest,TokensTest'
           mvn -B -Pcontract -pl iboot-monitor clean test -Dtest=Login_logTest
           mvn -B -Pcontract -pl iboot-job clean test -Dtest=BackupTest
+          mvn -B -Pcontract -pl iboot-ai clean test -Dtest=Agent_triggerTest
 
       - name: 契约测试（消费者：数据权限范围）
         timeout-minutes: 8
         run: mvn -B -pl iboot-ai,iboot-monitor,iboot-file,iboot-job test -Dtest='PermissionScopeContractTest'
 
-      - name: 契约测试（消费者：AI 工具）
+      - name: 契约测试（消费者：AI 工具与触发）
         timeout-minutes: 8
-        run: mvn -B -pl iboot-ai test -Dtest='AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest'
+        run: |
+          mvn -B -pl iboot-ai test -Dtest='AdminApiContractTest,AdminOrgSnapshotContractTest,JobApiContractTest'
+          mvn -B -pl iboot-workflow,iboot-job test -Dtest=AgentTriggerContractTest
 
       - name: 契约测试（消费者：JWKS）
         timeout-minutes: 8

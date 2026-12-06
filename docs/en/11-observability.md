@@ -474,6 +474,8 @@ public class AuthService {
 | `iboot_ai_agent_approvals_total` | Counter | Confirmation decisions, by `decision=approved/rejected` |
 | `iboot_ai_agent_approval_bypass_blocked_total` | Counter | Blocked unauthorized execution attempts (should be 0 in production) |
 | `iboot_ai_agent_steps` | Counter | Cumulative model invocation steps |
+| `iboot_ai_agent_trigger_total` | Counter | Trigger intake results, by `source`, `event`, and `result=accepted/no_definition/duplicate/rejected/failed` |
+| `iboot_ai_agent_trigger_runs_total` | Counter | Trigger run results, by `source`, `event`, and `status` |
 | `iboot_ai_agent_graph_runs_total` | Counter | Graph runs, by `outcome=completed/pending/rejected/expired/failed` |
 | `iboot_ai_agent_graph_node_duration_seconds` | Timer | Graph node duration, by `type` and `status` |
 | `iboot_ai_agent_graph_retries_total` | Counter | Graph node retries, by `node` |
@@ -496,6 +498,11 @@ A3 adds three prebuilt panels: graph runs, graph node p95 duration, and graph re
 A4a adds no new metrics: cross-service tools reuse the existing tool-call, confirmation and run-outcome
 metrics. The approval and job internal write endpoints record operation logs with an "智能体工具-*"
 title so agent-originated writes stay distinguishable from manual operations.
+
+A4b adds trigger intake and run-result metrics: `iboot_ai_agent_trigger_total` by source, event and
+result, and `iboot_ai_agent_trigger_runs_total` by run status. Alert on the ratio of `result=rejected`,
+`result=failed`, and runs with `status=failed`; the first version adds no preset Grafana panel and can
+be queried ad hoc by `source`/`event`.
 
 ### 11.7.2 Sentinel Governance Metrics
 

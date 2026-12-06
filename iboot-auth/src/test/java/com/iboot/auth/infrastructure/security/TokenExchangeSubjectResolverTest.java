@@ -73,7 +73,7 @@ class TokenExchangeSubjectResolverTest {
     @DisplayName("门户令牌按共享会话判定有效")
     void resolvesPortalTokenBySession() {
         Claims claims = claims(false, null);
-        when(tokenVerifier.verify(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
         when(redisTemplate.hasKey(Constants.LOGIN_TOKEN_KEY + SESSION_ID)).thenReturn(true);
 
         TokenExchangeSubject subject = resolver.resolve(TOKEN);
@@ -89,7 +89,7 @@ class TokenExchangeSubjectResolverTest {
     @DisplayName("门户会话已登出时拒绝")
     void rejectsPortalTokenWithoutSession() {
         Claims claims = claims(false, null);
-        when(tokenVerifier.verify(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
         when(redisTemplate.hasKey(Constants.LOGIN_TOKEN_KEY + SESSION_ID)).thenReturn(false);
 
         assertThatThrownBy(() -> resolver.resolve(TOKEN))
@@ -104,7 +104,7 @@ class TokenExchangeSubjectResolverTest {
     @DisplayName("PAT 的有效权限取权限与 scope 的交集")
     void resolvesPatWithEffectiveScopes() {
         Claims claims = claims(true, Date.from(NOW.plusSeconds(3600)));
-        when(tokenVerifier.verify(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
         when(redisTemplate.hasKey(Constants.PAT_TOKEN_KEY + SESSION_ID)).thenReturn(true);
 
         TokenExchangeSubject subject = resolver.resolve(TOKEN);
@@ -120,7 +120,7 @@ class TokenExchangeSubjectResolverTest {
     @DisplayName("PAT 已撤销时拒绝")
     void rejectsRevokedPat() {
         Claims claims = claims(true, Date.from(NOW.plusSeconds(3600)));
-        when(tokenVerifier.verify(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
         when(redisTemplate.hasKey(Constants.PAT_TOKEN_KEY + SESSION_ID)).thenReturn(false);
 
         assertThatThrownBy(() -> resolver.resolve(TOKEN))
@@ -135,7 +135,7 @@ class TokenExchangeSubjectResolverTest {
     @DisplayName("PAT 已过期时拒绝")
     void rejectsExpiredPat() {
         Claims claims = claims(true, Date.from(NOW.minusSeconds(1)));
-        when(tokenVerifier.verify(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
 
         assertThatThrownBy(() -> resolver.resolve(TOKEN))
                 .isInstanceOfSatisfying(OAuth2AuthenticationException.class,
@@ -148,14 +148,58 @@ class TokenExchangeSubjectResolverTest {
     @Test
     @DisplayName("非法签名与旧令牌被拒绝")
     void rejectsUnverifiableAndLegacyTokens() {
-        when(tokenVerifier.verify(TOKEN)).thenReturn(null);
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(null);
         assertThatThrownBy(() -> resolver.resolve(TOKEN))
                 .isInstanceOf(OAuth2AuthenticationException.class);
 
         Claims claims = claims(false, null);
-        when(tokenVerifier.verify(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, true));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, true));
         assertThatThrownBy(() -> resolver.resolve(TOKEN))
                 .isInstanceOf(OAuth2AuthenticationException.class);
+    }
+
+    /**
+     * 派生令牌：会话存在且自身未过期时可以作为链式交换主体。
+     */
+    @Test
+    @DisplayName("派生令牌可按会话与自身有效期作为主体")
+    void resolvesDerivedToken() {
+        Claims claims = derivedClaims(Date.from(NOW.plusSeconds(60)));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+        when(redisTemplate.hasKey(Constants.LOGIN_TOKEN_KEY + SESSION_ID)).thenReturn(true);
+
+        TokenExchangeSubject subject = resolver.resolve(TOKEN);
+
+        assertThat(subject.pat()).isFalse();
+        assertThat(subject.effectivePermissions()).containsExactlyInAnyOrder("user:list", "job:list");
+    }
+
+    /**
+     * 派生令牌自身过期后不能再换出新令牌。
+     */
+    @Test
+    @DisplayName("过期派生令牌不能再次交换")
+    void rejectsExpiredDerivedToken() {
+        Claims claims = derivedClaims(Date.from(NOW.minusSeconds(1)));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+        when(redisTemplate.hasKey(Constants.LOGIN_TOKEN_KEY + SESSION_ID)).thenReturn(true);
+
+        assertThatThrownBy(() -> resolver.resolve(TOKEN))
+                .isInstanceOfSatisfying(OAuth2AuthenticationException.class,
+                        ex -> assertThat(ex.getError().getErrorCode()).isEqualTo("invalid_grant"));
+    }
+
+    /**
+     * 构造派生令牌声明。
+     *
+     * @param expiration 派生令牌过期时间
+     * @return 声明对象
+     */
+    private Claims derivedClaims(Date expiration) {
+        Claims claims = claims(false, null);
+        when(claims.get(Constants.ACT)).thenReturn(java.util.Map.of("sub", "iboot-workflow"));
+        when(claims.getExpiration()).thenReturn(expiration);
+        return claims;
     }
 
     /**

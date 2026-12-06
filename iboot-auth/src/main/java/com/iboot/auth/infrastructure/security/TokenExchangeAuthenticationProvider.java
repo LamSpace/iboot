@@ -41,6 +41,7 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -53,7 +54,8 @@ import java.util.Set;
  * 因此同时支持门户令牌、PAT 与多实例部署。
  *
  * <p>派生令牌复用主体 {@code jti}，使登出、强制下线与 PAT 撤销立即生效；通过 {@code act}
- * 声明标识调用方，通过 {@code aud} 限定受众，通过 {@code permissions} 限定权限。
+ * 声明标识调用方，通过 {@code aud} 限定受众，通过 {@code permissions} 限定权限。允许链式
+ * 交换的调用方可以把带 {@code act} 的派生令牌继续作为主体，新调用方嵌套在最外层。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -118,6 +120,7 @@ public class TokenExchangeAuthenticationProvider implements AuthenticationProvid
                 throw error("invalid_request", "缺少主体令牌");
             }
             TokenExchangeSubject subject = subjectResolver.resolve(subjectToken);
+            requireDerivedSubjectAllowed(clientConfig, subject);
             Set<String> requestedScopes = request.getScopes() == null ? Set.of() : request.getScopes();
             Set<String> granted = intersect(subject.effectivePermissions(), requestedScopes);
             Instant issuedAt = Instant.now();
@@ -196,6 +199,46 @@ public class TokenExchangeAuthenticationProvider implements AuthenticationProvid
             throw error("invalid_target", "请求的受众不在允许范围内");
         }
         return config;
+    }
+
+    /**
+     * 校验派生令牌作为主体的链式交换。
+     *
+     * <p>只有显式允许的调用方可以使用带 {@code act} 的派生令牌；调用链节点数不得超过配置上限，
+     * 避免任意服务把交换链路无限延长。
+     *
+     * @param clientConfig 调用方客户端配置
+     * @param subject      主体快照
+     */
+    private void requireDerivedSubjectAllowed(AuthServerProperties.ExchangeClient clientConfig,
+                                              TokenExchangeSubject subject) {
+        Object act = subject.claims().get("act");
+        if (act == null) {
+            return;
+        }
+        if (!clientConfig.isAllowDerivedSubject()) {
+            throw error("unauthorized_client", "客户端不允许使用派生令牌作为主体");
+        }
+        int maxDepth = Math.max(1, properties.getTokenExchange().getMaxActDepth());
+        if (actDepth(act) > maxDepth) {
+            throw error("invalid_grant", "act 调用链超过最大深度");
+        }
+    }
+
+    /**
+     * 计算 {@code act} 调用链的节点数。
+     *
+     * @param act 最外层 act 声明
+     * @return 节点数；非 Map 结构按 1 层处理
+     */
+    private int actDepth(Object act) {
+        int depth = 0;
+        Object current = act;
+        while (current instanceof Map<?, ?> map && depth < 32) {
+            depth++;
+            current = map.get("act");
+        }
+        return Math.max(1, depth);
     }
 
     /**
@@ -283,7 +326,7 @@ public class TokenExchangeAuthenticationProvider implements AuthenticationProvid
                 .audience(new ArrayList<>(audiences))
                 .claim(Constants.PERMISSIONS, new ArrayList<>(granted))
                 .claim("scope", String.join(" ", granted))
-                .claim("act", Map.of("sub", caller));
+                .claim("act", actClaim(claims, caller));
         copyClaim(builder, claims, Constants.USER_ID);
         copyClaim(builder, claims, "username");
         copyClaim(builder, claims, "nickname");
@@ -297,6 +340,23 @@ public class TokenExchangeAuthenticationProvider implements AuthenticationProvid
             }
         }
         return jwtEncoder.encode(JwtEncoderParameters.from(builder.build())).getTokenValue();
+    }
+
+    /**
+     * 构造 {@code act} 声明，链式交换时保留既有调用链。
+     *
+     * @param claims 主体令牌声明
+     * @param caller 当前调用方
+     * @return act 声明
+     */
+    private Map<String, Object> actClaim(Claims claims, String caller) {
+        Map<String, Object> act = new LinkedHashMap<>();
+        act.put("sub", caller);
+        Object existing = claims.get("act");
+        if (existing != null) {
+            act.put("act", existing);
+        }
+        return act;
     }
 
     /**

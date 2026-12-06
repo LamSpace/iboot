@@ -27,6 +27,7 @@ import com.iboot.workflow.application.service.ApprovalItem;
 import com.iboot.workflow.domain.workflow.model.LeaveApplication;
 import com.iboot.workflow.domain.workflow.model.LeaveStatus;
 import com.iboot.workflow.domain.workflow.model.WorkflowTask;
+import com.iboot.workflow.infrastructure.agent.AgentTriggerClient;
 import com.iboot.workflow.infrastructure.config.ApiVersionConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +57,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -82,6 +84,9 @@ class InternalAgentToolApprovalControllerTest {
 
     @MockitoBean
     private ApprovalApplicationService approvalApplicationService;
+
+    @MockitoBean
+    private AgentTriggerClient agentTriggerClient;
 
     @MockitoBean
     private JwtTokenUtil jwtTokenUtil;
@@ -181,6 +186,7 @@ class InternalAgentToolApprovalControllerTest {
                 .andExpect(status().isOk());
 
         verify(approvalApplicationService).approve(10L, 1L, "alice", "同意");
+        verifyNoInteractions(agentTriggerClient);
     }
 
     /**

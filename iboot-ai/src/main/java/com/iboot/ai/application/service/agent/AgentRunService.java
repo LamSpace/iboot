@@ -176,8 +176,33 @@ public class AgentRunService {
         return streamResolved(context, agent.withSkills(List.of()), conversationId, message, null);
     }
 
+    /**
+     * 启动一次运行并返回运行标识与事件流。
+     *
+     * <p>供异步触发使用：调用方先拿到 {@code runId} 落触发记录，再自行订阅事件流；
+     * 事件流是冷的，订阅后才真正调用模型。
+     *
+     * @param context        调用者上下文
+     * @param agent          已解析的智能体定义
+     * @param conversationId 会话 ID
+     * @param message        用户消息
+     * @return 运行标识与事件流
+     * @throws AgentNotFoundException 定义缺少 ID
+     */
+    public StartedRun start(AgentContext context, AgentDefinition agent, String conversationId, String message) {
+        if (agent.id() == null) {
+            throw new AgentNotFoundException("智能体定义缺少 ID");
+        }
+        return startResolved(context, agent, conversationId, message, null);
+    }
+
     private Flux<AgentRunEvent> streamResolved(AgentContext context, AgentDefinition agent,
                                                String conversationId, String message, String skillIdsJson) {
+        return startResolved(context, agent, conversationId, message, skillIdsJson).events();
+    }
+
+    private StartedRun startResolved(AgentContext context, AgentDefinition agent, String conversationId,
+                                     String message, String skillIdsJson) {
         long runId = skillIdsJson == null
                 ? repository.insertRun(agent.id(), context.userId(), conversationId)
                 : repository.insertRun(agent.id(), context.userId(), conversationId, skillIdsJson);
@@ -188,9 +213,19 @@ public class AgentRunService {
                 .concatWith(runtime.stream(runContext, agent, message)
                         .takeUntil(event -> state.pending.get() != null)
                         .concatMap(event -> handle(state, event)));
-        return body
+        Flux<AgentRunEvent> events = body
                 .concatWith(Flux.defer(() -> state.finish(repository, metrics)))
                 .onErrorResume(error -> Mono.just(state.fail(repository, metrics, error)));
+        return new StartedRun(runId, events);
+    }
+
+    /**
+     * 运行标识与冷事件流。
+     *
+     * @param runId  运行 ID
+     * @param events 运行事件流；订阅后开始执行
+     */
+    public record StartedRun(long runId, Flux<AgentRunEvent> events) {
     }
 
     /**

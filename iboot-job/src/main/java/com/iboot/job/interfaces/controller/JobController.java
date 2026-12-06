@@ -26,7 +26,9 @@ import com.iboot.kernel.web.Result;
 import com.iboot.job.common.util.ExcelExportUtil;
 import com.iboot.job.domain.job.model.Job;
 import com.iboot.job.domain.job.model.JobLog;
+import com.iboot.job.infrastructure.agent.AgentTriggerClient;
 import com.iboot.job.infrastructure.job.ScheduleUtils;
+import com.iboot.kernel.agent.AgentTriggerEvent;
 import com.iboot.kernel.security.SecurityUtils;
 import com.iboot.job.interfaces.dto.export.JobExportVO;
 import com.iboot.job.interfaces.dto.request.JobRequest;
@@ -43,6 +45,7 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -64,11 +67,15 @@ public class JobController {
 
     private final JobQueryApplicationService jobQueryApplicationService;
 
+    private final AgentTriggerClient agentTriggerClient;
+
     @SuppressWarnings("all")
     public JobController(final JobApplicationService jobApplicationService,
-                         final JobQueryApplicationService jobQueryApplicationService) {
+                         final JobQueryApplicationService jobQueryApplicationService,
+                         final AgentTriggerClient agentTriggerClient) {
         this.jobApplicationService = jobApplicationService;
         this.jobQueryApplicationService = jobQueryApplicationService;
+        this.agentTriggerClient = agentTriggerClient;
     }
 
     // ==================== 任务管理接口 ====================
@@ -191,6 +198,29 @@ public class JobController {
     @Log(title = "定时任务", businessType = BusinessTypeEnum.OTHER)
     public Result<Void> run(@PathVariable Long id) {
         jobApplicationService.runJob(id);
+        return Result.success();
+    }
+
+    /**
+     * 分析任务最近一次执行。
+     *
+     * <p>仅上报触发事件；智能体以当前用户身份异步读取最近一次执行日志并给出分析。
+     *
+     * @param id 任务 ID
+     * @return 无数据的成功响应
+     * @throws BusinessException 任务不存在或尚未执行时抛出
+     */
+    @Operation(summary = "分析最近一次执行")
+    @PostMapping(version = "1", value = "/{id}/analyze")
+    @PreAuthorize("hasAuthority('job:log')")
+    @Log(title = "定时任务", businessType = BusinessTypeEnum.OTHER)
+    public Result<Void> analyze(@PathVariable Long id) {
+        jobApplicationService.getJobById(id).orElseThrow(() -> new BusinessException("任务不存在"));
+        JobLog latest = jobApplicationService.findLatestLog(id)
+                .orElseThrow(() -> new BusinessException(400, "暂无可分析的任务执行记录"));
+        agentTriggerClient.trigger(AgentTriggerEvent.JOB_ANALYZE_REQUESTED, String.valueOf(id),
+                "job:analyze:" + id + ":" + latest.getId(),
+                Map.of("jobId", String.valueOf(id), "logId", String.valueOf(latest.getId())));
         return Result.success();
     }
 
