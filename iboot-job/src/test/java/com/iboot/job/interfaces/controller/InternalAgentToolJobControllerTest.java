@@ -197,6 +197,20 @@ class InternalAgentToolJobControllerTest {
     }
 
     /**
+     * 服务主体只读 scope 不能调用内部写端点。
+     *
+     * @throws Exception MockMvc 调用失败时抛出
+     */
+    @Test
+    void servicePrincipalWithoutRunPermissionIsForbidden() throws Exception {
+        mockMvc.perform(post("/internal/agent-tools/job/7/run")
+                        .with(authentication(auth("job:log"))))
+                .andExpect(status().isForbidden());
+
+        verifyNoInteractions(jobApplicationService);
+    }
+
+    /**
      * 写端点带智能体工具审计标题。
      *
      * @throws Exception 反射读取方法失败时抛出

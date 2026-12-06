@@ -35,7 +35,8 @@ import java.util.List;
 /**
  * 声明式触发查询接口。
  *
- * <p>普通用户只能查询自己发起的触发记录；结果文本按触发 ID 返回，供审批或任务页面关联展示。
+ * <p>普通用户只能查询自己发起的触发记录；持有 {@code job:log} 的用户还可以按任务查询
+ * 服务主体发起的失败分析。结果文本按触发 ID 返回，供审批或任务页面关联展示。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -44,7 +45,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/ai/agent/triggers")
 @ConditionalOnProperty(prefix = "iboot.ai.agent", name = {"enabled", "triggers.enabled"}, havingValue = "true")
-@PreAuthorize("hasAuthority('ai:agent:use')")
 public class AgentTriggerController {
 
     private final AgentTriggerApplicationService triggerService;
@@ -66,6 +66,7 @@ public class AgentTriggerController {
      */
     @Operation(summary = "查询触发记录")
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('ai:agent:use', 'job:log')")
     public AgentTriggerView find(@PathVariable long id) {
         return triggerService.find(context(), id);
     }
@@ -79,6 +80,7 @@ public class AgentTriggerController {
      */
     @Operation(summary = "按业务引用查询触发记录")
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('ai:agent:use', 'job:log')")
     public List<AgentTriggerView> list(@RequestParam String source, @RequestParam String sourceRef) {
         return triggerService.list(context(), source, sourceRef);
     }

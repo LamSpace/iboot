@@ -128,6 +128,13 @@ public class AgentTriggerApplicationService {
         if (!parsed.source().equals(source)) {
             throw new AgentTriggerException(400, "event_source_mismatch", "事件来源不匹配");
         }
+        String principalType = context.userId() != null && context.userId() == 0L ? "service" : "user";
+        String principalId = "service".equals(principalType)
+                ? caller : String.valueOf(context.userId());
+        if ("service".equals(principalType) && parsed != AgentTriggerEvent.JOB_FAILED) {
+            throw new AgentTriggerException(403, "service_event_not_allowed",
+                    "服务主体只能上报任务失败事件");
+        }
         String sourceRef = requireText(request.sourceRef(), "source_ref_required", "业务引用不能为空",
                 MAX_SOURCE_REF);
         String eventId = requireText(request.eventId(), "event_id_required", "幂等键不能为空", MAX_EVENT_ID);
@@ -158,8 +165,8 @@ public class AgentTriggerApplicationService {
         long triggerId;
         try {
             triggerId = triggerRepository.insert(new AgentTriggerRecord(null, eventId, source, event, sourceRef,
-                    definition.getAgentId(), context.userId(), null, AgentTriggerStatus.RECEIVED,
-                    null, null, null, null));
+                    definition.getAgentId(), context.userId(), principalType, principalId, null,
+                    AgentTriggerStatus.RECEIVED, null, null, null, null));
         } catch (DuplicateKeyException e) {
             metrics.agentTrigger(source, event, "duplicate");
             return triggerRepository.findByEventId(eventId)
@@ -194,7 +201,7 @@ public class AgentTriggerApplicationService {
      */
     public AgentTriggerView find(AgentContext context, long id) {
         AgentTriggerRecord record = triggerRepository.findById(id)
-                .filter(item -> item.userId().equals(context.userId()))
+                .filter(item -> visible(item, context))
                 .orElseThrow(() -> new AgentTriggerException(404, "trigger_not_found", "触发记录不存在"));
         return AgentTriggerView.from(record);
     }
@@ -214,9 +221,19 @@ public class AgentTriggerApplicationService {
             throw new AgentTriggerException(400, "source_invalid", "未知来源：" + normalizedSource);
         }
         String normalizedRef = requireText(sourceRef, "source_ref_required", "业务引用不能为空", MAX_SOURCE_REF);
-        return triggerRepository.findBySourceRef(normalizedSource, normalizedRef, context.userId()).stream()
+        boolean includeService = "job".equals(normalizedSource) && context.hasPermission("job:log");
+        return triggerRepository.findBySourceRef(normalizedSource, normalizedRef, context.userId(), includeService)
+                .stream()
                 .map(AgentTriggerView::from)
                 .toList();
+    }
+
+    private boolean visible(AgentTriggerRecord record, AgentContext context) {
+        if (record.userId().equals(context.userId())) {
+            return true;
+        }
+        return "service".equals(record.principalType()) && "job".equals(record.source())
+                && context.hasPermission("job:log");
     }
 
     private String sourceOf(String caller) {

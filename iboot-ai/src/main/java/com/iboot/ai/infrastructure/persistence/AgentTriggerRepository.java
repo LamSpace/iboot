@@ -49,7 +49,7 @@ import java.util.Optional;
 public class AgentTriggerRepository {
 
     private static final String COLUMNS = "id, event_id, source, event, source_ref, agent_id, user_id, "
-            + "run_id, status, result_text, error_code, create_time, finished_at";
+            + "principal_type, principal_id, run_id, status, result_text, error_code, create_time, finished_at";
 
     private final JdbcTemplate jdbc;
 
@@ -71,8 +71,8 @@ public class AgentTriggerRepository {
     public long insert(AgentTriggerRecord record) {
         String sql = """
                 INSERT INTO ai_agent_trigger_run (event_id, source, event, source_ref, agent_id, user_id,
-                       run_id, status, result_text, error_code)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       principal_type, principal_id, run_id, status, result_text, error_code)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         PreparedStatementCreator creator = connection -> {
             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
@@ -82,14 +82,20 @@ public class AgentTriggerRepository {
             statement.setString(4, record.sourceRef());
             statement.setLong(5, record.agentId());
             statement.setLong(6, record.userId());
-            if (record.runId() == null) {
-                statement.setNull(7, Types.BIGINT);
+            statement.setString(7, record.principalType() == null ? "user" : record.principalType());
+            if (record.principalId() == null) {
+                statement.setNull(8, Types.VARCHAR);
             } else {
-                statement.setLong(7, record.runId());
+                statement.setString(8, record.principalId());
             }
-            statement.setString(8, record.status().name());
-            statement.setString(9, record.resultText());
-            statement.setString(10, record.errorCode());
+            if (record.runId() == null) {
+                statement.setNull(9, Types.BIGINT);
+            } else {
+                statement.setLong(9, record.runId());
+            }
+            statement.setString(10, record.status().name());
+            statement.setString(11, record.resultText());
+            statement.setString(12, record.errorCode());
             return statement;
         };
         KeyHolder keyHolder = new GeneratedKeyHolder();
@@ -140,8 +146,28 @@ public class AgentTriggerRepository {
      * @return 触发记录列表，按创建时间倒序
      */
     public List<AgentTriggerRecord> findBySourceRef(String source, String sourceRef, long userId) {
+        return findBySourceRef(source, sourceRef, userId, false);
+    }
+
+    /**
+     * 按来源与业务引用查询，可选择包含任务来源的服务主体记录。
+     *
+     * @param source         来源
+     * @param sourceRef      业务引用
+     * @param userId         发起用户
+     * @param includeService 是否包含 {@code source=job} 的服务主体记录
+     * @return 触发记录列表，按创建时间倒序
+     */
+    public List<AgentTriggerRecord> findBySourceRef(String source, String sourceRef, long userId,
+                                                    boolean includeService) {
+        if (!includeService) {
+            return jdbc.query("SELECT " + COLUMNS + " FROM ai_agent_trigger_run "
+                            + "WHERE source = ? AND source_ref = ? AND user_id = ? ORDER BY create_time DESC",
+                    rowMapper(), source, sourceRef, userId);
+        }
         return jdbc.query("SELECT " + COLUMNS + " FROM ai_agent_trigger_run "
-                        + "WHERE source = ? AND source_ref = ? AND user_id = ? ORDER BY create_time DESC",
+                        + "WHERE source = ? AND source_ref = ? AND (user_id = ? "
+                        + "OR (principal_type = 'service' AND source = 'job')) ORDER BY create_time DESC",
                 rowMapper(), source, sourceRef, userId);
     }
 
@@ -185,6 +211,8 @@ public class AgentTriggerRepository {
                 rs.getString("source_ref"),
                 rs.getLong("agent_id"),
                 rs.getLong("user_id"),
+                rs.getString("principal_type"),
+                rs.getString("principal_id"),
                 rs.getObject("run_id", Long.class),
                 AgentTriggerStatus.valueOf(rs.getString("status")),
                 rs.getString("result_text"),

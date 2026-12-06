@@ -476,6 +476,7 @@ public class AuthService {
 | `iboot_ai_agent_steps` | Counter | Cumulative model invocation steps |
 | `iboot_ai_agent_trigger_total` | Counter | Trigger intake results, by `source`, `event`, and `result=accepted/no_definition/duplicate/rejected/failed` |
 | `iboot_ai_agent_trigger_runs_total` | Counter | Trigger run results, by `source`, `event`, and `status` |
+| `iboot_agent_trigger_client_total` | Counter | Business-service trigger client results, by `event` and `result=success/auth_failed/rejected/unavailable/suppressed` |
 | `iboot_ai_agent_graph_runs_total` | Counter | Graph runs, by `outcome=completed/pending/rejected/expired/failed` |
 | `iboot_ai_agent_graph_node_duration_seconds` | Timer | Graph node duration, by `type` and `status` |
 | `iboot_ai_agent_graph_retries_total` | Counter | Graph node retries, by `node` |
@@ -503,6 +504,12 @@ A4b adds trigger intake and run-result metrics: `iboot_ai_agent_trigger_total` b
 result, and `iboot_ai_agent_trigger_runs_total` by run status. Alert on the ratio of `result=rejected`,
 `result=failed`, and runs with `status=failed`; the first version adds no preset Grafana panel and can
 be queried ad hoc by `source`/`event`.
+
+Automatic job-failure analysis (A4b-2b) records client outcomes in
+`iboot_agent_trigger_client_total{event=JOB_FAILED}`: `success`, `auth_failed`, `rejected`,
+`unavailable` and `suppressed`. Alert on a surge in `suppressed`, and on `auth_failed` /
+`unavailable`; `suppressed` only means cooldown or the daily limit took effect, not a failure. The AI
+side keeps using the `source=job,event=JOB_FAILED` intake and run metrics.
 
 ### 11.7.2 Sentinel Governance Metrics
 

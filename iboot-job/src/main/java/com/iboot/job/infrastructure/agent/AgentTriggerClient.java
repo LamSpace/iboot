@@ -18,6 +18,8 @@ package com.iboot.job.infrastructure.agent;
 
 import com.iboot.kernel.agent.AgentTriggerEvent;
 import com.iboot.kernel.security.SecurityUtils;
+import com.iboot.kernel.security.exchange.ServiceTokenClient;
+import com.iboot.kernel.security.exchange.ServiceTokenException;
 import com.iboot.kernel.security.exchange.TokenExchangeClient;
 import com.iboot.kernel.security.exchange.TokenExchangeException;
 import com.iboot.job.infrastructure.config.AgentTriggerProperties;
@@ -38,10 +40,11 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 
 /**
- * 审批服务的声明式触发客户端。
+ * 调度服务的声明式触发客户端。
  *
- * <p>在审批请求线程中捕获用户令牌与权限，异步换取 {@code aud=iboot-ai} 的派生令牌并上报事件。
- * 任何失败只记录日志与指标，不向调用方抛出，也不回滚审批事务。
+ * <p>用户在场触发在请求线程中捕获用户令牌与权限，异步换取 {@code aud=iboot-ai} 的派生令牌；
+ * 任务失败分析使用服务主体令牌，不依赖请求上下文。任何失败只记录日志与指标，不向调用方抛出，
+ * 也不回滚任务事务。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -55,9 +58,14 @@ public class AgentTriggerClient {
 
     private static final String METRIC = "iboot.agent.trigger.client";
 
+    private static final Set<String> SERVICE_SCOPES =
+            Set.of("ai:agent:use", "job:list", "job:log");
+
     private final RestClient restClient;
 
     private final TokenExchangeClient tokenExchangeClient;
+
+    private final ServiceTokenClient serviceTokenClient;
 
     private final AgentTriggerProperties properties;
 
@@ -70,17 +78,20 @@ public class AgentTriggerClient {
      *
      * @param restClient          AI 服务客户端
      * @param tokenExchangeClient 令牌交换客户端
+     * @param serviceTokenClient  服务令牌客户端
      * @param properties          触发配置
      * @param executor            异步发送执行器
      * @param meterRegistry       指标注册表
      */
     public AgentTriggerClient(@Qualifier("agentTriggerRestClient") RestClient restClient,
                               TokenExchangeClient tokenExchangeClient,
+                              ServiceTokenClient serviceTokenClient,
                               AgentTriggerProperties properties,
                               @Qualifier("agentTriggerExecutor") Executor executor,
                               MeterRegistry meterRegistry) {
         this.restClient = restClient;
         this.tokenExchangeClient = tokenExchangeClient;
+        this.serviceTokenClient = serviceTokenClient;
         this.properties = properties;
         this.executor = executor;
         this.meterRegistry = meterRegistry;
@@ -122,18 +133,34 @@ public class AgentTriggerClient {
         }
     }
 
+    /**
+     * 以服务主体异步上报一次任务失败事件。
+     *
+     * <p>不读取请求上下文，供 Quartz 失败线程调用；任何失败只记录指标与日志。
+     *
+     * @param event     事件
+     * @param sourceRef 业务引用
+     * @param eventId   幂等键
+     * @param variables 引用型业务变量
+     */
+    public void triggerService(AgentTriggerEvent event, String sourceRef, String eventId,
+                               Map<String, String> variables) {
+        if (!properties.isEnabled()) {
+            return;
+        }
+        try {
+            executor.execute(() -> sendService(event, sourceRef, eventId, variables));
+        } catch (RejectedExecutionException e) {
+            count(event, "unavailable");
+            log.warn("智能体触发执行器已关闭：event={}, sourceRef={}", event, sourceRef);
+        }
+    }
+
     private void send(AgentTriggerEvent event, String sourceRef, String eventId,
                       Map<String, String> variables, String token, Set<String> permissions) {
         try {
             String derived = tokenExchangeClient.exchange(token, "iboot-ai", permissions);
-            restClient.post()
-                    .uri("/internal/agent-triggers/runs")
-                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + derived)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("event", event.name(), "sourceRef", sourceRef,
-                            "eventId", eventId, "variables", variables))
-                    .retrieve()
-                    .toBodilessEntity();
+            post(event, sourceRef, eventId, variables, derived);
             count(event, "success");
         } catch (TokenExchangeException e) {
             count(event, "auth_failed");
@@ -146,6 +173,37 @@ public class AgentTriggerClient {
             count(event, "unavailable");
             log.warn("智能体触发不可用：event={}, sourceRef={}", event, sourceRef);
         }
+    }
+
+    private void sendService(AgentTriggerEvent event, String sourceRef, String eventId,
+                             Map<String, String> variables) {
+        try {
+            String token = serviceTokenClient.token("iboot-ai", SERVICE_SCOPES);
+            post(event, sourceRef, eventId, variables, token);
+            count(event, "success");
+        } catch (ServiceTokenException e) {
+            count(event, "auth_failed");
+            log.warn("服务令牌获取失败：event={}, sourceRef={}", event, sourceRef);
+        } catch (HttpClientErrorException e) {
+            count(event, "rejected");
+            log.warn("智能体触发被拒绝：event={}, sourceRef={}, status={}",
+                    event, sourceRef, e.getStatusCode().value());
+        } catch (RuntimeException e) {
+            count(event, "unavailable");
+            log.warn("智能体触发不可用：event={}, sourceRef={}", event, sourceRef);
+        }
+    }
+
+    private void post(AgentTriggerEvent event, String sourceRef, String eventId,
+                      Map<String, String> variables, String token) {
+        restClient.post()
+                .uri("/internal/agent-triggers/runs")
+                .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("event", event.name(), "sourceRef", sourceRef,
+                        "eventId", eventId, "variables", variables))
+                .retrieve()
+                .toBodilessEntity();
     }
 
     private void count(AgentTriggerEvent event, String result) {

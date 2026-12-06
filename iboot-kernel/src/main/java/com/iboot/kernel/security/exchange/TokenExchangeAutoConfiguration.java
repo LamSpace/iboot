@@ -61,4 +61,29 @@ public class TokenExchangeAutoConfiguration {
         return new RestTokenExchangeClient(builder.baseUrl(properties.getAuthBaseUrl()).build(),
                 properties, clientId);
     }
+
+    /**
+     * 创建服务令牌客户端。
+     *
+     * <p>复用宿主提供的负载均衡构建器与客户端配置；宿主可注册自己的 Bean 覆盖默认实现。
+     *
+     * @param properties 客户端配置
+     * @param builders 宿主提供的负载均衡构建器
+     * @param environment 环境变量，用于回退到服务名
+     * @return 服务令牌客户端
+     */
+    @Bean
+    @ConditionalOnMissingBean(ServiceTokenClient.class)
+    public ServiceTokenClient serviceTokenClient(
+            TokenExchangeProperties properties,
+            @Qualifier("loadBalancedRestClientBuilder") ObjectProvider<RestClient.Builder> builders,
+            Environment environment) {
+        RestClient.Builder builder = builders.getIfAvailable(RestClient::builder);
+        String clientId = properties.getClientId();
+        if (clientId == null || clientId.isBlank()) {
+            clientId = environment.getProperty("spring.application.name", "");
+        }
+        return new RestServiceTokenClient(builder.baseUrl(properties.getAuthBaseUrl()).build(),
+                properties, clientId);
+    }
 }

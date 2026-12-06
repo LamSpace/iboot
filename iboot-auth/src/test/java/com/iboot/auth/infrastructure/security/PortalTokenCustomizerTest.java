@@ -33,8 +33,10 @@ import org.springframework.security.oauth2.server.authorization.token.JwtEncodin
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
@@ -104,6 +106,42 @@ class PortalTokenCustomizerTest {
         verify(authenticator, never()).evictPreviousSession(anyLong());
         verify(values).set(eq(Constants.ONLINE_TOKEN_KEY + "7"), eq("sid-portal"),
                 eq(30L), eq(TimeUnit.MINUTES));
+    }
+
+    @Test
+    void serviceTokenCarriesServiceClaimsWithoutSession() {
+        AuthServerProperties.ServiceClient serviceClient = new AuthServerProperties.ServiceClient();
+        serviceClient.setAudiences(List.of("iboot-ai"));
+        serviceClient.setScopes(List.of("ai:agent:use", "job:log"));
+        properties.getTokenExchange().getServiceClients().put("iboot-job", serviceClient);
+
+        JwtEncodingContext context = mock(JwtEncodingContext.class);
+        RegisteredClient client = RegisteredClient.withId("iboot-job")
+                .clientId("iboot-job")
+                .clientAuthenticationMethod(org.springframework.security.oauth2.core.ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
+                .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
+                .scope("ai:agent:use")
+                .build();
+        JwtClaimsSet.Builder claims = JwtClaimsSet.builder();
+        when(context.getTokenType()).thenReturn(OAuth2TokenType.ACCESS_TOKEN);
+        when(context.getAuthorizationGrantType()).thenReturn(AuthorizationGrantType.CLIENT_CREDENTIALS);
+        when(context.getRegisteredClient()).thenReturn(client);
+        when(context.getAuthorizedScopes()).thenReturn(Set.of("ai:agent:use"));
+        when(context.getClaims()).thenReturn(claims);
+
+        customizer.customize(context);
+
+        JwtClaimsSet result = claims.build();
+        assertThat(result.getSubject()).isEqualTo("service:iboot-job");
+        assertThat((Object) result.getClaim(Constants.TOKEN_TYPE)).isEqualTo(Constants.SERVICE_TOKEN_TYPE);
+        assertThat((Object) result.getClaim(Constants.CLIENT_ID)).isEqualTo("iboot-job");
+        assertThat((Object) result.getClaim(Constants.USER_ID)).isEqualTo(Constants.SYSTEM_USER_ID);
+        assertThat(result.getAudience()).containsExactly("iboot-ai");
+        assertThat((Object) result.getClaim(Constants.PERMISSIONS)).isEqualTo(List.of("ai:agent:use"));
+        assertThat((Object) result.getClaim("nickname")).isNull();
+        assertThat((Object) result.getClaim(Constants.DEPT_ID)).isNull();
+        assertThat((Object) result.getClaim(Constants.ROLES)).isNull();
+        verify(values, never()).set(any(), any(), anyLong(), any());
     }
 
     private JwtEncodingContext context(String clientId, AuthorizationGrantType grantType,

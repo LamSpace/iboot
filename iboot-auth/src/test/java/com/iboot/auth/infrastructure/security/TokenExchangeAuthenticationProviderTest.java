@@ -87,7 +87,7 @@ class TokenExchangeAuthenticationProviderTest {
         properties = properties();
         provider = new TokenExchangeAuthenticationProvider(subjectResolver, jwtEncoder,
                 properties, meterRegistry);
-        TokenExchangeSubject subject = new TokenExchangeSubject(claims(null), false,
+        TokenExchangeSubject subject = new TokenExchangeSubject(claims(null), false, false,
                 Set.of("user:list", "job:list", "approval:approve"));
         when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(subject);
     }
@@ -155,7 +155,7 @@ class TokenExchangeAuthenticationProviderTest {
         Map<String, Object> previousAct = Map.of("sub", "iboot-workflow");
         Claims subjectClaims = claimsWithAct(previousAct);
         when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(subjectClaims,
-                false, Set.of("approval:approve")));
+                false, false, Set.of("approval:approve")));
 
         provider.authenticate(request(Set.of("iboot-workflow"), Set.of("approval:approve"),
                 ACCESS_TOKEN_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE));
@@ -174,7 +174,7 @@ class TokenExchangeAuthenticationProviderTest {
     void rejectsDerivedSubjectByDefault() {
         Claims subjectClaims = claimsWithAct(Map.of("sub", "iboot-workflow"));
         when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(
-                subjectClaims, false, Set.of("approval:approve")));
+                subjectClaims, false, false, Set.of("approval:approve")));
 
         assertError(request(Set.of("iboot-workflow"), Set.of("approval:approve"), ACCESS_TOKEN_TYPE,
                 AuthorizationGrantType.TOKEN_EXCHANGE), "unauthorized_client");
@@ -192,7 +192,7 @@ class TokenExchangeAuthenticationProviderTest {
                 "act", Map.of("sub", "iboot-workflow"));
         Claims subjectClaims = claimsWithAct(previousAct);
         when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(
-                subjectClaims, false, Set.of("approval:approve")));
+                subjectClaims, false, false, Set.of("approval:approve")));
 
         assertError(request(Set.of("iboot-workflow"), Set.of("approval:approve"), ACCESS_TOKEN_TYPE,
                 AuthorizationGrantType.TOKEN_EXCHANGE), "invalid_grant");
@@ -270,7 +270,7 @@ class TokenExchangeAuthenticationProviderTest {
     void capsPatLifetime() {
         Instant patExpiration = Instant.now().plusSeconds(60);
         TokenExchangeSubject subject = new TokenExchangeSubject(claims(Date.from(patExpiration)), true,
-                Set.of("user:list"));
+                false, Set.of("user:list"));
         when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(subject);
 
         provider.authenticate(request(Set.of("iboot-system"), Set.of("user:list"),
@@ -279,6 +279,83 @@ class TokenExchangeAuthenticationProviderTest {
         ArgumentCaptor<JwtEncoderParameters> captor = ArgumentCaptor.forClass(JwtEncoderParameters.class);
         org.mockito.Mockito.verify(jwtEncoder).encode(captor.capture());
         assertThat(captor.getValue().getClaims().getExpiresAt()).isBeforeOrEqualTo(patExpiration);
+    }
+
+    /**
+     * 显式允许时，服务令牌可以作为主体换出下游派生令牌。
+     */
+    @Test
+    @DisplayName("服务令牌可换出下游派生令牌")
+    void issuesDerivedTokenForServiceSubject() {
+        properties.getTokenExchange().getClients().get("iboot-ai").setAllowServiceSubject(true);
+        Claims subjectClaims = serviceClaims(Instant.now().plusSeconds(120));
+        when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(
+                subjectClaims, false, true, Set.of("job:log")));
+
+        provider.authenticate(request(Set.of("iboot-job"), Set.of("job:log"),
+                ACCESS_TOKEN_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE));
+
+        ArgumentCaptor<JwtEncoderParameters> captor = ArgumentCaptor.forClass(JwtEncoderParameters.class);
+        org.mockito.Mockito.verify(jwtEncoder).encode(captor.capture());
+        JwtClaimsSet claims = captor.getValue().getClaims();
+        assertThat(claims.getSubject()).isEqualTo("service:iboot-job");
+        assertThat(claims.getClaimAsString(Constants.TOKEN_TYPE)).isEqualTo(Constants.SERVICE_TOKEN_TYPE);
+        assertThat(claims.getClaimAsString(Constants.CLIENT_ID)).isEqualTo("iboot-job");
+        assertThat((Object) claims.getClaim(Constants.USER_ID)).isEqualTo(Constants.SYSTEM_USER_ID);
+        assertThat((Object) claims.getClaim("nickname")).isNull();
+        assertThat((Object) claims.getClaim(Constants.DEPT_ID)).isNull();
+        assertThat((Object) claims.getClaim(Constants.ROLES)).isNull();
+        assertThat(claims.getAudience()).containsExactly("iboot-job");
+        assertThat((Object) claims.getClaim("act")).isEqualTo(Map.of("sub", "iboot-ai"));
+    }
+
+    /**
+     * 未显式允许的调用方不能使用服务令牌作为主体。
+     */
+    @Test
+    @DisplayName("默认拒绝服务令牌作为主体")
+    void rejectsServiceSubjectByDefault() {
+        Claims subjectClaims = serviceClaims(Instant.now().plusSeconds(120));
+        when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(
+                subjectClaims, false, true, Set.of("job:log")));
+
+        assertError(request(Set.of("iboot-job"), Set.of("job:log"), ACCESS_TOKEN_TYPE,
+                AuthorizationGrantType.TOKEN_EXCHANGE), "unauthorized_client");
+    }
+
+    /**
+     * 服务主体派生令牌不得超过原服务令牌剩余有效期。
+     */
+    @Test
+    @DisplayName("服务主体的派生令牌受剩余有效期约束")
+    void capsServiceLifetime() {
+        properties.getTokenExchange().getClients().get("iboot-ai").setAllowServiceSubject(true);
+        Instant serviceExpiration = Instant.now().plusSeconds(60);
+        Claims subjectClaims = serviceClaims(serviceExpiration);
+        when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(
+                subjectClaims, false, true, Set.of("job:log")));
+
+        provider.authenticate(request(Set.of("iboot-job"), Set.of("job:log"),
+                ACCESS_TOKEN_TYPE, AuthorizationGrantType.TOKEN_EXCHANGE));
+
+        ArgumentCaptor<JwtEncoderParameters> captor = ArgumentCaptor.forClass(JwtEncoderParameters.class);
+        org.mockito.Mockito.verify(jwtEncoder).encode(captor.capture());
+        assertThat(captor.getValue().getClaims().getExpiresAt()).isBeforeOrEqualTo(serviceExpiration);
+    }
+
+    /**
+     * 服务主体不能请求其 scope 之外的权限。
+     */
+    @Test
+    @DisplayName("服务主体越界 scope 被拒绝")
+    void rejectsServiceScopeOutsidePermissions() {
+        properties.getTokenExchange().getClients().get("iboot-ai").setAllowServiceSubject(true);
+        Claims subjectClaims = serviceClaims(Instant.now().plusSeconds(120));
+        when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(new TokenExchangeSubject(
+                subjectClaims, false, true, Set.of("job:log")));
+
+        assertError(request(Set.of("iboot-job"), Set.of("approval:approve"), ACCESS_TOKEN_TYPE,
+                AuthorizationGrantType.TOKEN_EXCHANGE), "invalid_scope");
     }
 
     /**
@@ -370,9 +447,27 @@ class TokenExchangeAuthenticationProviderTest {
         AuthServerProperties properties = new AuthServerProperties();
         AuthServerProperties.ExchangeClient client = new AuthServerProperties.ExchangeClient();
         client.setSecret("secret");
-        client.setAudiences(List.of("iboot-system", "iboot-workflow"));
+        client.setAudiences(List.of("iboot-system", "iboot-workflow", "iboot-job"));
         properties.getTokenExchange().getClients().put("iboot-ai", client);
         return properties;
+    }
+
+    /**
+     * 构造服务令牌主体声明。
+     *
+     * @param expiration 服务令牌过期时间
+     * @return 声明对象
+     */
+    private Claims serviceClaims(Instant expiration) {
+        Claims claims = claims(Date.from(expiration));
+        when(claims.get(Constants.TOKEN_TYPE, String.class)).thenReturn(Constants.SERVICE_TOKEN_TYPE);
+        when(claims.get(Constants.TOKEN_TYPE)).thenReturn(Constants.SERVICE_TOKEN_TYPE);
+        when(claims.get(Constants.CLIENT_ID)).thenReturn("iboot-job");
+        when(claims.get(Constants.CLIENT_ID, String.class)).thenReturn("iboot-job");
+        when(claims.getSubject()).thenReturn("service:iboot-job");
+        when(claims.get(Constants.USER_ID)).thenReturn(Constants.SYSTEM_USER_ID);
+        when(claims.get("username")).thenReturn("iboot-job");
+        return claims;
     }
 
     /**

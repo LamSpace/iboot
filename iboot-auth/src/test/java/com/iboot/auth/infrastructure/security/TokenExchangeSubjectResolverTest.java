@@ -33,7 +33,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -175,6 +178,52 @@ class TokenExchangeSubjectResolverTest {
     }
 
     /**
+     * 服务令牌不查用户会话，按自身短有效期与客户端标识校验。
+     */
+    @Test
+    @DisplayName("服务令牌不依赖用户会话")
+    void resolvesServiceTokenWithoutSession() {
+        Claims claims = serviceClaims(Date.from(NOW.plusSeconds(60)));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+
+        TokenExchangeSubject subject = resolver.resolve(TOKEN);
+
+        assertThat(subject.service()).isTrue();
+        assertThat(subject.pat()).isFalse();
+        assertThat(subject.effectivePermissions()).containsExactlyInAnyOrder("ai:agent:use", "job:log");
+        verify(redisTemplate, never()).hasKey(anyString());
+    }
+
+    /**
+     * 服务令牌过期后拒绝。
+     */
+    @Test
+    @DisplayName("过期服务令牌被拒绝")
+    void rejectsExpiredServiceToken() {
+        Claims claims = serviceClaims(Date.from(NOW.minusSeconds(1)));
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+
+        assertThatThrownBy(() -> resolver.resolve(TOKEN))
+                .isInstanceOfSatisfying(OAuth2AuthenticationException.class,
+                        ex -> assertThat(ex.getError().getErrorCode()).isEqualTo("invalid_grant"));
+    }
+
+    /**
+     * 服务令牌主体与客户端标识不一致时拒绝。
+     */
+    @Test
+    @DisplayName("服务令牌缺少服务身份时拒绝")
+    void rejectsServiceTokenWithoutClientIdentity() {
+        Claims claims = serviceClaims(Date.from(NOW.plusSeconds(60)));
+        when(claims.getSubject()).thenReturn("7");
+        when(tokenVerifier.verifyForSubject(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+
+        assertThatThrownBy(() -> resolver.resolve(TOKEN))
+                .isInstanceOfSatisfying(OAuth2AuthenticationException.class,
+                        ex -> assertThat(ex.getError().getErrorCode()).isEqualTo("invalid_grant"));
+    }
+
+    /**
      * 派生令牌自身过期后不能再换出新令牌。
      */
     @Test
@@ -199,6 +248,22 @@ class TokenExchangeSubjectResolverTest {
         Claims claims = claims(false, null);
         when(claims.get(Constants.ACT)).thenReturn(java.util.Map.of("sub", "iboot-workflow"));
         when(claims.getExpiration()).thenReturn(expiration);
+        return claims;
+    }
+
+    /**
+     * 构造服务令牌声明。
+     *
+     * @param expiration 服务令牌过期时间
+     * @return 声明对象
+     */
+    private Claims serviceClaims(Date expiration) {
+        Claims claims = claims(false, expiration);
+        when(claims.get(Constants.TOKEN_TYPE, String.class)).thenReturn(Constants.SERVICE_TOKEN_TYPE);
+        when(claims.get(Constants.CLIENT_ID)).thenReturn("iboot-job");
+        when(claims.get(Constants.CLIENT_ID, String.class)).thenReturn("iboot-job");
+        when(claims.getSubject()).thenReturn("service:iboot-job");
+        when(claims.get(Constants.PERMISSIONS)).thenReturn(List.of("ai:agent:use", "job:log"));
         return claims;
     }
 

@@ -35,7 +35,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 集群内声明式触发入口。
  *
- * <p>只允许 `iboot-workflow` 与 `iboot-job` 的派生令牌调用；用户身份、权限与令牌都来自请求，
+ * <p>只允许 `iboot-workflow` 与 `iboot-job` 调用；用户在场触发使用派生令牌中的 `act`，
+ * 无用户令牌的任务失败分析使用服务令牌的 `client_id`。身份、权限与令牌都来自请求，
  * 不接受请求体中的身份字段。未配置触发定义时返回 204，接受执行时返回 202，
  * 重复幂等键返回已有结果。
  *
@@ -70,7 +71,10 @@ public class InternalAgentTriggerController {
     public ResponseEntity<AgentTriggerResult> trigger(@RequestBody AgentTriggerRequest request) {
         AgentContext context = AgentContext.start(SecurityUtils.getCurrentUserId(),
                 SecurityUtils.getCurrentBearerToken(), SecurityUtils.getCurrentPermissions(), action -> { });
-        AgentTriggerResult result = triggerService.trigger(context, SecurityUtils.getCurrentAct(), request);
+        String caller = SecurityUtils.isServicePrincipal()
+                ? SecurityUtils.getCurrentClientId()
+                : SecurityUtils.getCurrentAct();
+        AgentTriggerResult result = triggerService.trigger(context, caller, request);
         if (result.noop()) {
             return ResponseEntity.noContent().build();
         }

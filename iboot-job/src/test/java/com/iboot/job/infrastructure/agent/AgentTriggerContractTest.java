@@ -82,13 +82,32 @@ class AgentTriggerContractTest {
         properties.setEnabled(true);
         Executor executor = Runnable::run;
         AgentTriggerClient client = new AgentTriggerClient(restClient,
-                (token, audience, scopes) -> "test-token", properties, executor, meterRegistry);
+                (token, audience, scopes) -> "test-token",
+                (audience, scopes) -> "service-token", properties, executor, meterRegistry);
 
         client.trigger(AgentTriggerEvent.JOB_ANALYZE_REQUESTED, "7", "job:analyze:7:99",
                 Map.of("jobId", "7", "logId", "99"));
 
         assertThat(meterRegistry.get("iboot.agent.trigger.client")
                 .tag("event", "JOB_ANALYZE_REQUESTED").tag("result", "success").counter().count())
+                .isEqualTo(1.0);
+    }
+
+    @Test
+    void serviceTriggerMatchesProviderContract() throws Exception {
+        URL stubUrl = STUBS.findStubUrl("iboot-ai");
+        RestClient restClient = RestClient.builder().baseUrl(stubUrl.toString()).build();
+        AgentTriggerProperties properties = new AgentTriggerProperties();
+        properties.setEnabled(true);
+        AgentTriggerClient client = new AgentTriggerClient(restClient,
+                (token, audience, scopes) -> "test-token",
+                (audience, scopes) -> "service-token", properties, Runnable::run, meterRegistry);
+
+        client.triggerService(AgentTriggerEvent.JOB_FAILED, "7", "job:failed:7:99",
+                Map.of("jobId", "7", "logId", "99"));
+
+        assertThat(meterRegistry.get("iboot.agent.trigger.client")
+                .tag("event", "JOB_FAILED").tag("result", "success").counter().count())
                 .isEqualTo(1.0);
     }
 }

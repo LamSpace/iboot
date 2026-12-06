@@ -382,6 +382,11 @@ public class AuthServerProperties {
         private Map<String, ExchangeClient> clients = new LinkedHashMap<>();
 
         /**
+         * 服务主体客户端配置，键为客户端标识；只有登记在此的客户端才能获取服务令牌。
+         */
+        private Map<String, ServiceClient> serviceClients = new LinkedHashMap<>();
+
+        /**
          * 允许的最长 {@code act} 调用链节点数，默认 3。
          */
         private int maxActDepth = 3;
@@ -423,6 +428,24 @@ public class AuthServerProperties {
         }
 
         /**
+         * 获取服务主体客户端配置。
+         *
+         * @return 客户端标识到服务主体配置的映射
+         */
+        public Map<String, ServiceClient> getServiceClients() {
+            return serviceClients;
+        }
+
+        /**
+         * 设置服务主体客户端配置。
+         *
+         * @param serviceClients 客户端标识到服务主体配置的映射
+         */
+        public void setServiceClients(Map<String, ServiceClient> serviceClients) {
+            this.serviceClients = serviceClients;
+        }
+
+        /**
          * 获取最长 {@code act} 调用链节点数。
          *
          * @return 最大节点数
@@ -460,6 +483,11 @@ public class AuthServerProperties {
          * 是否允许把带 {@code act} 的派生令牌作为主体继续交换。
          */
         private boolean allowDerivedSubject;
+
+        /**
+         * 是否允许把服务令牌作为主体继续交换。
+         */
+        private boolean allowServiceSubject;
 
         /**
          * 获取客户端密钥。
@@ -513,6 +541,125 @@ public class AuthServerProperties {
          */
         public void setAllowDerivedSubject(boolean allowDerivedSubject) {
             this.allowDerivedSubject = allowDerivedSubject;
+        }
+
+        /**
+         * 获取是否允许服务令牌作为主体。
+         *
+         * @return 允许时返回 {@code true}
+         */
+        public boolean isAllowServiceSubject() {
+            return allowServiceSubject;
+        }
+
+        /**
+         * 设置是否允许服务令牌作为主体。
+         *
+         * @param allowServiceSubject 是否允许
+         */
+        public void setAllowServiceSubject(boolean allowServiceSubject) {
+            this.allowServiceSubject = allowServiceSubject;
+        }
+    }
+
+    /**
+     * 服务主体客户端配置。
+     *
+     * <p>服务客户端只登记 {@code client_credentials}，使用短有效期与受限 scope；密钥为空时
+     * 不登记该客户端，获取服务令牌随之失败关闭。
+     */
+    public static class ServiceClient {
+
+        /**
+         * 客户端密钥；为空时不登记该客户端。
+         */
+        private String secret;
+
+        /**
+         * 服务令牌允许的目标受众。
+         */
+        private List<String> audiences = new ArrayList<>();
+
+        /**
+         * 服务令牌允许请求的 scope。
+         */
+        private List<String> scopes = new ArrayList<>();
+
+        /**
+         * 服务令牌有效期（分钟），默认 5 分钟。
+         */
+        private long tokenMinutes = 5L;
+
+        /**
+         * 获取客户端密钥。
+         *
+         * @return 客户端密钥
+         */
+        public String getSecret() {
+            return secret;
+        }
+
+        /**
+         * 设置客户端密钥。
+         *
+         * @param secret 客户端密钥
+         */
+        public void setSecret(String secret) {
+            this.secret = secret;
+        }
+
+        /**
+         * 获取允许的目标受众。
+         *
+         * @return 受众集合
+         */
+        public List<String> getAudiences() {
+            return audiences;
+        }
+
+        /**
+         * 设置允许的目标受众。
+         *
+         * @param audiences 受众集合
+         */
+        public void setAudiences(List<String> audiences) {
+            this.audiences = audiences;
+        }
+
+        /**
+         * 获取允许的 scope。
+         *
+         * @return scope 集合
+         */
+        public List<String> getScopes() {
+            return scopes;
+        }
+
+        /**
+         * 设置允许的 scope。
+         *
+         * @param scopes scope 集合
+         */
+        public void setScopes(List<String> scopes) {
+            this.scopes = scopes;
+        }
+
+        /**
+         * 获取服务令牌有效期。
+         *
+         * @return 有效期（分钟）
+         */
+        public long getTokenMinutes() {
+            return tokenMinutes;
+        }
+
+        /**
+         * 设置服务令牌有效期。
+         *
+         * @param tokenMinutes 有效期（分钟）
+         */
+        public void setTokenMinutes(long tokenMinutes) {
+            this.tokenMinutes = tokenMinutes;
         }
     }
 }

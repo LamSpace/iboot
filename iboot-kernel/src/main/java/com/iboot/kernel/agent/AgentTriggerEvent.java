@@ -37,7 +37,10 @@ public enum AgentTriggerEvent {
     APPROVAL_REJECTED("workflow"),
 
     /** 请求分析任务最近一次执行。 */
-    JOB_ANALYZE_REQUESTED("job");
+    JOB_ANALYZE_REQUESTED("job"),
+
+    /** 任务执行失败，需要自动分析。 */
+    JOB_FAILED("job");
 
     private final String source;
 

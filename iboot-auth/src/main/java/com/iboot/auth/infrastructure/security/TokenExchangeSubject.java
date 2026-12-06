@@ -28,9 +28,11 @@ import java.util.Set;
  *
  * @param claims 已验签的令牌声明
  * @param pat 是否为个人访问令牌
+ * @param service 是否为服务令牌
  * @param effectivePermissions 主体当前有效权限
  * @author iBoot Team
  * @since 1.0.0
  */
-public record TokenExchangeSubject(Claims claims, boolean pat, Set<String> effectivePermissions) {
+public record TokenExchangeSubject(Claims claims, boolean pat, boolean service,
+                                   Set<String> effectivePermissions) {
 }

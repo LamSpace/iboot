@@ -27,6 +27,7 @@ import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 
+import java.time.Duration;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -66,6 +67,52 @@ class AuthorizationServerConfigTokenExchangeClientTest {
         assertThat(repository.findByClientId("iboot-file")).isNull();
         assertThat(repository.findByClientId(properties.getClientId())).isNotNull();
         assertThat(repository.findByClientId(properties.getCliClientId())).isNotNull();
+    }
+
+    /**
+     * 验证服务主体客户端登记为 client_credentials，并保留同一客户端的交换授权。
+     */
+    @Test
+    @DisplayName("服务主体客户端同时保留交换与客户端凭证授权")
+    void registersServiceClientWithClientCredentials() {
+        AuthServerProperties properties = propertiesWithSecret("iboot-job", "s3cr3t-job");
+        AuthServerProperties.ServiceClient serviceClient = new AuthServerProperties.ServiceClient();
+        serviceClient.setSecret("s3cr3t-job");
+        serviceClient.setAudiences(List.of("iboot-ai"));
+        serviceClient.setScopes(List.of("ai:agent:use", "job:log"));
+        serviceClient.setTokenMinutes(3L);
+        properties.getTokenExchange().getServiceClients().put("iboot-job", serviceClient);
+
+        RegisteredClientRepository repository = config.registeredClientRepository(
+                properties, new BCryptPasswordEncoder());
+        RegisteredClient client = repository.findByClientId("iboot-job");
+
+        assertThat(client).isNotNull();
+        assertThat(client.getAuthorizationGrantTypes())
+                .contains(AuthorizationGrantType.TOKEN_EXCHANGE,
+                        AuthorizationGrantType.CLIENT_CREDENTIALS)
+                .doesNotContain(AuthorizationGrantType.REFRESH_TOKEN);
+        assertThat(client.getScopes()).contains("ai:agent:use", "job:log");
+        assertThat(client.getTokenSettings().getAccessTokenTimeToLive()).isEqualTo(Duration.ofMinutes(3));
+        assertThat(client.getClientAuthenticationMethods())
+                .containsExactly(ClientAuthenticationMethod.CLIENT_SECRET_BASIC);
+    }
+
+    /**
+     * 验证未配置密钥的服务客户端不登记。
+     */
+    @Test
+    @DisplayName("未配置密钥的服务主体客户端不登记")
+    void skipsServiceClientWithoutSecret() {
+        AuthServerProperties properties = new AuthServerProperties();
+        AuthServerProperties.ServiceClient serviceClient = new AuthServerProperties.ServiceClient();
+        serviceClient.setAudiences(List.of("iboot-ai"));
+        properties.getTokenExchange().getServiceClients().put("iboot-job", serviceClient);
+
+        RegisteredClientRepository repository = config.registeredClientRepository(
+                properties, new BCryptPasswordEncoder());
+
+        assertThat(repository.findByClientId("iboot-job")).isNull();
     }
 
     /**

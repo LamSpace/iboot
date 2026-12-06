@@ -46,6 +46,7 @@ import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -154,6 +155,24 @@ class InternalAgentTriggerControllerTest {
                 .andExpect(jsonPath("$.code").value("agent_trigger_requires_read_only"));
     }
 
+    @Test
+    void servicePrincipalUsesClientIdAsCaller() throws Exception {
+        when(triggerService.trigger(any(), eq("iboot-job"), any()))
+                .thenReturn(new AgentTriggerResult(10L, 20L, AgentTriggerStatus.RECEIVED, false));
+
+        mockMvc.perform(post("/internal/agent-triggers/runs")
+                        .with(authentication(serviceAuth("ai:agent:use")))
+                        .header("Authorization", "Bearer service-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"event":"JOB_FAILED","sourceRef":"42","eventId":"job:failed:42:99",
+                                 "variables":{"jobId":"42","logId":"99"}}
+                                """))
+                .andExpect(status().isAccepted());
+
+        verify(triggerService).trigger(any(), eq("iboot-job"), any());
+    }
+
     private String requestBody() {
         return """
                 {"event":"APPROVAL_APPROVED","sourceRef":"42","eventId":"evt-1",
@@ -166,6 +185,16 @@ class InternalAgentTriggerControllerTest {
                 "userId", 7L,
                 "username", "alice",
                 Constants.ACT, Map.of("sub", "iboot-workflow"));
+        return new UsernamePasswordAuthenticationToken(principal, null,
+                List.of(authorities).stream().map(SimpleGrantedAuthority::new).toList());
+    }
+
+    private static Authentication serviceAuth(String... authorities) {
+        Map<String, Object> principal = Map.of(
+                "userId", 0L,
+                "username", "iboot-job",
+                Constants.PRINCIPAL_TYPE, Constants.PRINCIPAL_TYPE_SERVICE,
+                Constants.CLIENT_ID, "iboot-job");
         return new UsernamePasswordAuthenticationToken(principal, null,
                 List.of(authorities).stream().map(SimpleGrantedAuthority::new).toList());
     }

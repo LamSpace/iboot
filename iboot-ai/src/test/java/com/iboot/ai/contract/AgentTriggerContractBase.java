@@ -154,8 +154,15 @@ public abstract class AgentTriggerContractBase {
                         @Override
                         public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
                                                  Object handler) {
-                            Map<String, Object> principal = Map.of("userId", 7L, "username", "alice",
-                                    Constants.ACT, Map.of("sub", "iboot-workflow"));
+                            Map<String, Object> principal;
+                            if ("Bearer service-token".equals(request.getHeader("Authorization"))) {
+                                principal = Map.of("userId", 0L, "username", "iboot-job",
+                                        Constants.PRINCIPAL_TYPE, Constants.PRINCIPAL_TYPE_SERVICE,
+                                        Constants.CLIENT_ID, "iboot-job");
+                            } else {
+                                principal = Map.of("userId", 7L, "username", "alice",
+                                        Constants.ACT, Map.of("sub", "iboot-workflow"));
+                            }
                             SecurityContextHolder.getContext().setAuthentication(
                                     new UsernamePasswordAuthenticationToken(principal, null,
                                             List.of(new SimpleGrantedAuthority("ai:agent:use"))));

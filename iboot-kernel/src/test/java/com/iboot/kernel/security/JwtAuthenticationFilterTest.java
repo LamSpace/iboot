@@ -249,6 +249,50 @@ class JwtAuthenticationFilterTest {
     }
 
     /**
+     * 服务令牌不查用户会话，直接建立服务主体上下文。
+     */
+    @Test
+    void authenticatesServiceTokenWithoutSession() throws Exception {
+        filter().doFilter(request("/internal/agent-triggers/runs", serviceToken(
+                        new Date(System.currentTimeMillis() + 60_000))),
+                new MockHttpServletResponse(), mock(FilterChain.class));
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+        assertThat(SecurityUtils.getCurrentUserId()).isEqualTo(Constants.SYSTEM_USER_ID);
+        assertThat(SecurityUtils.isServicePrincipal()).isTrue();
+        assertThat(SecurityUtils.getCurrentClientId()).isEqualTo("iboot-job");
+    }
+
+    /**
+     * 服务令牌不能访问用户面向的接口。
+     */
+    @Test
+    void rejectsServiceTokenOnUserApi() throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter().doFilter(request("/api/user/list", serviceToken(
+                        new Date(System.currentTimeMillis() + 60_000))), response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+        org.mockito.Mockito.verify(chain, org.mockito.Mockito.never())
+                .doFilter(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
+    /**
+     * 过期服务令牌不建立认证上下文。
+     */
+    @Test
+    void ignoresExpiredServiceToken() throws Exception {
+        filter().doFilter(request("/internal/agent-triggers/runs", serviceToken(
+                        new Date(System.currentTimeMillis() - 1000))),
+                new MockHttpServletResponse(), mock(FilterChain.class));
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
+    }
+
+    /**
      * 普通自包含令牌不按 JWT 自身过期时间拒绝，仍由共享会话决定有效期。
      */
     @Test
@@ -297,6 +341,22 @@ class JwtAuthenticationFilterTest {
                 .claim("username", "tester")
                 .claim(Constants.PERMISSIONS, List.of("user:list"))
                 .claim("act", Map.of("sub", "iboot-ai"))
+                .expiration(expiration)
+                .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
+                .compact();
+    }
+
+    private String serviceToken(Date expiration) {
+        return Jwts.builder()
+                .id("jti-service")
+                .subject("service:iboot-job")
+                .header().keyId("k1").and()
+                .audience().add("iboot-ai").and()
+                .claim(Constants.TOKEN_TYPE, Constants.SERVICE_TOKEN_TYPE)
+                .claim(Constants.CLIENT_ID, "iboot-job")
+                .claim(Constants.USER_ID, Constants.SYSTEM_USER_ID)
+                .claim("username", "iboot-job")
+                .claim(Constants.PERMISSIONS, List.of("ai:agent:use"))
                 .expiration(expiration)
                 .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
                 .compact();

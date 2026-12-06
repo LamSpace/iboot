@@ -1,0 +1,24 @@
+name: 任务失败服务主体触发被接受
+description: 调度服务以服务令牌上报任务失败事件，AI 返回触发与运行标识
+request:
+  method: POST
+  url: /internal/agent-triggers/runs
+  headers:
+    Authorization: Bearer service-token
+    Content-Type: application/json
+  body:
+    event: JOB_FAILED
+    sourceRef: "7"
+    eventId: job:failed:7:99
+    variables:
+      jobId: "7"
+      logId: "99"
+response:
+  status: 202
+  headers:
+    Content-Type: application/json
+  body:
+    triggerId: 10
+    runId: 20
+    status: RECEIVED
+    noop: false

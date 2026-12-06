@@ -40,6 +40,23 @@ export interface AgentConfirmResult {
   content: string;
 }
 
+/** 声明式触发记录。 */
+export interface AgentTrigger {
+  id: number;
+  source: string;
+  event: string;
+  sourceRef: string;
+  agentId: number;
+  principalType?: string;
+  principalId?: string;
+  runId?: number;
+  status: string;
+  resultText?: string;
+  errorCode?: string;
+  createTime?: string;
+  finishedAt?: string;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const userStore = useUserStore();
   const headers = new Headers(options.headers);
@@ -122,4 +139,14 @@ export function confirmAgentRun(runId: number, approve: boolean): Promise<AgentC
     method: "POST",
     body: JSON.stringify({ approve }),
   });
+}
+
+/**
+ * 按来源与业务引用查询声明式触发记录。
+ * @param source 来源，例如 job
+ * @param sourceRef 业务引用，例如任务 ID
+ */
+export function listAgentTriggers(source: string, sourceRef: string): Promise<AgentTrigger[]> {
+  const query = new URLSearchParams({ source, sourceRef }).toString();
+  return request<AgentTrigger[]>(`/agent/triggers?${query}`);
 }
