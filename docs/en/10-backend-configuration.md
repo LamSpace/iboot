@@ -917,7 +917,8 @@ iboot:
 The auth service registers the service-token scopes; `iboot-job` defaults to `ai:agent:use`,
 `job:list` and `job:log`. A service principal reading job logs skips the user data-scope filter but
 still passes service authorization, audience validation and `@PreAuthorize`. Users holding `job:log`
-can view the analysis in the job log detail dialog.
+can view the analysis in the job log detail dialog. See 23 Microservice Foundation Guide §8.10 for a
+temporary Docker full-stack enablement example.
 
 ### Graph Orchestration Configuration (A3)
 

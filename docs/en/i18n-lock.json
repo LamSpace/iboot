@@ -58,8 +58,8 @@
     {
       "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "a69a498d201973a9cd7dff54ec41d8785bd5ec468d5844427bd07315b824a078",
-      "enSha256": "592135b8a67d2c5556231d350e6a4a8b3686300e1f818b139f9d69332049c20c"
+      "sourceSha256": "1c9362227b175bbce660d579df989c31f6fc18610b4c2b98ee1236ab6e57dade",
+      "enSha256": "945c165c016681ee59a8de7830fbf0dafb463d7ffd64953cca4b8095b1c795e6"
     },
     {
       "source": "docs/zh/08-部署指南.md",
@@ -172,8 +172,8 @@
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "a99f864159020f7fcf9e22ffd1053e027d81d7458b8e51ea000882d7ae9a82a1",
-      "enSha256": "43692c3e5f9b233393e810e5b5e3de5b288ac6052f17c206ce04235e02364614"
+      "sourceSha256": "c55056b65bbaa670a1ff4d37fa922af2f6352310e00c69a29679a4417c6869fc",
+      "enSha256": "9d437a569510aa202b68a0bf9e9be5ff25054c83081c569cdc74bba76a26bfb3"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",
