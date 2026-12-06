@@ -1005,8 +1005,8 @@ curl -s -X PUT https://localhost/api/ai/agent/agents/1 \
 
 ### 17.4 Boundaries
 
-- A4b (approval/job calling agents) is out of scope; a scheduled job without a user token cannot
-  invoke an agent.
+- This section covers A4a internal tool endpoints only; A4b reverse triggers and automatic
+  job-failure analysis are covered in section 18.
 - No MCP endpoint, permission code, database table or frontend page is added.
 - Local development may leave service authorization off; JWT and the absence of a gateway route
   still apply. Full-stack and production should enable mTLS and service authorization.
