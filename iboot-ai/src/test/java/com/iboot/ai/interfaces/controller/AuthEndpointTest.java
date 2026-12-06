@@ -50,4 +50,10 @@ class AuthEndpointTest {
         mockMvc.perform(get("/api/ai/ping").header("Authorization", "Bearer not-a-jwt"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void rejectsGraphRequestWithoutToken() throws Exception {
+        mockMvc.perform(get("/api/ai/agent/graphs"))
+                .andExpect(status().isUnauthorized());
+    }
 }

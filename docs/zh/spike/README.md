@@ -21,6 +21,7 @@
 | [Seata 2.5.0 兼容性 Spike 报告](./seata-2.5-spike-report.md) | `2026-11-10-add-seata-at-leave-quota` | Go：Seata 2.5.0 AT 在 Boot 4 / JDK 25 可用，Druid 自动代理与 undo_log 回滚实测通过 | 已并入 `iboot-system` / `iboot-workflow` |
 | [Seata TCC Spike 报告](./seata-tcc-spike-report.md) | `2026-11-10-add-seata-tcc-quota-transfer` | Go：非代理数据源、TCC over HTTP、协调器回调与单 TCC 分支回滚均通过 | 已并入 `iboot-system` / `iboot-workflow` |
 | [ShardingSphere-JDBC 5.5.3 + Spring Boot 4 兼容性 Spike 报告](./sharding-boot4-report.md) | `spike-sharding-boot4` | Go（有条件）：JDBC 5.5.3 在 Boot 4 / JDK 25 可用；需显式补 6 个模块，`HASH_MOD` 不适用于显式 `tables` | 临时工程 `spike/sharding-boot4/`，验证后删除 |
+| [Agent Graph 运行时 Spike 报告](./agent-graph-runtime-report.md) | `spike-agent-graph-runtime` | Go（有条件）：AgentScope 2.0.1 无图 API；轻量图执行器通过暂停/恢复/重试/回放，现有 confirm 不会恢复图 | 临时测试作用域原型，已删除 |
 | [TLS 与零信任 Spike 报告](./tls-zero-trust-spike-report.md) | —（B0 前置调研；后续变更 `add-edge-tls`） | 有条件 Go：L1 可行；Nacos 需 `file:` 路径与 `JAVA_TOOL_OPTIONS`；RocketMQ 仅加密不认证且不强制；Seata 无原生 TLS | 临时 CA、容器与脚本已删除 |
 
 ## 使用约定

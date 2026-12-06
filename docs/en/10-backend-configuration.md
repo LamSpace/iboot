@@ -790,6 +790,35 @@ iboot:
 | `max-result-chars` / `max-result-rows` | Truncation limits before tool results enter the model context |
 | `approval-ttl-seconds` | Validity of a pending write action; expired actions are rejected |
 
+### Graph Orchestration Configuration (A3)
+
+Graph orchestration is disabled by default and requires `iboot.ai.agent.enabled=true`; when enabled,
+`/api/ai/agent/graphs/**` becomes available. Configuration lives under `iboot.ai.agent.graph.*` to
+avoid a conflict with the knowledge graph's `iboot.ai.graph.*`. Graph definitions are registered in
+code; v1 has no database management surface or portal page.
+
+```yaml
+iboot:
+  ai:
+    agent:
+      graph:
+        enabled: ${IBOOT_AI_AGENT_GRAPH_ENABLED:false}
+        max-attempts: ${IBOOT_AI_AGENT_GRAPH_MAX_ATTEMPTS:3}
+        approval-ttl-seconds: ${IBOOT_AI_AGENT_GRAPH_APPROVAL_TTL_SECONDS:300}
+        max-nodes: ${IBOOT_AI_AGENT_GRAPH_MAX_NODES:16}
+        max-output-chars: ${IBOOT_AI_AGENT_GRAPH_MAX_OUTPUT_CHARS:4000}
+        execution-timeout-seconds: ${IBOOT_AI_AGENT_GRAPH_EXECUTION_TIMEOUT_SECONDS:600}
+```
+
+| Configuration | Default | Meaning |
+|---|---|---|
+| `enabled` | `false` | Graph orchestration switch; the controller is not registered when off |
+| `max-attempts` | `3` | Maximum attempts per node |
+| `approval-ttl-seconds` | `300` | Validity of a pending write action |
+| `max-nodes` | `16` | Maximum nodes per graph |
+| `max-output-chars` | `4000` | Character limit for a node output stored in the checkpoint |
+| `execution-timeout-seconds` | `600` | EXECUTING timeout threshold |
+
 ### Skill Library Configuration (A1)
 
 The skill library shares the `iboot.ai.agent.enabled` switch with agent orchestration; when enabled,

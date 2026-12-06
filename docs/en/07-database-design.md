@@ -58,7 +58,7 @@ services share **one database `iboot`**, and write boundaries are expressed by t
 | Approval | `iboot-workflow` | `ACT_*`, `FLW_RU_*`, `biz_leave_application` |
 | Approval quota | `iboot-system` | `sys_user_leave_quota`, `sys_leave_quota_log`, `sys_leave_quota_transfer` |
 | Distributed transactions | Written jointly by all Seata participants | `undo_log` (single-database transition form; one per schema after splitting) |
-| AI workbench | `iboot-ai` | `ai_knowledge_base`, `ai_document*`, `ai_agent*`, `ai_skill`, `ai_mcp_server` |
+| AI workbench | `iboot-ai` | `ai_knowledge_base`, `ai_document*`, `ai_agent*`, `ai_skill`, `ai_mcp_server`, `ai_agent_graph_run` |
 
 Rules:
 
@@ -937,10 +937,15 @@ summaries, never the raw sensitive fields returned by tools.
 | `ai_agent_run` | `id`, `conversation_id`, `agent_id`, `user_id`, `status`, `pending_tool`, `pending_args_json`, `pending_args_digest`, `pending_expires_at`, `approval_granted_at`, `step_count`, `steps_json`, `skill_ids_json`, `input_tokens`, `output_tokens`, `error_code`, `finished_at`; `idx_run_user_time(user_id, create_time)`, `idx_run_pending(status, pending_expires_at)` | Run state machine, pending actions, skills used and audit trail |
 | `ai_skill` | `id`, `content`, `name`, `description`, `visibility`, `owner_id`, `status`, `reviewer_id`, `reviewed_at`, `review_comment`, `publisher_id`, `published_at`, `suspended_by`, `suspended_at`, `deleted`; `idx_skill_available(visibility, status, deleted)`, `idx_skill_owner(owner_id, visibility, deleted)` | User skills, visibility, review/publish state and audit fields |
 | `ai_mcp_server` | `id`, `name`, `url`, `transport`, `enabled`, `headers_json`, `auth_header_name`, `auth_env_var`, `auth_prefix`, `allowed_tools_json`, `read_only_tools_json`, `tools_json`, `tools_updated_at`, `last_check_at`, `last_error`, `request_timeout_seconds`, `deleted`; `uk_mcp_name(name, deleted)`, `idx_mcp_enabled(enabled, deleted)` | MCP server configuration, tool discovery snapshot and health state; only the auth environment variable name is stored |
+| `ai_agent_graph_run` | `id`, `graph_name`, `user_id`, `status`, `current_node`, `nodes_json`, `outputs_json`, `pending_tool`, `pending_args_json`, `pending_args_digest`, `pending_expires_at`, `max_attempts`, `error_code`, `finished_at`; `idx_graph_run_user_time(user_id, create_time)`, `idx_graph_run_pending(status, pending_expires_at)` | Graph run checkpoint, node state and outputs, pending action; Agent sub-run IDs are kept in node state |
 
 Run states are `RUNNING / PENDING_APPROVAL / EXECUTING / COMPLETED / REJECTED / EXPIRED / FAILED`.
 The `pending_args_digest` of a pending action is compared at confirmation time, and after confirmation
 the server executes with the original arguments.
+
+Graph runs use the same states; an `EXECUTING` run older than `execution-timeout-seconds` fails with
+`execution_timeout`. Graph runs are user-scoped, and `nodes_json` / `outputs_json` keep only node state,
+digests and trimmed outputs.
 
 ## Related Documentation
 

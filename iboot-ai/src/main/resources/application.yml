@@ -198,6 +198,14 @@ iboot:
       max-result-chars: ${IBOOT_AI_AGENT_MAX_RESULT_CHARS:2000}
       max-result-rows: ${IBOOT_AI_AGENT_MAX_RESULT_ROWS:20}
       approval-ttl-seconds: ${IBOOT_AI_AGENT_APPROVAL_TTL_SECONDS:300}
+      graph:
+        # 智能体图编排默认关闭；与知识图谱的 iboot.ai.graph.* 区分
+        enabled: ${IBOOT_AI_AGENT_GRAPH_ENABLED:false}
+        max-attempts: ${IBOOT_AI_AGENT_GRAPH_MAX_ATTEMPTS:3}
+        approval-ttl-seconds: ${IBOOT_AI_AGENT_GRAPH_APPROVAL_TTL_SECONDS:300}
+        max-nodes: ${IBOOT_AI_AGENT_GRAPH_MAX_NODES:16}
+        max-output-chars: ${IBOOT_AI_AGENT_GRAPH_MAX_OUTPUT_CHARS:4000}
+        execution-timeout-seconds: ${IBOOT_AI_AGENT_GRAPH_EXECUTION_TIMEOUT_SECONDS:600}
     skill:
       # 单条 SKILL.md 的 UTF-8 字节上限
       max-content-bytes: ${IBOOT_AI_SKILL_MAX_CONTENT_BYTES:65536}

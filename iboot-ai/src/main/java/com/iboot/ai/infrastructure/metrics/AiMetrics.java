@@ -325,4 +325,64 @@ public class AiMetrics {
         Counter.builder("iboot.ai.graph.sync").tag("outcome", outcome).register(registry).increment();
         Timer.builder("iboot.ai.graph.sync.duration").tag("outcome", outcome).register(registry).record(took);
     }
+
+    /**
+     * 记录一次图运行结果。
+     *
+     * @param outcome 结果标签（completed / pending / rejected / expired / failed）
+     */
+    public void agentGraphRun(String outcome) {
+        Counter.builder("iboot.ai.agent.graph.runs").tag("outcome", outcome).register(registry).increment();
+    }
+
+    /**
+     * 记录一次图节点执行。
+     *
+     * @param type   节点类型
+     * @param status 节点结果状态
+     * @param took   耗时
+     */
+    public void agentGraphNode(String type, String status, Duration took) {
+        Timer.builder("iboot.ai.agent.graph.node.duration")
+                .tag("type", type == null ? "unknown" : type)
+                .tag("status", status == null ? "unknown" : status)
+                .register(registry)
+                .record(took);
+    }
+
+    /**
+     * 记录一次图节点重试。
+     *
+     * @param node 节点名
+     */
+    public void agentGraphRetry(String node) {
+        Counter.builder("iboot.ai.agent.graph.retries")
+                .tag("node", node == null ? "unknown" : node)
+                .register(registry)
+                .increment();
+    }
+
+    /**
+     * 记录一次图级确认决策。
+     *
+     * @param decision 决策标签（approved / rejected / expired）
+     */
+    public void agentGraphApproval(String decision) {
+        Counter.builder("iboot.ai.agent.graph.approvals")
+                .tag("decision", decision)
+                .register(registry)
+                .increment();
+    }
+
+    /**
+     * 记录一次图运行失败原因。
+     *
+     * @param code 失败原因码
+     */
+    public void agentGraphFailure(String code) {
+        Counter.builder("iboot.ai.agent.graph.failures")
+                .tag("code", code == null ? "unknown" : code)
+                .register(registry)
+                .increment();
+    }
 }

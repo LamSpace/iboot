@@ -238,6 +238,11 @@ public class AiProperties {
          */
         private long approvalTtlSeconds = 300L;
 
+        /**
+         * 图编排配置。
+         */
+        private Graph graph = new Graph();
+
         public boolean isEnabled() {
             return enabled;
         }
@@ -318,6 +323,101 @@ public class AiProperties {
 
         public void setApprovalTtlSeconds(long approvalTtlSeconds) {
             this.approvalTtlSeconds = approvalTtlSeconds;
+        }
+
+        public Graph getGraph() {
+            return graph;
+        }
+
+        public void setGraph(Graph graph) {
+            this.graph = graph;
+        }
+
+        /**
+         * 图编排配置。
+         *
+         * <p>控制图运行开关、节点尝试上限、确认有效期、单图节点数与检查点输出上限；
+         * 与知识图谱的 {@code iboot.ai.graph.*} 区分，本配置位于 {@code iboot.ai.agent.graph.*}。
+         */
+        public static class Graph {
+
+            /**
+             * 是否启用图编排，默认关闭。
+             */
+            private boolean enabled = false;
+
+            /**
+             * 单节点最大尝试次数。
+             */
+            private int maxAttempts = 3;
+
+            /**
+             * 写操作待确认有效期秒数。
+             */
+            private long approvalTtlSeconds = 300L;
+
+            /**
+             * 单图最大节点数。
+             */
+            private int maxNodes = 16;
+
+            /**
+             * 单节点输出写入检查点的字符上限。
+             */
+            private int maxOutputChars = 4_000;
+
+            /**
+             * EXECUTING 状态超时秒数，超时后按失败处理。
+             */
+            private long executionTimeoutSeconds = 600L;
+
+            public boolean isEnabled() {
+                return enabled;
+            }
+
+            public void setEnabled(boolean enabled) {
+                this.enabled = enabled;
+            }
+
+            public int getMaxAttempts() {
+                return maxAttempts;
+            }
+
+            public void setMaxAttempts(int maxAttempts) {
+                this.maxAttempts = maxAttempts;
+            }
+
+            public long getApprovalTtlSeconds() {
+                return approvalTtlSeconds;
+            }
+
+            public void setApprovalTtlSeconds(long approvalTtlSeconds) {
+                this.approvalTtlSeconds = approvalTtlSeconds;
+            }
+
+            public int getMaxNodes() {
+                return maxNodes;
+            }
+
+            public void setMaxNodes(int maxNodes) {
+                this.maxNodes = maxNodes;
+            }
+
+            public int getMaxOutputChars() {
+                return maxOutputChars;
+            }
+
+            public void setMaxOutputChars(int maxOutputChars) {
+                this.maxOutputChars = maxOutputChars;
+            }
+
+            public long getExecutionTimeoutSeconds() {
+                return executionTimeoutSeconds;
+            }
+
+            public void setExecutionTimeoutSeconds(long executionTimeoutSeconds) {
+                this.executionTimeoutSeconds = executionTimeoutSeconds;
+            }
         }
     }
 

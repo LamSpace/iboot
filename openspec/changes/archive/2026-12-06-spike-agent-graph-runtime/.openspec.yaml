@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-06
+skip_specs: true
+goal: 回答 A3 运行时选型，不修改生产代码

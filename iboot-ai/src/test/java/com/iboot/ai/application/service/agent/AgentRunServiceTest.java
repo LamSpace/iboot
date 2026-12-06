@@ -353,6 +353,27 @@ class AgentRunServiceTest {
         verify(skillService, never()).resolveForRun(any(), anyLong());
     }
 
+    /**
+     * 已解析定义重载不按 ID 查库，但仍创建运行并返回事件。
+     */
+    @Test
+    void streamsResolvedDefinitionWithoutLookup() {
+        service = service(events -> Flux.just(
+                AgentRuntimeEvent.modelStart(),
+                AgentRuntimeEvent.text("ok"),
+                AgentRuntimeEvent.completed()));
+        AgentDefinition resolved = new AgentDefinition(AGENT_ID, "resolved", "已解析", "你是助手", null,
+                List.of());
+
+        List<AgentRunEvent> out = service.stream(context(), resolved, CONVERSATION, "你好")
+                .collectList().block();
+
+        assertThat(out).extracting(AgentRunEvent::name).containsExactly("meta", "token", "done");
+        assertThat(out.getFirst().data()).containsEntry("agentId", AGENT_ID);
+        verify(repository).insertRun(AGENT_ID, USER_ID, CONVERSATION);
+        verify(repository, never()).findEnabledAgent(anyLong());
+    }
+
     private AgentRunService service(java.util.function.Function<AgentContext, Flux<AgentRuntimeEvent>> runtime) {
         AgentRuntime agentRuntime = (ctx, agent, message) -> runtime.apply(ctx);
         return new AgentRunService(agentRuntime, repository, tools, quotaService,
