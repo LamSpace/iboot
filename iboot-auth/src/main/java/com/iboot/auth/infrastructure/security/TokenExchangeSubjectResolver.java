@@ -38,8 +38,10 @@ import java.util.Set;
  *
  * <p>按本项目既有的会话语义校验主体：自包含令牌先验签，再按 {@code pat} 声明区分
  * {@code pat_tokens:<jti>} 与 {@code login_tokens:<jti>}。门户令牌的有效期由共享会话决定，
- * 与资源端一致，不因 JWT 自身过期而拒绝；PAT 额外校验自身过期时间。派生令牌也可作为
- * 链式交换的主体，此时受众不参与校验，但派生令牌自身的 {@code exp} 必须有效。
+ * 与资源端一致，不因 JWT 自身过期而拒绝；PAT 额外校验自身过期时间。服务令牌按
+ * {@code typ=service} 识别，不查用户会话或 PAT 撤销记录，只校验自身短有效期与
+ * {@code client_id}。派生令牌也可作为链式交换的主体，此时受众不参与校验，但派生令牌自身的
+ * {@code exp} 必须有效。
  *
  * <p>解析失败统一抛出 {@code invalid_grant}，不区分「令牌不存在」与「已被撤销」，避免
  * 通过交换端点探测会话状态。
@@ -102,13 +104,16 @@ public class TokenExchangeSubjectResolver {
             throw invalidGrant("主体令牌缺少身份标识");
         }
         boolean pat = isPat(claims);
+        boolean service = isService(claims);
         requireDerivedTokenActive(claims);
-        if (pat) {
+        if (service) {
+            requireServiceActive(claims);
+        } else if (pat) {
             requirePatActive(claims, tokenId);
         } else {
             requireSessionActive(tokenId);
         }
-        return new TokenExchangeSubject(claims, pat, effectivePermissions(claims, pat));
+        return new TokenExchangeSubject(claims, pat, service, effectivePermissions(claims, pat));
     }
 
     /**
@@ -137,6 +142,35 @@ public class TokenExchangeSubjectResolver {
      */
     private boolean isPat(Claims claims) {
         return Boolean.TRUE.equals(claims.get(Constants.PAT_CLAIM, Boolean.class));
+    }
+
+    /**
+     * 判断是否为服务令牌。
+     *
+     * @param claims 令牌声明
+     * @return 声明 {@code typ=service} 时返回 {@code true}
+     */
+    private boolean isService(Claims claims) {
+        return Constants.SERVICE_TOKEN_TYPE.equals(claims.get(Constants.TOKEN_TYPE, String.class));
+    }
+
+    /**
+     * 校验服务令牌未过期且主体标识完整。
+     *
+     * <p>服务令牌不依赖用户会话或 PAT 撤销记录，按自身短有效期与客户端标识失败关闭。
+     *
+     * @param claims 令牌声明
+     */
+    private void requireServiceActive(Claims claims) {
+        Date expiration = claims.getExpiration();
+        if (expiration == null || expiration.toInstant().isBefore(Instant.now(clock))) {
+            throw invalidGrant("主体令牌已过期");
+        }
+        String clientId = claims.get(Constants.CLIENT_ID, String.class);
+        String subject = claims.getSubject();
+        if (StringUtils.isBlank(clientId) || !("service:" + clientId).equals(subject)) {
+            throw invalidGrant("主体令牌缺少服务身份");
+        }
     }
 
     /**

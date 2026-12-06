@@ -503,6 +503,72 @@
           />
         </el-descriptions-item>
       </el-descriptions>
+
+      <el-divider content-position="left">{{
+        t("monitor.job.ai_analysis")
+      }}</el-divider>
+      <div v-loading="analysisLoading" class="ai-analysis">
+        <el-empty
+          v-if="!currentAnalysis"
+          :description="t('monitor.job.ai_analysis_empty')"
+        />
+        <template v-else>
+          <el-descriptions :column="2" border>
+            <el-descriptions-item
+              :label="t('monitor.job.ai_analysis_status')"
+            >
+              <el-tag
+                :type="
+                  currentAnalysis.status === 'COMPLETED'
+                    ? 'success'
+                    : currentAnalysis.status === 'FAILED'
+                      ? 'danger'
+                      : 'info'
+                "
+                size="small"
+              >
+                {{ currentAnalysis.status }}
+              </el-tag>
+            </el-descriptions-item>
+            <el-descriptions-item
+              :label="t('monitor.job.ai_analysis_principal')"
+            >
+              {{
+                currentAnalysis.principalType === "service"
+                  ? t("monitor.job.ai_analysis_service")
+                  : currentAnalysis.principalId
+              }}
+            </el-descriptions-item>
+            <el-descriptions-item :label="t('monitor.job.ai_analysis_time')">
+              {{
+                formatTime(
+                  currentAnalysis.finishedAt || currentAnalysis.createTime,
+                )
+              }}
+            </el-descriptions-item>
+            <el-descriptions-item
+              :label="t('monitor.job.ai_analysis_result')"
+              :span="2"
+            >
+              <el-input
+                type="textarea"
+                :value="
+                  currentAnalysis.resultText || currentAnalysis.errorCode || ''
+                "
+                :rows="4"
+                readonly
+              />
+            </el-descriptions-item>
+          </el-descriptions>
+          <el-button
+            class="ai-analysis-refresh"
+            size="small"
+            @click="loadAnalysis"
+          >
+            {{ t("monitor.job.ai_analysis_refresh") }}
+          </el-button>
+        </template>
+      </div>
     </el-dialog>
   </div>
 </template>
@@ -533,6 +599,10 @@ import {
   type JobQuery,
   type JobLogQuery,
 } from "@/api/system";
+import {
+  listAgentTriggers,
+  type AgentTrigger,
+} from "@/api/agent";
 import { useDictStore } from "@/stores/dict";
 import { useExport } from "@/composables/useExport";
 
@@ -625,6 +695,8 @@ const logList = ref<JobLog[]>([]);
 const logTotal = ref(0);
 const showLogDetailDialog = ref(false);
 const currentLog = ref<JobLog | null>(null);
+const analysisLoading = ref(false);
+const currentAnalysis = ref<AgentTrigger | null>(null);
 
 const logQueryParams = reactive<JobLogQuery>({
   pageNum: 1,
@@ -764,9 +836,28 @@ const viewJobLog = (row: Job) => {
   loadLogData();
 };
 
+const loadAnalysis = async () => {
+  const jobId = currentLog.value?.jobId;
+  if (!jobId) {
+    currentAnalysis.value = null;
+    return;
+  }
+  analysisLoading.value = true;
+  try {
+    const triggers = await listAgentTriggers("job", String(jobId));
+    currentAnalysis.value = triggers?.[0] ?? null;
+  } catch {
+    currentAnalysis.value = null;
+  } finally {
+    analysisLoading.value = false;
+  }
+};
+
 const viewLogDetail = (row: JobLog) => {
   currentLog.value = row;
+  currentAnalysis.value = null;
   showLogDetailDialog.value = true;
+  loadAnalysis();
 };
 
 const handleCleanLog = () => {
@@ -825,5 +916,13 @@ onMounted(async () => {
   color: var(--ib-color-steel);
   line-height: 1.5;
   margin-top: 4px;
+}
+
+.ai-analysis {
+  min-height: 72px;
+}
+
+.ai-analysis-refresh {
+  margin-top: var(--ib-space-sm);
 }
 </style>

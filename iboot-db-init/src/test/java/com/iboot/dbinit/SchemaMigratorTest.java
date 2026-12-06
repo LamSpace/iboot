@@ -60,7 +60,7 @@ class SchemaMigratorTest {
         MysqlDataSource dataSource = dataSource();
 
         MigrateResult first = migrateWithRetry(dataSource);
-        assertThat(first.migrationsExecuted).isEqualTo(25);
+        assertThat(first.migrationsExecuted).isEqualTo(26);
         assertThat(countTables(dataSource)).isEqualTo(90);
 
         MigrateResult second = migrateWithRetry(dataSource);

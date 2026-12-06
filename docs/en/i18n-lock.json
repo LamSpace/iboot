@@ -58,8 +58,8 @@
     {
       "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "826cd710e46037e5ed9833ef90a5021a3e7d9bc5c9eaec32d1123743dc331c57",
-      "enSha256": "1d435088516a2b20557256934ccfeaf0595ffd031958694a505d14853b41e740"
+      "sourceSha256": "a69a498d201973a9cd7dff54ec41d8785bd5ec468d5844427bd07315b824a078",
+      "enSha256": "592135b8a67d2c5556231d350e6a4a8b3686300e1f818b139f9d69332049c20c"
     },
     {
       "source": "docs/zh/08-部署指南.md",
@@ -118,8 +118,8 @@
     {
       "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "0b2542dc690cc6fa538dcd5075ab35c28e78dbb213b131b7f906ca6af093a014",
-      "enSha256": "b614041654c5d280fc72ea830ffa25a94d73aa2dd304037e652f1b11faebf192"
+      "sourceSha256": "baf88090c7f1108ee388b2c290b36821c35263ff50c537bc2c1efeb6207984d3",
+      "enSha256": "a863d5a9aa1f1a5c240cccae06daa68d103f9c8ecd9259a3ffa7c2d9af152a86"
     },
     {
       "source": "docs/zh/20-多渠道通知操作指南.md",
@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "803349f948b0cc56ad72e7cfa72dfee04b7a1ec56e0d98b4927183a64ac7f05e",
-      "enSha256": "d1bea0821b6efa3bea673dd4febc7cb370bc6f8c7883464082c2c331ee097025"
+      "sourceSha256": "86618c355b0a11e8c650178448fa9fdf93f37395d078d2651fc5bde1a8e83803",
+      "enSha256": "72394c1fdf5cf1a371675ad883297c0df7f5df9b04306e8f4694ef2ad1ba6d8e"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",

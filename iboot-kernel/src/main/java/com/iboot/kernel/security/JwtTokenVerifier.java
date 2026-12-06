@@ -141,20 +141,34 @@ public class JwtTokenVerifier {
     /**
      * 判断令牌受众是否允许本服务访问。
      *
-     * <p>只对令牌交换产生的派生令牌（带 {@code act}）校验：其 {@code aud} 必须包含本服务，
-     * 使面向其他服务的派生令牌不能跨服务重放。授权服务器会给登录令牌写入客户端受众
-     * （如 {@code iboot-portal}），因此未带 {@code act} 的存量令牌不参与受众校验。
+     * <p>对令牌交换产生的派生令牌（带 {@code act}）与服务令牌（{@code typ=service}）校验：
+     * 其 {@code aud} 必须包含本服务，使面向其他服务的令牌不能跨服务重放。授权服务器会给
+     * 登录令牌写入客户端受众（如 {@code iboot-portal}），因此未带 {@code act} 的存量用户令牌
+     * 不参与受众校验。
      *
      * @param claims           令牌声明
      * @param validateAudience 是否校验受众
      * @return 允许访问时返回 {@code true}
      */
     private boolean audienceMatches(Claims claims, boolean validateAudience) {
-        if (!validateAudience || audience == null || audience.isBlank() || claims.get("act") == null) {
+        if (!validateAudience || audience == null || audience.isBlank()) {
+            return true;
+        }
+        if (claims.get(Constants.ACT) == null && !isServiceToken(claims)) {
             return true;
         }
         Set<String> audiences = claims.getAudience();
         return audiences == null || audiences.isEmpty() || audiences.contains(audience);
+    }
+
+    /**
+     * 判断是否为服务令牌。
+     *
+     * @param claims 令牌声明
+     * @return 声明 {@code typ=service} 时返回 {@code true}
+     */
+    private boolean isServiceToken(Claims claims) {
+        return Constants.SERVICE_TOKEN_TYPE.equals(claims.get(Constants.TOKEN_TYPE, String.class));
     }
 
     /**

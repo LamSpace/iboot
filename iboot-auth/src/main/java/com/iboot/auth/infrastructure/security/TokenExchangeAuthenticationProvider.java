@@ -55,7 +55,9 @@ import java.util.Set;
  *
  * <p>派生令牌复用主体 {@code jti}，使登出、强制下线与 PAT 撤销立即生效；通过 {@code act}
  * 声明标识调用方，通过 {@code aud} 限定受众，通过 {@code permissions} 限定权限。允许链式
- * 交换的调用方可以把带 {@code act} 的派生令牌继续作为主体，新调用方嵌套在最外层。
+ * 交换的调用方可以把带 {@code act} 的派生令牌继续作为主体，新调用方嵌套在最外层。服务令牌
+ * 也可作为主体，但必须由 {@code allow-service-subject} 显式允许；派生令牌保留服务身份与
+ * {@code uid=0}，不复制用户昵称、部门或角色。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -204,14 +206,17 @@ public class TokenExchangeAuthenticationProvider implements AuthenticationProvid
     /**
      * 校验派生令牌作为主体的链式交换。
      *
-     * <p>只有显式允许的调用方可以使用带 {@code act} 的派生令牌；调用链节点数不得超过配置上限，
-     * 避免任意服务把交换链路无限延长。
+     * <p>只有显式允许的调用方可以使用服务令牌或带 {@code act} 的派生令牌；调用链节点数不得
+     * 超过配置上限，避免任意服务把交换链路无限延长。
      *
      * @param clientConfig 调用方客户端配置
      * @param subject      主体快照
      */
     private void requireDerivedSubjectAllowed(AuthServerProperties.ExchangeClient clientConfig,
                                               TokenExchangeSubject subject) {
+        if (subject.service() && !clientConfig.isAllowServiceSubject()) {
+            throw error("unauthorized_client", "客户端不允许使用服务令牌作为主体");
+        }
         Object act = subject.claims().get("act");
         if (act == null) {
             return;
@@ -287,14 +292,14 @@ public class TokenExchangeAuthenticationProvider implements AuthenticationProvid
     private Instant expiresAt(TokenExchangeSubject subject, Instant issuedAt) {
         Instant configured = issuedAt.plusSeconds(
                 properties.getTokenExchange().getAccessTokenMinutes() * 60);
-        if (subject.pat()) {
-            Date patExpiration = subject.claims().getExpiration();
-            if (patExpiration == null) {
+        if (subject.pat() || subject.service()) {
+            Date subjectExpiration = subject.claims().getExpiration();
+            if (subjectExpiration == null) {
                 throw error("invalid_grant", "主体令牌缺少过期时间");
             }
-            Instant subjectExpiration = patExpiration.toInstant();
-            if (subjectExpiration.isBefore(configured)) {
-                configured = subjectExpiration;
+            Instant subjectExpiresAt = subjectExpiration.toInstant();
+            if (subjectExpiresAt.isBefore(configured)) {
+                configured = subjectExpiresAt;
             }
         }
         if (!configured.isAfter(issuedAt)) {
@@ -327,12 +332,19 @@ public class TokenExchangeAuthenticationProvider implements AuthenticationProvid
                 .claim(Constants.PERMISSIONS, new ArrayList<>(granted))
                 .claim("scope", String.join(" ", granted))
                 .claim("act", actClaim(claims, caller));
-        copyClaim(builder, claims, Constants.USER_ID);
-        copyClaim(builder, claims, "username");
-        copyClaim(builder, claims, "nickname");
-        copyClaim(builder, claims, Constants.DEPT_ID);
-        copyClaim(builder, claims, Constants.ROLES);
-        copyClaim(builder, claims, "sid");
+        if (subject.service()) {
+            copyClaim(builder, claims, Constants.TOKEN_TYPE);
+            copyClaim(builder, claims, Constants.CLIENT_ID);
+            copyClaim(builder, claims, Constants.USER_ID);
+            copyClaim(builder, claims, "username");
+        } else {
+            copyClaim(builder, claims, Constants.USER_ID);
+            copyClaim(builder, claims, "username");
+            copyClaim(builder, claims, "nickname");
+            copyClaim(builder, claims, Constants.DEPT_ID);
+            copyClaim(builder, claims, Constants.ROLES);
+            copyClaim(builder, claims, "sid");
+        }
         if (subject.pat()) {
             builder.claim(Constants.PAT_CLAIM, true);
             if (!granted.isEmpty()) {

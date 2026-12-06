@@ -31,6 +31,8 @@ import java.time.LocalDateTime;
  * @param sourceRef  业务引用
  * @param agentId    目标智能体 ID
  * @param userId     发起用户 ID
+ * @param principalType 主体类型：user/service
+ * @param principalId 服务主体客户端标识；用户主体为空
  * @param runId      智能体运行 ID；未启动时为空
  * @param status     触发状态
  * @param resultText 最终输出（截断后）
@@ -47,6 +49,8 @@ public record AgentTriggerRecord(Long id,
                                  String sourceRef,
                                  Long agentId,
                                  Long userId,
+                                 String principalType,
+                                 String principalId,
                                  Long runId,
                                  AgentTriggerStatus status,
                                  String resultText,

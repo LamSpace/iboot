@@ -128,8 +128,21 @@ class AgentTriggerQueryControllerTest {
                 .andExpect(jsonPath("$[0].id").value(10));
     }
 
+    @Test
+    void jobLogUserCanListTriggerRecords() throws Exception {
+        when(triggerService.list(any(), eq("job"), eq("42"))).thenReturn(List.of(view()));
+
+        mockMvc.perform(get("/api/ai/agent/triggers")
+                        .param("source", "job")
+                        .param("sourceRef", "42")
+                        .with(authentication(auth("job:log")))
+                        .header("Authorization", "Bearer token"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(10));
+    }
+
     private AgentTriggerView view() {
-        return new AgentTriggerView(10L, "workflow", "APPROVAL_APPROVED", "42", 1L, 20L,
+        return new AgentTriggerView(10L, "workflow", "APPROVAL_APPROVED", "42", 1L, "user", "7", 20L,
                 "COMPLETED", "分析完成", null, LocalDateTime.now(), LocalDateTime.now());
     }
 

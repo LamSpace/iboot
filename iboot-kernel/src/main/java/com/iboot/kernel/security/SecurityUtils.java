@@ -35,7 +35,8 @@ import java.util.stream.Collectors;
  * 安全上下文工具。
  *
  * <p>从 Spring Security 的 {@link org.springframework.security.core.context.SecurityContextHolder}
- * 读取当前登录用户 ID、用户名等信息，供控制器和应用服务使用。
+ * 读取当前登录用户 ID、用户名等信息，供控制器和应用服务使用。服务主体使用
+ * {@code userId=0} 占位，调用方必须通过 {@link #isServicePrincipal()} 区分服务与用户。
  *
  * <p>未登录时的异常语义以管理端为准（抛 {@link BusinessException}，由全局异常处理器转成统一响应）；
  * AI 服务迁移前抛 {@code IllegalStateException}，差异已登记在变更说明中。
@@ -149,6 +150,36 @@ public class SecurityUtils {
             return false;
         }
         return Boolean.TRUE.equals(principal.get(Constants.PAT_CLAIM));
+    }
+
+    /**
+     * 判断当前请求是否使用服务令牌认证。
+     *
+     * <p>服务主体使用 {@code userId=0} 占位，业务代码必须通过主体类型而非用户 ID
+     * 区分服务与用户。
+     *
+     * @return 主体类型为 {@code service} 时返回 {@code true}
+     */
+    public static boolean isServicePrincipal() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof Map<?, ?> principal)) {
+            return false;
+        }
+        return Constants.PRINCIPAL_TYPE_SERVICE.equals(principal.get(Constants.PRINCIPAL_TYPE));
+    }
+
+    /**
+     * 读取当前服务主体的客户端标识。
+     *
+     * @return 客户端标识；非服务主体时返回 {@code null}
+     */
+    public static String getCurrentClientId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof Map<?, ?> principal)) {
+            return null;
+        }
+        Object clientId = principal.get(Constants.CLIENT_ID);
+        return clientId == null ? null : clientId.toString();
     }
 
     /**

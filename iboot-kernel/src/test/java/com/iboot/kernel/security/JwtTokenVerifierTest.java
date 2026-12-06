@@ -154,6 +154,15 @@ class JwtTokenVerifierTest {
                 .isNotNull();
     }
 
+    /**
+     * 服务令牌即使没有 act，也必须校验受众。
+     */
+    @Test
+    void validatesAudienceForServiceToken() {
+        assertThat(verifier(true, "iboot-ai").verify(serviceToken("iboot-ai"))).isNotNull();
+        assertThat(verifier(true, "iboot-job").verify(serviceToken("iboot-ai"))).isNull();
+    }
+
     private JwtTokenVerifier verifier(boolean legacyEnabled) {
         return new JwtTokenVerifier(SECRET, jwkSetProvider, legacyEnabled);
     }
@@ -185,6 +194,20 @@ class JwtTokenVerifierTest {
                 .subject("7")
                 .header().keyId("k1").and()
                 .audience().add("iboot-portal").and()
+                .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
+                .compact();
+    }
+
+    private String serviceToken(String audience) {
+        return Jwts.builder()
+                .id("jti-service")
+                .subject("service:iboot-job")
+                .header().keyId("k1").and()
+                .audience().add(audience).and()
+                .claim(Constants.TOKEN_TYPE, Constants.SERVICE_TOKEN_TYPE)
+                .claim(Constants.CLIENT_ID, "iboot-job")
+                .claim(Constants.USER_ID, Constants.SYSTEM_USER_ID)
+                .expiration(new java.util.Date(System.currentTimeMillis() + 60_000))
                 .signWith(keyPair.getPrivate(), Jwts.SIG.RS256)
                 .compact();
     }

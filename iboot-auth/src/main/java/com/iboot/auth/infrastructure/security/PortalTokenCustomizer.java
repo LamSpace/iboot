@@ -23,14 +23,18 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.authorization.OAuth2Authorization;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
+import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.stereotype.Component;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -38,7 +42,8 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>把用户标识、用户名、昵称、部门、角色与权限写入令牌声明，使资源服务无需读取共享会话
  * 即可完成鉴权；同时以授权记录 ID 作为令牌 {@code jti}，把会话写入共享 Redis 作为撤销与
- * 在线名单。
+ * 在线名单。{@code client_credentials} 请求走独立分支，只写入服务主体声明与受限 scope，
+ * 不写用户会话或在线名单。
  *
  * <p>{@code jti} 在同一个登录会话内保持稳定：刷新令牌时沿用同一授权记录，因此不会产生
  * 孤儿会话，在线用户列表也只显示一条记录。
@@ -82,6 +87,10 @@ public class PortalTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
         if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
             return;
         }
+        if (AuthorizationGrantType.CLIENT_CREDENTIALS.equals(context.getAuthorizationGrantType())) {
+            customizeServiceToken(context);
+            return;
+        }
         PortalUserPrincipal principal = resolvePrincipal(context);
         if (principal == null) {
             return;
@@ -112,6 +121,40 @@ public class PortalTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
             credentialAuthenticator.evictPreviousSession(user.id());
         }
         writeSession(sessionId, principal, !cliClient);
+    }
+
+    /**
+     * 定制服务令牌声明。
+     *
+     * <p>服务令牌只携带服务主体声明与受限 scope，不写在线会话、不写用户昵称、部门或角色；
+     * {@code uid=0} 仅用于兼容非空用户列，授权判断必须读取 {@code principalType}。
+     *
+     * @param context 令牌编码上下文
+     */
+    private void customizeServiceToken(JwtEncodingContext context) {
+        RegisteredClient client = context.getRegisteredClient();
+        if (client == null) {
+            return;
+        }
+        AuthServerProperties.ServiceClient config =
+                properties.getTokenExchange().getServiceClients().get(client.getClientId());
+        if (config == null) {
+            return;
+        }
+        Set<String> scopes = context.getAuthorizedScopes();
+        if (scopes == null) {
+            scopes = Set.of();
+        }
+        context.getClaims()
+                .id(UUID.randomUUID().toString())
+                .subject("service:" + client.getClientId())
+                .claim(Constants.TOKEN_TYPE, Constants.SERVICE_TOKEN_TYPE)
+                .claim(Constants.CLIENT_ID, client.getClientId())
+                .claim(Constants.USER_ID, Constants.SYSTEM_USER_ID)
+                .claim("username", client.getClientId())
+                .claim(Constants.PERMISSIONS, new ArrayList<>(scopes))
+                .claim("scope", String.join(" ", scopes))
+                .audience(new ArrayList<>(config.getAudiences()));
     }
 
     /**

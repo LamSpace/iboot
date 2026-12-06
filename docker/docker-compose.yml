@@ -1009,7 +1009,7 @@ services:
       --user iboot_workflow on ">$$REDIS_WORKFLOW_PASSWORD" "~login_tokens:*" "~online_token:*" "%R~pat_tokens:*" "~pat_last_used:*" "+@all"
       --user iboot_file on ">$$REDIS_FILE_PASSWORD" "~login_tokens:*" "~online_token:*" "%R~pat_tokens:*" "~pat_last_used:*" "+@all"
       --user iboot_notify on ">$$REDIS_NOTIFY_PASSWORD" "~login_tokens:*" "~online_token:*" "%R~pat_tokens:*" "~pat_last_used:*" "~iboot:notify:*" "&iboot:push:events" "+@all"
-      --user iboot_job on ">$$REDIS_JOB_PASSWORD" "~login_tokens:*" "~online_token:*" "%R~pat_tokens:*" "~pat_last_used:*" "+@all"
+      --user iboot_job on ">$$REDIS_JOB_PASSWORD" "~login_tokens:*" "~online_token:*" "%R~pat_tokens:*" "~pat_last_used:*" "~iboot:job:*" "+@all"
       --user iboot_monitor on ">$$REDIS_MONITOR_PASSWORD" "~*" "&*" "+@all"
       --user iboot_auth on ">$$REDIS_AUTH_PASSWORD" "~login_tokens:*" "~online_token:*" "~login_retry:*" "%R~pat_tokens:*" "~pat_tokens:*" "~pat_last_used:*" "+@all"
       --user iboot_ai on ">$$REDIS_AI_PASSWORD" "~login_tokens:*" "~online_token:*" "%R~pat_tokens:*" "~pat_last_used:*" "~iboot:ai:*" "+@all"

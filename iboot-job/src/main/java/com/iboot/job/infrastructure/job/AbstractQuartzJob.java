@@ -16,6 +16,7 @@
 
 package com.iboot.job.infrastructure.job;
 
+import com.iboot.job.application.service.JobFailureAnalysisService;
 import com.iboot.job.common.util.SpringUtils;
 import com.iboot.job.domain.job.model.Job;
 import com.iboot.job.domain.job.model.JobLog;
@@ -31,8 +32,8 @@ import java.time.LocalDateTime;
 /**
  * Quartz 任务执行基类。
  *
- * <p>负责构建任务上下文、调用子类的 {@code doExecute} 并记录执行日志；
- * 允许并发和禁止并发两种实现共享该流程。
+ * <p>负责构建任务上下文、调用子类的 {@code doExecute} 并记录执行日志；失败日志保存成功后
+ * 交给 {@link JobFailureAnalysisService} 异步分析。允许并发和禁止并发两种实现共享该流程。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -101,19 +102,40 @@ public abstract class AbstractQuartzJob implements org.quartz.Job {
             jobLog.setJobMessage("执行成功");
         }
 
-        // 异步保存日志
-        saveJobLog(jobLog);
+        // 异步保存日志；失败分析必须在日志落库并拿到 ID 后进行
+        JobLog saved = saveJobLog(jobLog);
+        if (e != null && saved != null && saved.getId() != null) {
+            analyzeFailure(saved);
+        }
     }
 
     /**
-     * 保存任务执行日志
+     * 保存任务执行日志。
+     *
+     * @param jobLog 待保存日志
+     * @return 保存后的日志；保存失败时返回 {@code null}
      */
-    private void saveJobLog(JobLog jobLog) {
+    private JobLog saveJobLog(JobLog jobLog) {
         try {
             JobLogRepository jobLogRepository = SpringUtils.getBean(JobLogRepository.class);
-            jobLogRepository.save(jobLog);
+            return jobLogRepository.save(jobLog);
         } catch (Exception e) {
             log.error("保存任务执行日志失败", e);
+            return null;
+        }
+    }
+
+    /**
+     * 触发失败分析；任何异常都不能影响任务执行结果。
+     *
+     * @param jobLog 已保存的失败日志
+     */
+    private void analyzeFailure(JobLog jobLog) {
+        try {
+            JobFailureAnalysisService service = SpringUtils.getBean(JobFailureAnalysisService.class);
+            service.analyze(jobLog);
+        } catch (Exception e) {
+            log.warn("任务失败分析入口不可用：jobId={}, logId={}", jobLog.getJobId(), jobLog.getId(), e);
         }
     }
 

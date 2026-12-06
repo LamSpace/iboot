@@ -96,7 +96,13 @@ class AgentTriggerApplicationServiceTest {
         definition.setAgentId(AGENT_ID);
         definition.setPromptTemplate("请分析 {{applicationId}}");
         definition.setRequiredPermission("ai:agent:use");
-        properties.getAgent().getTriggers().setDefinitions(List.of(definition));
+        AiProperties.Agent.TriggerDefinition jobFailed = new AiProperties.Agent.TriggerDefinition();
+        jobFailed.setEvent("JOB_FAILED");
+        jobFailed.setSource("job");
+        jobFailed.setAgentId(AGENT_ID);
+        jobFailed.setPromptTemplate("请分析任务 {{jobId}} 的日志 {{logId}}");
+        jobFailed.setRequiredPermission("job:log");
+        properties.getAgent().getTriggers().setDefinitions(List.of(definition, jobFailed));
 
         triggerRepository = mock(AgentTriggerRepository.class);
         agentRepository = mock(AgentRepository.class);
@@ -152,7 +158,8 @@ class AgentTriggerApplicationServiceTest {
     @DisplayName("重复幂等键返回已有记录")
     void duplicateEventIdReturnsExisting() {
         AgentTriggerRecord existing = new AgentTriggerRecord(TRIGGER_ID, "evt-1", "workflow",
-                "APPROVAL_APPROVED", "42", AGENT_ID, USER_ID, RUN_ID, AgentTriggerStatus.COMPLETED,
+                "APPROVAL_APPROVED", "42", AGENT_ID, USER_ID, "user", String.valueOf(USER_ID),
+                RUN_ID, AgentTriggerStatus.COMPLETED,
                 "ok", null, LocalDateTime.now(), LocalDateTime.now());
         when(triggerRepository.findByEventId("evt-1")).thenReturn(Optional.of(existing));
 
@@ -215,8 +222,83 @@ class AgentTriggerApplicationServiceTest {
                 });
     }
 
+    @Test
+    @DisplayName("服务主体任务失败触发记录主体字段")
+    void servicePrincipalJobFailureRecordsPrincipal() {
+        when(agentRepository.findEnabledAgent(AGENT_ID))
+                .thenReturn(Optional.of(agent("query_approval_detail")));
+        when(tools.allowed(any())).thenReturn(List.of(readTool));
+        when(triggerRepository.insert(any())).thenReturn(TRIGGER_ID);
+        when(triggerRepository.markRunning(TRIGGER_ID, RUN_ID)).thenReturn(1);
+        when(runService.start(any(), any(), anyString(), anyString())).thenReturn(new AgentRunService.StartedRun(
+                RUN_ID, Flux.just(AgentRunEvent.meta(RUN_ID, "trigger-" + TRIGGER_ID, AGENT_ID, List.of()),
+                        AgentRunEvent.token("分析完成"), AgentRunEvent.done("COMPLETED", 1, 1))));
+
+        service.trigger(serviceContext(), "iboot-job", jobRequest());
+
+        ArgumentCaptor<AgentTriggerRecord> record = ArgumentCaptor.forClass(AgentTriggerRecord.class);
+        verify(triggerRepository).insert(record.capture());
+        assertThat(record.getValue().userId()).isZero();
+        assertThat(record.getValue().principalType()).isEqualTo("service");
+        assertThat(record.getValue().principalId()).isEqualTo("iboot-job");
+    }
+
+    @Test
+    @DisplayName("服务主体不能上报审批事件")
+    void servicePrincipalCannotTriggerApprovalEvent() {
+        assertThatThrownBy(() -> service.trigger(serviceContext(), "iboot-job",
+                request("APPROVAL_APPROVED")))
+                .isInstanceOf(AgentTriggerException.class);
+        verify(triggerRepository, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("job:log 用户可查询任务服务主体记录")
+    void jobLogUserCanListServiceRecords() {
+        AgentTriggerRecord record = serviceRecord();
+        when(triggerRepository.findBySourceRef("job", "42", USER_ID, true))
+                .thenReturn(List.of(record));
+
+        List<com.iboot.ai.interfaces.dto.AgentTriggerView> views =
+                service.list(contextWith("job:log"), "job", "42");
+
+        assertThat(views).hasSize(1);
+        assertThat(views.get(0).principalType()).isEqualTo("service");
+        assertThat(views.get(0).principalId()).isEqualTo("iboot-job");
+    }
+
+    @Test
+    @DisplayName("无 job:log 用户不能查看服务主体记录")
+    void userWithoutJobLogCannotFindServiceRecord() {
+        when(triggerRepository.findById(TRIGGER_ID)).thenReturn(Optional.of(serviceRecord()));
+
+        assertThatThrownBy(() -> service.find(context(), TRIGGER_ID))
+                .isInstanceOfSatisfying(AgentTriggerException.class,
+                        exception -> assertThat(exception.getStatus()).isEqualTo(404));
+    }
+
     private AgentContext context() {
         return AgentContext.start(USER_ID, "token", Set.of("ai:agent:use"), action -> { });
+    }
+
+    private AgentContext contextWith(String... permissions) {
+        return AgentContext.start(USER_ID, "token", Set.of(permissions), action -> { });
+    }
+
+    private AgentContext serviceContext() {
+        return AgentContext.start(0L, "service-token",
+                Set.of("ai:agent:use", "job:list", "job:log"), action -> { });
+    }
+
+    private AgentTriggerRequest jobRequest() {
+        return new AgentTriggerRequest("JOB_FAILED", "42", "job:failed:42:99",
+                Map.of("jobId", "42", "logId", "99"));
+    }
+
+    private AgentTriggerRecord serviceRecord() {
+        return new AgentTriggerRecord(TRIGGER_ID, "job:failed:42:99", "job", "JOB_FAILED", "42",
+                AGENT_ID, 0L, "service", "iboot-job", RUN_ID, AgentTriggerStatus.COMPLETED,
+                "分析完成", null, LocalDateTime.now(), LocalDateTime.now());
     }
 
     private AgentTriggerRequest request(String event) {

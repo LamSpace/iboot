@@ -122,6 +122,11 @@ iboot:
   agent-trigger:
     enabled: ${IBOOT_AGENT_TRIGGER_ENABLED:false}
     ai-base-url: ${IBOOT_AI_BASE_URL:https://iboot-ai}
+    # 任务失败自动分析：默认关闭，开启后失败日志保存成功时以服务主体异步触发
+    failure:
+      enabled: ${IBOOT_AGENT_TRIGGER_JOB_FAILURE_ENABLED:false}
+      cooldown-seconds: ${IBOOT_AGENT_TRIGGER_JOB_FAILURE_COOLDOWN_SECONDS:600}
+      daily-limit: ${IBOOT_AGENT_TRIGGER_JOB_FAILURE_DAILY_LIMIT:20}
   security:
     token-exchange:
       enabled: ${IBOOT_TOKEN_EXCHANGE_ENABLED:true}

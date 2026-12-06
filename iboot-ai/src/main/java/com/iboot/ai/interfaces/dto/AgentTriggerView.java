@@ -34,6 +34,8 @@ import java.time.LocalDateTime;
  * @param errorCode  失败原因码
  * @param createTime 创建时间
  * @param finishedAt 结束时间
+ * <p>主体类型用于区分用户触发与服务主体任务分析；结果文本按触发 ID 返回，供审批或任务页面展示。
+ *
  * @author iBoot Team
  * @since 1.0.0
  */
@@ -42,6 +44,8 @@ public record AgentTriggerView(Long id,
                                String event,
                                String sourceRef,
                                Long agentId,
+                               String principalType,
+                               String principalId,
                                Long runId,
                                String status,
                                String resultText,
@@ -57,7 +61,8 @@ public record AgentTriggerView(Long id,
      */
     public static AgentTriggerView from(AgentTriggerRecord record) {
         return new AgentTriggerView(record.id(), record.source(), record.event(), record.sourceRef(),
-                record.agentId(), record.runId(), record.status() == null ? null : record.status().name(),
+                record.agentId(), record.principalType(), record.principalId(), record.runId(),
+                record.status() == null ? null : record.status().name(),
                 record.resultText(), record.errorCode(), record.createTime(), record.finishedAt());
     }
 }

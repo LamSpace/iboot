@@ -137,8 +137,9 @@ iboot:
         clients:
           iboot-ai:
             secret: ${IBOOT_AI_TOKEN_EXCHANGE_SECRET:}
-            # 只有 AI 可以把业务服务换出的派生令牌继续作为主体
+            # 只有 AI 可以把业务服务换出的派生令牌或服务令牌继续作为主体
             allow-derived-subject: true
+            allow-service-subject: true
             audiences:
               - iboot-system
               - iboot-monitor
@@ -162,6 +163,17 @@ iboot:
             secret: ${IBOOT_WORKFLOW_TOKEN_EXCHANGE_SECRET:}
             audiences:
               - iboot-ai
+        # 没有用户令牌的内部服务使用 client_credentials 获取短生命周期服务令牌
+        service-clients:
+          iboot-job:
+            secret: ${IBOOT_JOB_TOKEN_EXCHANGE_SECRET:}
+            audiences:
+              - iboot-ai
+            scopes:
+              - ai:agent:use
+              - job:list
+              - job:log
+            token-minutes: ${IBOOT_SERVICE_TOKEN_MINUTES:5}
     # 个人访问令牌策略：有效期默认 30 天、上限 90 天，每用户最多 10 个活动令牌
     pat:
       default-days: ${IBOOT_AUTH_PAT_DEFAULT_DAYS:30}

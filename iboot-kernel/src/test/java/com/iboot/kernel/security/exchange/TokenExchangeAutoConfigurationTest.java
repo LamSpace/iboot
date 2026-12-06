@@ -48,9 +48,14 @@ class TokenExchangeAutoConfigurationTest {
     void disabledByDefault() {
         runner.run(context -> {
             assertThat(context).hasSingleBean(TokenExchangeClient.class);
+            assertThat(context).hasSingleBean(ServiceTokenClient.class);
             TokenExchangeClient client = context.getBean(TokenExchangeClient.class);
             assertThatThrownBy(() -> client.exchange("subject", "iboot-system", Set.of()))
                     .isInstanceOf(TokenExchangeException.class)
+                    .hasMessageContaining("未启用");
+            ServiceTokenClient serviceClient = context.getBean(ServiceTokenClient.class);
+            assertThatThrownBy(() -> serviceClient.token("iboot-ai", Set.of()))
+                    .isInstanceOf(ServiceTokenException.class)
                     .hasMessageContaining("未启用");
         });
     }
@@ -69,6 +74,9 @@ class TokenExchangeAutoConfigurationTest {
                     assertThat(context).hasSingleBean(TokenExchangeClient.class);
                     assertThat(context.getBean(TokenExchangeClient.class))
                             .isInstanceOf(RestTokenExchangeClient.class);
+                    assertThat(context).hasSingleBean(ServiceTokenClient.class);
+                    assertThat(context.getBean(ServiceTokenClient.class))
+                            .isInstanceOf(RestServiceTokenClient.class);
                     assertThat(context.getBean(TokenExchangeProperties.class).isEnabled()).isTrue();
                 });
     }

@@ -71,7 +71,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -205,7 +207,9 @@ public class AuthorizationServerConfig {
      * 注册 OAuth2 客户端。
      *
      * <p>门户与开发者 CLI 是公共客户端，强制 PKCE、不签发客户端密钥；令牌交换调用方是机密
-     * 客户端，只登记 {@code token-exchange} 授权类型，密钥为空时不登记，使交换失败关闭。
+     * 客户端，登记 {@code token-exchange} 授权类型；服务主体客户端额外登记
+     * {@code client_credentials} 与受限 scope。密钥为空时不登记，使交换或服务令牌获取
+     * 失败关闭。同一客户端同时出现在两组配置时，两种授权类型合并到同一登记项。
      *
      * @param properties 授权服务器配置
      * @param passwordEncoder 客户端密钥编码器
@@ -224,21 +228,58 @@ public class AuthorizationServerConfig {
         List<RegisteredClient> clients = new ArrayList<>();
         clients.add(portal);
         clients.add(cli);
+
+        Map<String, RegisteredClient.Builder> confidentialClients = new LinkedHashMap<>();
         properties.getTokenExchange().getClients().forEach((clientId, config) -> {
             if (StringUtils.isBlank(config.getSecret())) {
                 log.warn("令牌交换客户端 {} 未配置密钥，跳过登记", clientId);
                 return;
             }
-            clients.add(RegisteredClient.withId(clientId)
-                    .clientId(clientId)
-                    .clientName(clientId)
-                    .clientSecret(passwordEncoder.encode(config.getSecret()))
-                    .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
-                    .authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE)
-                    .build());
+            confidentialClients.put(clientId, confidentialClientBuilder(clientId, config.getSecret(),
+                    passwordEncoder).authorizationGrantType(AuthorizationGrantType.TOKEN_EXCHANGE));
             log.info("已登记令牌交换客户端 {}，允许受众 {}", clientId, config.getAudiences());
         });
+        properties.getTokenExchange().getServiceClients().forEach((clientId, config) -> {
+            String secret = config.getSecret();
+            if (StringUtils.isBlank(secret)) {
+                AuthServerProperties.ExchangeClient exchangeClient =
+                        properties.getTokenExchange().getClients().get(clientId);
+                secret = exchangeClient == null ? null : exchangeClient.getSecret();
+            }
+            if (StringUtils.isBlank(secret)) {
+                log.warn("服务主体客户端 {} 未配置密钥，跳过登记", clientId);
+                return;
+            }
+            String effectiveSecret = secret;
+            RegisteredClient.Builder builder = confidentialClients.computeIfAbsent(clientId,
+                    id -> confidentialClientBuilder(id, effectiveSecret, passwordEncoder));
+            builder.authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS);
+            config.getScopes().forEach(builder::scope);
+            builder.tokenSettings(TokenSettings.builder()
+                    .accessTokenTimeToLive(Duration.ofMinutes(Math.max(1L, config.getTokenMinutes())))
+                    .build());
+            log.info("已登记服务主体客户端 {}，允许受众 {}，scope {}",
+                    clientId, config.getAudiences(), config.getScopes());
+        });
+        confidentialClients.values().forEach(builder -> clients.add(builder.build()));
         return new InMemoryRegisteredClientRepository(clients);
+    }
+
+    /**
+     * 构造使用客户端密钥认证的机密客户端。
+     *
+     * @param clientId 客户端标识
+     * @param secret 客户端密钥
+     * @param passwordEncoder 密钥编码器
+     * @return 客户端构造器
+     */
+    private RegisteredClient.Builder confidentialClientBuilder(String clientId, String secret,
+                                                               PasswordEncoder passwordEncoder) {
+        return RegisteredClient.withId(clientId)
+                .clientId(clientId)
+                .clientName(clientId)
+                .clientSecret(passwordEncoder.encode(secret))
+                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC);
     }
 
     private RegisteredClient.Builder publicClientBuilder(String clientId, String clientName,

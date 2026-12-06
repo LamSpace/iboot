@@ -111,6 +111,36 @@ public class Constants {
     public static final String ACT = "act";
 
     /**
+     * 令牌类型声明键。
+     */
+    public static final String TOKEN_TYPE = "typ";
+
+    /**
+     * 服务令牌类型值。
+     */
+    public static final String SERVICE_TOKEN_TYPE = "service";
+
+    /**
+     * 安全上下文中的主体类型键。
+     */
+    public static final String PRINCIPAL_TYPE = "principalType";
+
+    /**
+     * 服务主体类型值。
+     */
+    public static final String PRINCIPAL_TYPE_SERVICE = "service";
+
+    /**
+     * 服务令牌中的客户端标识声明键。
+     */
+    public static final String CLIENT_ID = "client_id";
+
+    /**
+     * 系统保留用户 ID，仅用于服务主体占位。
+     */
+    public static final Long SYSTEM_USER_ID = 0L;
+
+    /**
      * 安全上下文中的角色集合键。
      */
     public static final String ROLES = "roles";

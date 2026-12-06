@@ -44,7 +44,8 @@ import java.lang.reflect.Method;
  * 数据权限拦截器。
  *
  * <p>拦截 MyBatis 查询，根据当前用户所有角色的数据范围向 SQL 追加部门或用户过滤条件；
- * 角色范围按数值优先级合并，计算结果按用户缓存。
+ * 角色范围按数值优先级合并，计算结果按用户缓存。服务主体读取内部只读数据时不套用用户范围，
+ * 但仍受调用方服务授权、受众与端点权限约束。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -174,6 +175,12 @@ public class DataScopeInterceptor implements Interceptor {
         // 检查方法是否有@DataScope 注解
         DataScope dataScope = getAnnotationFromMappedStatement(ms, DataScope.class);
         if (dataScope == null) {
+            return invocation.proceed();
+        }
+        if (SecurityUtils.isServicePrincipal()) {
+            // 服务主体只能通过内部只读端点访问；提供方已校验服务授权、受众与 scope，
+            // 不能再套用用户数据范围，否则 userId=0 会因查不到用户范围而失败关闭。
+            log.debug("服务主体读取内部数据，跳过用户数据权限过滤");
             return invocation.proceed();
         }
         Long currentUserId;

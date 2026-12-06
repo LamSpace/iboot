@@ -82,6 +82,8 @@ class AgentTriggerRepositoryTest {
         assertThat(indexExists("ai_agent_trigger_run", "idx_trigger_source")).isTrue();
         assertThat(columnExists("ai_agent_trigger_run", "result_text")).isTrue();
         assertThat(columnExists("ai_agent_trigger_run", "run_id")).isTrue();
+        assertThat(columnExists("ai_agent_trigger_run", "principal_type")).isTrue();
+        assertThat(columnExists("ai_agent_trigger_run", "principal_id")).isTrue();
     }
 
     @Test
@@ -95,6 +97,8 @@ class AgentTriggerRepositoryTest {
         assertThat(loaded.sourceRef()).isEqualTo("42");
         assertThat(loaded.agentId()).isEqualTo(1L);
         assertThat(loaded.userId()).isEqualTo(USER_ID);
+        assertThat(loaded.principalType()).isEqualTo("user");
+        assertThat(loaded.principalId()).isEqualTo(String.valueOf(USER_ID));
         assertThat(loaded.status()).isEqualTo(AgentTriggerStatus.RECEIVED);
         assertThat(loaded.runId()).isNull();
         assertThat(loaded.createTime()).isNotNull();
@@ -131,9 +135,20 @@ class AgentTriggerRepositoryTest {
         assertThat(repository.findBySourceRef("workflow", "42", 8L)).isEmpty();
     }
 
+    @Test
+    void findsServiceRecordsOnlyWhenIncluded() {
+        repository.insert(new AgentTriggerRecord(null, "job:failed:42:99", "job", "JOB_FAILED", "42",
+                1L, 0L, "service", "iboot-job", null, AgentTriggerStatus.RECEIVED,
+                null, null, null, null));
+
+        assertThat(repository.findBySourceRef("job", "42", USER_ID, true)).hasSize(1);
+        assertThat(repository.findBySourceRef("job", "42", USER_ID, false)).isEmpty();
+    }
+
     private AgentTriggerRecord record(String eventId) {
         return new AgentTriggerRecord(null, eventId, "workflow", "APPROVAL_APPROVED", "42", 1L,
-                USER_ID, null, AgentTriggerStatus.RECEIVED, null, null, null, null);
+                USER_ID, "user", String.valueOf(USER_ID), null, AgentTriggerStatus.RECEIVED,
+                null, null, null, null);
     }
 
     private void migrateWithRetry(DriverManagerDataSource dataSource) {

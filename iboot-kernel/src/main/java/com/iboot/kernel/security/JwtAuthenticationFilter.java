@@ -48,10 +48,12 @@ import java.util.concurrent.TimeUnit;
  * <p>从请求头 {@code Authorization} 解析 Bearer 令牌，校验通过后将认证信息写入
  * 安全上下文；白名单路径直接放行，未携带或校验失败时交给后续过滤器处理。
  *
- * <p>支持三种令牌：自包含令牌用认证服务公钥验签、声明直接建模，共享存储中的
+ * <p>支持四种令牌：自包含用户令牌用认证服务公钥验签、声明直接建模，共享存储中的
  * {@code login_tokens:<jti>} 只用于判断会话是否被撤销并做滑动续期；个人访问令牌
  * 使用独立的 {@code pat_tokens:<jti>} 判定有效性，固定有效期、不滑动、不写在线映射；
- * 旧的对称签名令牌仍按「令牌原文即会话键」的方式读取，直到双栈窗口关闭。
+ * 服务令牌按 {@code typ=service} 识别，跳过会话/PAT 查找，只校验签名、受众与短有效期，
+ * 且不得访问用户面向的 {@code /api/**}；旧的对称签名令牌仍按「令牌原文即会话键」的方式
+ * 读取，直到双栈窗口关闭。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -118,7 +120,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 JwtTokenVerifier.VerifiedToken verified = tokenVerifier.verify(token);
                 if (verified != null) {
-                    if (isDerived(verified.claims()) && isExpired(verified.claims())) {
+                    if (!verified.legacy() && isServiceToken(verified.claims())) {
+                        if (isUserApi(requestURI)) {
+                            writeUnauthorized(response, 401, "服务令牌不能访问用户接口");
+                            return;
+                        }
+                        authenticateService(verified.claims());
+                    } else if (isDerived(verified.claims()) && isExpired(verified.claims())) {
                         // 派生令牌的短有效期独立生效：来源会话仍有效也不能延长它
                         log.debug("派生令牌已过期：jti={}", verified.claims().getId());
                     } else if (isPat(verified.claims())) {
@@ -217,6 +225,52 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             permissions = permissions.stream().filter(scopes::contains).toList();
         }
         applyAuthentication(buildPrincipal(claims, userId), permissions);
+    }
+
+    /**
+     * 按服务令牌的规则建立认证上下文。
+     *
+     * <p>服务令牌不查会话或 PAT 撤销记录，只校验自身有效期、客户端标识与权限声明；
+     * 主体类型固定为 {@code service}，用户 ID 使用系统保留值 {@code 0}。
+     *
+     * @param claims 令牌声明
+     */
+    private void authenticateService(Claims claims) {
+        if (isExpired(claims)) {
+            return;
+        }
+        String clientId = claims.get(Constants.CLIENT_ID, String.class);
+        if (StringUtils.isBlank(clientId) || claims.getAudience() == null
+                || claims.getAudience().isEmpty()) {
+            return;
+        }
+        List<String> permissions = claimList(claims.get(Constants.PERMISSIONS));
+        Map<String, Object> principal = buildPrincipal(claims, Constants.SYSTEM_USER_ID);
+        principal.put(Constants.PRINCIPAL_TYPE, Constants.PRINCIPAL_TYPE_SERVICE);
+        principal.put(Constants.CLIENT_ID, clientId);
+        principal.put(USERNAME_CLAIM, clientId);
+        principal.put(Constants.TOKEN_TYPE, Constants.SERVICE_TOKEN_TYPE);
+        applyAuthentication(principal, permissions);
+    }
+
+    /**
+     * 判断令牌是否为服务令牌。
+     *
+     * @param claims 令牌声明
+     * @return 声明 {@code typ=service} 时返回 {@code true}
+     */
+    private boolean isServiceToken(Claims claims) {
+        return Constants.SERVICE_TOKEN_TYPE.equals(claims.get(Constants.TOKEN_TYPE, String.class));
+    }
+
+    /**
+     * 判断请求是否属于用户面向的接口。
+     *
+     * @param requestURI 请求路径
+     * @return 属于 {@code /api/**} 时返回 {@code true}
+     */
+    private boolean isUserApi(String requestURI) {
+        return requestURI != null && (requestURI.equals("/api") || requestURI.startsWith("/api/"));
     }
 
     /**
