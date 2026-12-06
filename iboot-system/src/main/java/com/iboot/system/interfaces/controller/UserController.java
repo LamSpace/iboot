@@ -77,6 +77,8 @@ public class UserController {
 
     private final UserApplicationService userApplicationService;
 
+    private final UserQueryApplicationService userQueryApplicationService;
+
     private final ConfigApplicationService configApplicationService;
 
     private final DeptApplicationService deptApplicationService;
@@ -87,11 +89,13 @@ public class UserController {
 
     @SuppressWarnings("all")
     public UserController(final UserMapper userMapper, final UserApplicationService userApplicationService,
+                          final UserQueryApplicationService userQueryApplicationService,
                           final ConfigApplicationService configApplicationService,
                           final DeptApplicationService deptApplicationService, final PostApplicationService postApplicationService,
                           final RoleApplicationService roleApplicationService) {
         this.userMapper = userMapper;
         this.userApplicationService = userApplicationService;
+        this.userQueryApplicationService = userQueryApplicationService;
         this.configApplicationService = configApplicationService;
         this.deptApplicationService = deptApplicationService;
         this.postApplicationService = postApplicationService;
@@ -119,18 +123,7 @@ public class UserController {
                                                  @RequestParam(required = false) String username,
                                                  @RequestParam(required = false) String phone,
                                                  @RequestParam(required = false) Integer status) {
-        List<User> users;
-        long total;
-        if (username != null || phone != null || status != null) {
-            users = userApplicationService.getUserPageByCondition(username, phone, status, pageNum, pageSize);
-            total = userApplicationService.countUsersByCondition(username, phone, status);
-        } else {
-            users = userApplicationService.getUserPage(pageNum, pageSize);
-            total = userApplicationService.countUsers();
-        }
-        List<UserResponse> userResponses = userMapper.toResponseList(users);
-        PageResult<UserResponse> pageResult = new PageResult<>(userResponses, total, pageNum, pageSize);
-        return Result.success(pageResult);
+        return Result.success(userQueryApplicationService.page(pageNum, pageSize, username, phone, status));
     }
 
     /**

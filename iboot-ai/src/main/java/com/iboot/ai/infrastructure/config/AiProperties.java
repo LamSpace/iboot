@@ -214,6 +214,11 @@ public class AiProperties {
         private String monitorBaseUrl = "http://iboot-monitor";
 
         /**
+         * 下游审批服务基地址，审批工具经此地址代理调用。
+         */
+        private String workflowBaseUrl = "http://iboot-workflow";
+
+        /**
          * 单次运行的最大模型调用步数。
          */
         private int maxSteps = 6;
@@ -283,6 +288,24 @@ public class AiProperties {
          */
         public void setMonitorBaseUrl(String monitorBaseUrl) {
             this.monitorBaseUrl = monitorBaseUrl;
+        }
+
+        /**
+         * 返回下游审批服务基地址。
+         *
+         * @return 审批服务基地址
+         */
+        public String getWorkflowBaseUrl() {
+            return workflowBaseUrl;
+        }
+
+        /**
+         * 设置下游审批服务基地址。
+         *
+         * @param workflowBaseUrl 审批服务基地址
+         */
+        public void setWorkflowBaseUrl(String workflowBaseUrl) {
+            this.workflowBaseUrl = workflowBaseUrl;
         }
 
         public int getMaxSteps() {

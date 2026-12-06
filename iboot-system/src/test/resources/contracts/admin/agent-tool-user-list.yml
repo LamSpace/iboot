@@ -1,0 +1,33 @@
+name: 智能体查询用户列表
+description: AI 用户工具通过内部端点查询 system 用户列表，响应不套 CloudEvents 信封
+request:
+  method: GET
+  url: /internal/agent-tools/system/users
+  queryParameters:
+    pageNum: 1
+    pageSize: 200
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    code: 200
+    data:
+      total: 1
+      pageNum: 1
+      pageSize: 200
+      data:
+        - id: 10
+          username: alice
+          nickname: 爱丽丝
+          deptId: 2
+          status: 1
+          roleIds:
+            - 5
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

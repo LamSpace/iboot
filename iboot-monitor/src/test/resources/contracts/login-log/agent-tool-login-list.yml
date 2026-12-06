@@ -1,0 +1,31 @@
+name: 智能体查询登录日志
+description: AI 登录日志工具通过内部端点查询 monitor，响应不套 CloudEvents 信封
+request:
+  method: GET
+  url: /internal/agent-tools/monitor/login-logs
+  queryParameters:
+    pageNum: 1
+    pageSize: 10
+  headers:
+    Authorization: Bearer test-token
+    Accept-Version: "1"
+response:
+  status: 200
+  headers:
+    Content-Type: application/json;charset=UTF-8
+  body:
+    code: 200
+    data:
+      total: 1
+      pageNum: 1
+      pageSize: 10
+      data:
+        - id: 1
+          username: admin
+          ipAddress: 127.0.0.1
+          status: 1
+          msg: 登录成功
+  matchers:
+    headers:
+      - key: Content-Type
+        regex: application/json.*

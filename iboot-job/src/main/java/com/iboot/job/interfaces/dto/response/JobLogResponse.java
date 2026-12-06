@@ -16,6 +16,7 @@
 
 package com.iboot.job.interfaces.dto.response;
 
+import com.iboot.job.domain.job.model.JobLog;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
@@ -357,6 +358,29 @@ public class JobLogResponse {
                 + this.getJobMessage() + ", status=" + this.getStatus() + ", exceptionInfo=" + this.getExceptionInfo()
                 + ", startTime=" + this.getStartTime() + ", endTime=" + this.getEndTime() + ", costTime="
                 + this.getCostTime() + ", createTime=" + this.getCreateTime() + ")";
+    }
+
+    /**
+     * 由领域模型构造响应 DTO。
+     *
+     * @param log 任务日志领域模型
+     * @return 任务日志响应
+     */
+    public static JobLogResponse from(final JobLog log) {
+        return builder()
+                .id(log.getId())
+                .jobId(log.getJobId())
+                .jobName(log.getJobName())
+                .jobGroup(log.getJobGroup())
+                .invokeTarget(log.getInvokeTarget())
+                .jobMessage(log.getJobMessage())
+                .status(log.getStatus())
+                .exceptionInfo(log.getExceptionInfo())
+                .startTime(log.getStartTime())
+                .endTime(log.getEndTime())
+                .costTime(log.getCostTime())
+                .createTime(log.getCreateTime())
+                .build();
     }
 
     @SuppressWarnings("all")

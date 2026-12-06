@@ -85,7 +85,7 @@ class TokenExchangeAuthenticationProviderTest {
         provider = new TokenExchangeAuthenticationProvider(subjectResolver, jwtEncoder,
                 properties(), meterRegistry);
         TokenExchangeSubject subject = new TokenExchangeSubject(claims(null), false,
-                Set.of("user:list", "job:list"));
+                Set.of("user:list", "job:list", "approval:approve"));
         when(subjectResolver.resolve(SUBJECT_TOKEN)).thenReturn(subject);
     }
 
@@ -118,6 +118,28 @@ class TokenExchangeAuthenticationProviderTest {
         assertThat(meterRegistry.get("iboot.token.exchange")
                 .tag("caller", "iboot-ai").tag("result", "success").counter().count())
                 .isEqualTo(1.0);
+    }
+
+    /**
+     * 审批服务受众在允许列表内时可以签发。
+     */
+    @Test
+    @DisplayName("允许为审批服务签发派生令牌")
+    void issuesTokenForWorkflowAudience() {
+        OAuth2TokenExchangeAuthenticationToken request = request(Set.of("iboot-workflow"),
+                Set.of("approval:approve"), ACCESS_TOKEN_TYPE,
+                AuthorizationGrantType.TOKEN_EXCHANGE);
+
+        OAuth2AccessTokenAuthenticationToken result =
+                (OAuth2AccessTokenAuthenticationToken) provider.authenticate(request);
+
+        assertThat(result.getAccessToken().getTokenValue()).isEqualTo("derived-token");
+        ArgumentCaptor<JwtEncoderParameters> captor = ArgumentCaptor.forClass(JwtEncoderParameters.class);
+        org.mockito.Mockito.verify(jwtEncoder).encode(captor.capture());
+        JwtClaimsSet claims = captor.getValue().getClaims();
+        assertThat(claims.getAudience()).containsExactly("iboot-workflow");
+        assertThat((Object) claims.getClaim(Constants.PERMISSIONS))
+                .isEqualTo(List.of("approval:approve"));
     }
 
     /**
@@ -292,7 +314,7 @@ class TokenExchangeAuthenticationProviderTest {
         AuthServerProperties properties = new AuthServerProperties();
         AuthServerProperties.ExchangeClient client = new AuthServerProperties.ExchangeClient();
         client.setSecret("secret");
-        client.setAudiences(List.of("iboot-system"));
+        client.setAudiences(List.of("iboot-system", "iboot-workflow"));
         properties.getTokenExchange().getClients().put("iboot-ai", client);
         return properties;
     }

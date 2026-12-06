@@ -119,6 +119,8 @@ iboot:
       auth-base-url: ${IBOOT_TOKEN_EXCHANGE_AUTH_BASE_URL:https://iboot-auth}
     service-authorization:
       extra-rules:
+        - paths: ["/internal/agent-tools/**"]
+          callers: ["iboot-ai"]
         - paths: ["/druid/**"]
           callers: ["iboot-gateway"]
         - paths: ["/api/**"]

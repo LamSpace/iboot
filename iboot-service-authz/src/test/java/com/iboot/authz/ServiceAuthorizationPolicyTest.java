@@ -79,6 +79,21 @@ class ServiceAuthorizationPolicyTest {
         assertThat(policy.isDenied("/api/file/list", "iboot-gateway")).isFalse();
     }
 
+    @Test
+    void agentToolEndpointsOnlyAllowAiService() {
+        ServiceAuthorizationProperties properties = new ServiceAuthorizationProperties();
+        properties.setExtraRules(List.of(
+                rule(List.of("/internal/agent-tools/**"), List.of("iboot-ai"))));
+        properties.setRules(List.of(rule(List.of("/api/**"), List.of("iboot-gateway"))));
+
+        ServiceAuthorizationPolicy policy = new ServiceAuthorizationPolicy(properties);
+
+        assertThat(policy.isDenied("/internal/agent-tools/approval/todo", "iboot-ai")).isFalse();
+        assertThat(policy.isDenied("/internal/agent-tools/approval/todo", "iboot-workflow")).isTrue();
+        assertThat(policy.isDenied("/internal/agent-tools/approval/todo", "iboot-gateway")).isTrue();
+        assertThat(policy.isDenied("/internal/agent-tools/approval/todo", null)).isTrue();
+    }
+
     private static ServiceAuthorizationRule rule(final List<String> paths, final List<String> callers) {
         ServiceAuthorizationRule rule = new ServiceAuthorizationRule();
         rule.setPaths(paths);

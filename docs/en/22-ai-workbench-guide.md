@@ -410,10 +410,13 @@ After menu authorization you must **log in again** for session permissions to re
 
 | Tool | Downstream API | Permission | Type |
 |---|---|---|---|
-| `query_users` | `GET /api/user/list` | `user:list` | Read-only |
-| `query_login_logs` | `GET /api/log/login/list` | `loginlog:list` | Read-only |
-| `query_backup_summary` | `GET /api/monitor/backup/summary` (scheduling service) | `backup:record:list` | Read-only |
-| `trigger_backup` | `POST /api/monitor/backup/records` (scheduling service) | `backup:record:create` | Writable (requires confirmation) |
+| `query_users` | `GET /internal/agent-tools/system/users` | `user:list` | Read-only |
+| `query_login_logs` | `GET /internal/agent-tools/monitor/login-logs` | `loginlog:list` | Read-only |
+| `query_backup_summary` | `GET /internal/agent-tools/job/backups/summary` (scheduling service) | `backup:record:list` | Read-only |
+| `trigger_backup` | `POST /internal/agent-tools/job/backups` (scheduling service) | `backup:record:create` | Writable (requires confirmation) |
+
+Approval and job tools are covered in §17; they also use `/internal/agent-tools/**` and are not
+exposed as gateway routes.
 
 Constraints:
 
@@ -428,8 +431,9 @@ do **not** go back through the gateway:
 
 | Tool domain | Client | Target service name |
 |---|---|---|
-| Users, login logs | `AdminApiClient` | `iboot-system` |
-| Backup summary, trigger backup | `JobApiClient` | `iboot-job` |
+| Users, login logs | `AdminApiClient` | `iboot-system` / `iboot-monitor` |
+| Backup summary, trigger backup, job list/logs/run | `JobApiClient` | `iboot-job` |
+| Approval todo/detail/approve/reject | `WorkflowApiClient` | `iboot-workflow` |
 
 Why not through the gateway: the gateway's job is "how external traffic enters"; if tool calls went
 through it, changing one route would silently change the tool target, and internal calls would be counted
@@ -944,3 +948,66 @@ curl -s -X POST https://localhost/api/ai/agent/graphs/runs/1/confirm -H "Authori
 | `POST /api/ai/agent/graphs/{name}/runs` | Start a run and return 202 |
 | `GET /api/ai/agent/graphs/runs/{runId}` | Query a run |
 | `POST /api/ai/agent/graphs/runs/{runId}/confirm` | Approve or reject |
+
+## 17. Cross-Service Agent Tools (A4a)
+
+A4a connects approval and job capabilities to agents. Tool calls no longer use public `/api/**`
+endpoints; each owning service exposes a cluster-internal endpoint and `iboot-ai` calls it with a
+derived token for the caller. Identity, permissions and data scope are still enforced by the owner.
+
+### 17.1 Tools
+
+| Tool | Type | Permission | Downstream |
+|---|---|---|---|
+| `query_approval_todo` | Read-only | `approval:approve` | workflow |
+| `query_approval_detail` | Read-only | `approval:approve` | workflow |
+| `approve_leave` | Write, confirmation | `approval:approve` | workflow |
+| `reject_leave` | Write, confirmation | `approval:approve` | workflow |
+| `query_jobs` | Read-only | `job:list` | job |
+| `query_job_logs` | Read-only | `job:log` | job |
+| `run_job` | Write, confirmation | `job:run` | job |
+
+The existing user, login-log, backup-summary and trigger-backup tools keep their names and
+permissions; only their downstream paths move to the internal endpoints.
+
+### 17.2 Internal Endpoints and Authorization
+
+| Endpoint | Description |
+|---|---|
+| `GET /internal/agent-tools/approval/todo` | Current user's todo list |
+| `GET /internal/agent-tools/approval/{id}` | Application detail and history |
+| `POST /internal/agent-tools/approval/{id}/approve` | Approve |
+| `POST /internal/agent-tools/approval/{id}/reject` | Reject |
+| `GET /internal/agent-tools/job/list` | Job list |
+| `GET /internal/agent-tools/job/{id}/logs` | Job execution logs |
+| `POST /internal/agent-tools/job/{id}/run` | Run a job now |
+| `GET /internal/agent-tools/job/backups/summary` | Backup summary |
+| `POST /internal/agent-tools/job/backups` | Trigger a backup |
+
+- The endpoints are not under `/api/**`, are not routed by the gateway and are not in the shared
+  secret whitelist.
+- JWT authentication and the owner's `@PreAuthorize` remain in force. AI exchanges the user token
+  for a derived token with `aud=iboot-workflow` or `aud=iboot-job` and the user's actual scopes.
+- When service authorization is enabled, only the `iboot-ai` certificate may call these paths;
+  other services and anonymous requests receive 403 (fail closed).
+- Write tools still stop at AI confirmation and execute once with the recorded arguments; the
+  owner's write endpoint independently enforces permissions.
+
+### 17.3 Configure an Agent
+
+Add the new tools to the agent allow-list; no new permission code or menu is needed:
+
+```bash
+curl -s -X PUT https://localhost/api/ai/agent/agents/1 \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"Approval Assistant","description":"Handles leave approvals","systemPrompt":"You assist with leave approvals.","toolAllowlist":["query_approval_todo","query_approval_detail","approve_leave","reject_leave"],"enabled":true}'
+```
+
+### 17.4 Boundaries
+
+- A4b (approval/job calling agents) is out of scope; a scheduled job without a user token cannot
+  invoke an agent.
+- No MCP endpoint, permission code, database table or frontend page is added.
+- Local development may leave service authorization off; JWT and the absence of a gateway route
+  still apply. Full-stack and production should enable mTLS and service authorization.
+- Keep these endpoints restricted to `iboot-ai`; do not add them to gateway routes or public API docs.

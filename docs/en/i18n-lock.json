@@ -58,8 +58,8 @@
     {
       "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "9b26da054ef79e5c5fb09e2de5d2f70bbe1782fd00e14aa3c2e8cad1fd5af3ab",
-      "enSha256": "1a66420ee2b73f3888768ae3c28eafab2de8f36f82052c62842ba0decb87df68"
+      "sourceSha256": "f6598d009c8cb45d0e06434354a0ef06b2bb7c21fd1991337251962c369e9461",
+      "enSha256": "87499f1d36a5e52986f79a49e0a8ccc9a93d61f21c4a229276edbb06f338b043"
     },
     {
       "source": "docs/zh/08-部署指南.md",
@@ -118,8 +118,8 @@
     {
       "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "31b850de6f0408c97549754863bfa5b284ebfea7fec296793affd583b2591170",
-      "enSha256": "8ee456931c8bba302a20c7989b1d49c2f502033c30f2a73fb7563498e1ff278e"
+      "sourceSha256": "84ce767531d277efd7806bbad5e9e7aafe870091f9713c43a75b81ea60e35df8",
+      "enSha256": "af9bfe63c9cdf34410f2575d5275c642acec896289dbbb9f043f433d0fe5bee2"
     },
     {
       "source": "docs/zh/20-多渠道通知操作指南.md",
@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "ff65d87ce9bfa7a09cb5a556d8e5ae7c571028f8cb5dfc26fa53b78d8e7e500b",
-      "enSha256": "da420185e3d78806501e7b696ad55d4efa662d1c631288f677d2c2813a646246"
+      "sourceSha256": "bb4238c687bfa58a157cb436bcb61be74a91874e632f01ad07b392557bcf29e4",
+      "enSha256": "59c1200cad54d4c206852334517383b31a2d0d48197835db5d3d2c6e237b9a7b"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",
@@ -256,8 +256,8 @@
     {
       "source": "docs/zh/30-微服务边界复盘.md",
       "en": "docs/en/30-service-boundary-review.md",
-      "sourceSha256": "d41058cfb67ffac96088c3a8f6427553d2d0a1a1ac0d9a84d356f789fdd7259c",
-      "enSha256": "e4449a938d382814d68550a9c1ae36f0bb0c90cc8af7d1dbdee9ce6446f57691"
+      "sourceSha256": "c7be3e9a1b58526e70dbc6dd8eb989306b68ba5434f5cd3103f6402ca6a3f51f",
+      "enSha256": "0fa677688f2836b77d1d8bc137ae2bcd9e996bed0534a5d821d06727bd8160c2"
     },
     {
       "source": "docs/zh/31-SLO 燃烧率告警与 Runbook.md",

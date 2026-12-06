@@ -19,10 +19,13 @@ package com.iboot.monitor.interfaces.controller;
 import com.iboot.kernel.logging.OperateLog;
 import com.iboot.kernel.security.JwtSecurityConfig;
 import com.iboot.kernel.security.JwtTokenUtil;
+import com.iboot.kernel.web.PageResult;
 import com.iboot.monitor.application.service.LoginLogApplicationService;
+import com.iboot.monitor.application.service.LoginLogQueryApplicationService;
 import com.iboot.monitor.application.service.OperateLogApplicationService;
 import com.iboot.monitor.application.service.RunLogApplicationService;
 import com.iboot.monitor.domain.monitor.model.LoginLog;
+import com.iboot.monitor.interfaces.dto.response.LoginLogResponse;
 import com.iboot.monitor.infrastructure.config.ApiVersionConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +46,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -71,6 +75,9 @@ class LogControllerTest {
     private LoginLogApplicationService loginLogApplicationService;
 
     @MockitoBean
+    private LoginLogQueryApplicationService loginLogQueryApplicationService;
+
+    @MockitoBean
     private OperateLogApplicationService operateLogApplicationService;
 
     @MockitoBean
@@ -92,8 +99,8 @@ class LogControllerTest {
      */
     @Test
     void loginLogListReturnsPage() throws Exception {
-        when(loginLogApplicationService.getLoginLogPage(anyInt(), anyInt())).thenReturn(List.of(loginLog()));
-        when(loginLogApplicationService.countLoginLogs()).thenReturn(1L);
+        when(loginLogQueryApplicationService.page(anyInt(), anyInt(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageResult<>(List.of(LoginLogResponse.from(loginLog())), 1L, 1, 10));
 
         mockMvc.perform(get("/api/log/login/list")
                         .with(authentication(auth("loginlog:list")))

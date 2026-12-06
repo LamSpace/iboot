@@ -18,12 +18,16 @@ package com.iboot.monitor.contract;
 
 import com.iboot.kernel.security.JwtSecurityConfig;
 import com.iboot.kernel.security.JwtTokenUtil;
+import com.iboot.kernel.web.PageResult;
 import com.iboot.monitor.application.service.LoginLogApplicationService;
+import com.iboot.monitor.application.service.LoginLogQueryApplicationService;
 import com.iboot.monitor.application.service.OperateLogApplicationService;
 import com.iboot.monitor.application.service.RunLogApplicationService;
 import com.iboot.monitor.domain.monitor.model.LoginLog;
 import com.iboot.monitor.infrastructure.config.ApiVersionConfig;
+import com.iboot.monitor.interfaces.controller.InternalAgentToolLogController;
 import com.iboot.monitor.interfaces.controller.LogController;
+import com.iboot.monitor.interfaces.dto.response.LoginLogResponse;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +45,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
@@ -54,7 +59,7 @@ import static org.mockito.Mockito.when;
  * @author iBoot Team
  * @since 1.0.0
  */
-@WebMvcTest(controllers = LogController.class)
+@WebMvcTest(controllers = {LogController.class, InternalAgentToolLogController.class})
 @Import({ApiVersionConfig.class, MonitorContractBase.SecurityTestConfig.class})
 public abstract class MonitorContractBase {
 
@@ -63,6 +68,12 @@ public abstract class MonitorContractBase {
      */
     @MockitoBean
     protected LoginLogApplicationService loginLogApplicationService;
+
+    /**
+     * 登录日志查询服务，供智能体内部工具端点使用。
+     */
+    @MockitoBean
+    protected LoginLogQueryApplicationService loginLogQueryApplicationService;
 
     /**
      * 操作日志应用服务。
@@ -109,6 +120,8 @@ public abstract class MonitorContractBase {
         when(loginLogApplicationService.getLoginLogPage(anyInt(), anyInt()))
                 .thenReturn(List.of(loginLog()));
         when(loginLogApplicationService.countLoginLogs()).thenReturn(1L);
+        when(loginLogQueryApplicationService.page(anyInt(), anyInt(), any(), any(), any(), any(), any()))
+                .thenReturn(new PageResult<>(List.of(LoginLogResponse.from(loginLog())), 1L, 1, 10));
     }
 
     private LoginLog loginLog() {

@@ -17,6 +17,7 @@
 package com.iboot.job.interfaces.controller;
 
 import com.iboot.job.application.service.JobApplicationService;
+import com.iboot.job.application.service.JobQueryApplicationService;
 import com.iboot.kernel.logging.Log;
 import com.iboot.kernel.logging.BusinessTypeEnum;
 import com.iboot.kernel.web.BusinessException;
@@ -61,9 +62,13 @@ public class JobController {
 
     private final JobApplicationService jobApplicationService;
 
+    private final JobQueryApplicationService jobQueryApplicationService;
+
     @SuppressWarnings("all")
-    public JobController(final JobApplicationService jobApplicationService) {
+    public JobController(final JobApplicationService jobApplicationService,
+                         final JobQueryApplicationService jobQueryApplicationService) {
         this.jobApplicationService = jobApplicationService;
+        this.jobQueryApplicationService = jobQueryApplicationService;
     }
 
     // ==================== 任务管理接口 ====================
@@ -87,18 +92,7 @@ public class JobController {
                                                 @RequestParam(required = false) String jobName,
                                                 @RequestParam(required = false) String jobGroup,
                                                 @RequestParam(required = false) Integer status) {
-        List<Job> jobs;
-        long total;
-        if (jobName != null || jobGroup != null || status != null) {
-            jobs = jobApplicationService.getJobPageByCondition(jobName, jobGroup, status, pageNum, pageSize);
-            total = jobApplicationService.countJobsByCondition(jobName, jobGroup, status);
-        } else {
-            jobs = jobApplicationService.getJobPage(pageNum, pageSize);
-            total = jobApplicationService.countJobs();
-        }
-        List<JobResponse> responses = jobs.stream().map(this::convertJobToResponse).collect(Collectors.toList());
-        PageResult<JobResponse> pageResult = new PageResult<>(responses, total, pageNum, pageSize);
-        return Result.success(pageResult);
+        return Result.success(jobQueryApplicationService.page(pageNum, pageSize, jobName, jobGroup, status));
     }
 
     /**
@@ -267,20 +261,8 @@ public class JobController {
                                                       @RequestParam(required = false)
                                                       @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
                                                       LocalDateTime endTime) {
-        List<JobLog> logs;
-        long total;
-        if (jobId != null || jobName != null || jobGroup != null || status != null || beginTime != null
-                || endTime != null) {
-            logs = jobApplicationService.getJobLogPageByCondition(jobId, jobName, jobGroup, status, beginTime, endTime,
-                    pageNum, pageSize);
-            total = jobApplicationService.countJobLogsByCondition(jobId, jobName, jobGroup, status, beginTime, endTime);
-        } else {
-            logs = jobApplicationService.getJobLogPage(pageNum, pageSize);
-            total = jobApplicationService.countJobLogs();
-        }
-        List<JobLogResponse> responses = logs.stream().map(this::convertJobLogToResponse).collect(Collectors.toList());
-        PageResult<JobLogResponse> pageResult = new PageResult<>(responses, total, pageNum, pageSize);
-        return Result.success(pageResult);
+        return Result.success(jobQueryApplicationService.logPage(pageNum, pageSize, jobId, jobName, jobGroup, status,
+                beginTime, endTime));
     }
 
     /**

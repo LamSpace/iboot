@@ -288,6 +288,26 @@ public class LoginLogResponse {
                 + this.getLoginTime() + ")";
     }
 
+    /**
+     * 由领域模型构造响应 DTO。
+     *
+     * @param log 登录日志领域模型
+     * @return 登录日志响应
+     */
+    public static LoginLogResponse from(final com.iboot.monitor.domain.monitor.model.LoginLog log) {
+        return builder()
+                .id(log.getId())
+                .username(log.getUsername())
+                .ipAddress(log.getIpAddress())
+                .loginLocation(log.getLoginLocation())
+                .browser(log.getBrowser())
+                .os(log.getOs())
+                .status(log.getStatus())
+                .msg(log.getMessage())
+                .loginTime(log.getLoginTime())
+                .build();
+    }
+
     @SuppressWarnings("all")
     public static class LoginLogResponseBuilder {
 

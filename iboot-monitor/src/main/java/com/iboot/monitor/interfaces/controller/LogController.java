@@ -17,6 +17,7 @@
 package com.iboot.monitor.interfaces.controller;
 
 import com.iboot.monitor.application.service.LoginLogApplicationService;
+import com.iboot.monitor.application.service.LoginLogQueryApplicationService;
 import com.iboot.monitor.application.service.OperateLogApplicationService;
 import com.iboot.monitor.application.service.RunLogApplicationService;
 import com.iboot.kernel.logging.Log;
@@ -62,15 +63,19 @@ public class LogController {
 
     private final LoginLogApplicationService loginLogApplicationService;
 
+    private final LoginLogQueryApplicationService loginLogQueryApplicationService;
+
     private final OperateLogApplicationService operateLogApplicationService;
 
     private final RunLogApplicationService runLogApplicationService;
 
     @SuppressWarnings("all")
     public LogController(final LoginLogApplicationService loginLogApplicationService,
+                         final LoginLogQueryApplicationService loginLogQueryApplicationService,
                          final OperateLogApplicationService operateLogApplicationService,
                          final RunLogApplicationService runLogApplicationService) {
         this.loginLogApplicationService = loginLogApplicationService;
+        this.loginLogQueryApplicationService = loginLogQueryApplicationService;
         this.operateLogApplicationService = operateLogApplicationService;
         this.runLogApplicationService = runLogApplicationService;
     }
@@ -102,22 +107,8 @@ public class LogController {
                                                              @RequestParam(required = false)
                                                              @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
                                                              LocalDateTime endTime) {
-        List<LoginLog> logs;
-        long total;
-        if (username != null || ipAddress != null || status != null || beginTime != null || endTime != null) {
-            logs = loginLogApplicationService.getLoginLogPageByCondition(username, ipAddress, status, beginTime,
-                    endTime, pageNum, pageSize);
-            total = loginLogApplicationService.countLoginLogsByCondition(username, ipAddress, status, beginTime,
-                    endTime);
-        } else {
-            logs = loginLogApplicationService.getLoginLogPage(pageNum, pageSize);
-            total = loginLogApplicationService.countLoginLogs();
-        }
-        List<LoginLogResponse> responses = logs.stream()
-                .map(this::convertLoginLogToResponse)
-                .collect(Collectors.toList());
-        PageResult<LoginLogResponse> pageResult = new PageResult<>(responses, total, pageNum, pageSize);
-        return Result.success(pageResult);
+        return Result.success(loginLogQueryApplicationService.page(pageNum, pageSize, username, ipAddress, status,
+                beginTime, endTime));
     }
 
     /**
@@ -329,20 +320,6 @@ public class LogController {
     }
 
     // ==================== 转换方法 ====================
-    private LoginLogResponse convertLoginLogToResponse(LoginLog log) {
-        return LoginLogResponse.builder()
-                .id(log.getId())
-                .username(log.getUsername())
-                .ipAddress(log.getIpAddress())
-                .loginLocation(log.getLoginLocation())
-                .browser(log.getBrowser())
-                .os(log.getOs())
-                .status(log.getStatus())
-                .msg(log.getMessage())
-                .loginTime(log.getLoginTime())
-                .build();
-    }
-
     private OperateLogResponse convertOperateLogToResponse(OperateLog log) {
         return OperateLogResponse.builder()
                 .id(log.getId())

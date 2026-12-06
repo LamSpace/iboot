@@ -16,6 +16,8 @@
 
 package com.iboot.job.contract;
 
+import com.iboot.job.application.service.JobApplicationService;
+import com.iboot.job.application.service.JobQueryApplicationService;
 import com.iboot.job.application.service.backup.BackupApplicationService;
 import com.iboot.job.application.service.backup.BackupSummary;
 import com.iboot.job.application.service.backup.RestoreDrillService;
@@ -23,6 +25,7 @@ import com.iboot.job.domain.backup.model.BackupRecord;
 import com.iboot.job.domain.backup.model.BackupTriggerType;
 import com.iboot.job.infrastructure.config.ApiVersionConfig;
 import com.iboot.job.interfaces.controller.BackupController;
+import com.iboot.job.interfaces.controller.InternalAgentToolJobController;
 import com.iboot.kernel.security.JwtSecurityConfig;
 import com.iboot.kernel.security.JwtTokenUtil;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
@@ -58,7 +61,7 @@ import static org.mockito.Mockito.when;
  * @author iBoot Team
  * @since 1.0.0
  */
-@WebMvcTest(controllers = BackupController.class)
+@WebMvcTest(controllers = {BackupController.class, InternalAgentToolJobController.class})
 @Import({ApiVersionConfig.class, JobContractBase.SecurityTestConfig.class})
 public abstract class JobContractBase {
 
@@ -73,6 +76,18 @@ public abstract class JobContractBase {
      */
     @MockitoBean
     protected RestoreDrillService restoreDrillService;
+
+    /**
+     * 定时任务应用服务，供智能体内部工具端点使用。
+     */
+    @MockitoBean
+    protected JobApplicationService jobApplicationService;
+
+    /**
+     * 定时任务查询服务，供智能体内部工具端点使用。
+     */
+    @MockitoBean
+    protected JobQueryApplicationService jobQueryApplicationService;
 
     /**
      * JWT 工具。

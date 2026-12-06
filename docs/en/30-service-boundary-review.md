@@ -106,7 +106,7 @@ Chain A has no systemic distributed-monolith problem; shared-database reads and 
 
 ### 3.1 Current State
 
-Tool calls reach downstream services directly with the caller token; a full graph sync reads organization data with the caller token, then replaces the graph in one transaction.
+Tool calls reach downstream internal tool endpoints with a derived token for the caller; a full graph sync reads organization data with the caller token, then replaces the graph in one transaction.
 
 ```text
 [Portal] /api/ai/chat (SSE)
@@ -115,9 +115,10 @@ Tool calls reach downstream services directly with the caller token; a full grap
 ai ChatApplicationService -> Agent runtime
    |
    +-- AgentToolRegistry (allowlist)
-   |     +-- QueryUsersTool --------> AdminApiClient -> system /api/user/list
-   |     +-- QueryLoginLogsTool ----> AdminApiClient -> monitor /api/log/login/list
-   |     +-- QueryBackupSummaryTool / TriggerBackupTool -> JobApiClient -> job /api/monitor/backup/*
+   |     +-- QueryUsersTool --------> AdminApiClient -> system /internal/agent-tools/system/users
+   |     +-- QueryLoginLogsTool ----> AdminApiClient -> monitor /internal/agent-tools/monitor/login-logs
+   |     +-- QueryBackupSummaryTool / TriggerBackupTool -> JobApiClient -> job /internal/agent-tools/job/backups/*
+   |     +-- approval and job tools -> WorkflowApiClient / JobApiClient -> workflow, job /internal/agent-tools/*
    |     +-- QueryOrgGraphTool / QueryDeptPathTool -> GraphQueryService -> Neo4j
    |              scope <- PermissionScopeClient -> system /api/auth/scope (60s cache)
    |     +-- write tool: PendingAction -> user confirmation -> argument digest -> downstream
@@ -145,9 +146,10 @@ ai ChatApplicationService -> Agent runtime
 | Call | Style | Auth | Contract | Failure semantics |
 |---|---|---|---|---|
 | `ai → system` `GET /api/auth/scope` | Sync HTTP | Caller Bearer | SCC `auth/scope` | 401/403/503 fail-closed; 60-second local cache |
-| `ai → system` user/dept/menu/role lists and role detail | Sync HTTP | Caller Bearer | SCC `admin/*` | Downstream RBAC and data scope apply unchanged |
-| `ai → monitor` `GET /api/log/login/list` | Sync HTTP | Caller Bearer | SCC `login-log/list` | 401/403/503 fail-closed |
-| `ai → job` backup summary / trigger | Sync HTTP | Caller Bearer | SCC `backup/*` | Write tool requires confirmation |
+| `ai → system` `GET /internal/agent-tools/system/users` | Sync HTTP | Derived token (`aud=iboot-system`) | Internal tool contract | 401/403/503 fail-closed |
+| `ai → monitor` `GET /internal/agent-tools/monitor/login-logs` | Sync HTTP | Derived token (`aud=iboot-monitor`) | Internal tool contract | 401/403/503 fail-closed |
+| `ai → job` backup and job tools | Sync HTTP | Derived token (`aud=iboot-job`) | Internal tool contract | Write tool requires confirmation |
+| `ai → workflow` approval tools | Sync HTTP | Derived token (`aud=iboot-workflow`) | Internal tool contract | Write tool requires confirmation |
 | `ai → Neo4j` | Private graph store | Local driver | No cross-service contract | Graph unavailable → 503 |
 | `ai → LLM / Embedding` | External HTTP | Service credentials | External contract | Identifiable run failure |
 
@@ -163,7 +165,8 @@ ai ChatApplicationService -> Agent runtime
 
 **Accepted patterns, not changed here:**
 
-- Tool calls reach downstream services directly with the caller token and bypass the gateway: downstream enforces authorization and data scope, and a gateway route change cannot silently retarget a tool; [23](./23-microservice-foundation-guide.md) registers this policy.
+- Tool calls reach downstream internal endpoints with a derived caller token and bypass the gateway: downstream enforces authorization and data scope, and a gateway route change cannot silently retarget a tool; [23](./23-microservice-foundation-guide.md) registers this policy.
+- Tool endpoints are reachable only inside the cluster: they are not gateway routes, service authorization allows only the `iboot-ai` certificate, and owners keep JWT plus `@PreAuthorize`; the shared-secret whitelist no longer covers every `/internal/**` path.
 - Write-tool confirmation plus argument digest binding: fully implemented, not a boundary problem.
 - Graph query scope cache of 60 seconds: revocation may lag by up to 60 seconds, but the path fails closed; accepted for now.
 - Stale graph after manual sync: [22](./22-ai-workbench-guide.md) states that scheduled refresh is not implemented; a known non-goal.
