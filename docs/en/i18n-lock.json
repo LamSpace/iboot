@@ -118,8 +118,8 @@
     {
       "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "baf88090c7f1108ee388b2c290b36821c35263ff50c537bc2c1efeb6207984d3",
-      "enSha256": "a863d5a9aa1f1a5c240cccae06daa68d103f9c8ecd9259a3ffa7c2d9af152a86"
+      "sourceSha256": "d9fb670af099c06644fb22de3f2c8dd4b0db84f4a89be9b59b6e04a51720ac2b",
+      "enSha256": "e96ed44386f7c988cae3dbde157a77898a716b20b306f3c4dcaff5447b7d591a"
     },
     {
       "source": "docs/zh/20-多渠道通知操作指南.md",
@@ -268,8 +268,8 @@
     {
       "source": "docs/zh/32-日志敏感字段清理与凭据轮换.md",
       "en": "docs/en/32-log-sanitization-and-credential-rotation.md",
-      "sourceSha256": "97e8ce656a766d2aa8ca260545b6eb86d4e49437bcbeda6aa43e32d0c7afd8d9",
-      "enSha256": "7223cb91dbecd69049897b0b3d56ebe4b6a97818117e8788dc04d4b5cf8c4fdf"
+      "sourceSha256": "d34f383b878bce509fe77192fe09e571ec60a77ebf27021f21c5d4c1a79a87b3",
+      "enSha256": "55cfb6e3658325b56585ba3f3c78c34628a5072e89ffc15063cce8ee73ade68f"
     },
     {
       "source": "docs/zh/spike/sharding-boot4-report.md",

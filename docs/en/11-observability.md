@@ -953,7 +953,7 @@ Grafana queries traces with Tempo as the data source and correlates them with EL
 - **Logs → Trace**: the Elasticsearch data source's `dataLinks` links the `traceId` log field to Tempo; a traceId in the logs panel opens the corresponding trace directly.
 - **Alert → Trace**: the six SLO burn-rate alerts carry `trace_url`, opening the `iboot-trace-log` dashboard filtered by `application`. Prometheus alerts do not carry a concrete `traceId`, so the entry lands on trace search results and the operator selects a trace.
 - **Provisioning constraint**: internal Grafana variables in data-source files must be written as `$${...}` (for example `$${__span.traceId}`, `$${__value.raw}`); otherwise provisioning expands the single `$` as an environment variable.
-- **Regression**: `scripts/regress/trace-log.sh` checks the data-source links, dashboard and alert annotations, and uses one real request to verify that the same `traceId` appears in both Tempo and Elasticsearch.
+- **Regression**: `scripts/regress/trace-log.sh` checks the data-source links, dashboard and alert annotations, and uses one real request to verify that the same `traceId` appears in both Tempo and Elasticsearch; when `IBOOT_TRACING_ENABLED=false` it runs only the static checks and skips the runtime round-trip (the CI uses this mode).
 
 **Portal entry:** "Observability Platform → Tempo Tracing" (permission code `monitor:tempo`) embeds
 Grafana Explore in kiosk mode with the Tempo data source and `traceqlSearch` query type preselected. Tempo's
