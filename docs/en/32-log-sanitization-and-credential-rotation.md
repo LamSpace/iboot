@@ -70,6 +70,7 @@ bash scripts/regress/trace-log.sh
 
 - `log-hygiene.sh` must confirm new logs contain no registered context fields and `traceId` remains queryable.
 - `trace-log.sh` must confirm Tempo and Elasticsearch still round-trip on the same traceId.
+- With `IBOOT_TRACING_ENABLED=false`, both scripts run only the static checks; the runtime verification requires tracing enabled (the default).
 
 ## 7. Rollback and Caveats
 

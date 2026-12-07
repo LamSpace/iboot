@@ -8,6 +8,7 @@
 #   LOG_ES_URL                Elasticsearch 地址，默认 https://localhost:9200
 #   ES_GRAFANA_PASSWORD       ES 只读账号口令；缺省时从根目录 .env 读取
 #   LOG_WAIT_SECONDS          等待日志落库的秒数，默认 60
+#   IBOOT_TRACING_ENABLED     为 false 时只跑静态检查，跳过运行时检查（CI 默认）
 
 set -uo pipefail
 
@@ -86,6 +87,13 @@ if [ -f "$ROOT/scripts/log-sanitize.sh" ]; then
     reg_pass '历史清理脚本存在：scripts/log-sanitize.sh'
 else
     reg_fail '缺少历史清理脚本：scripts/log-sanitize.sh'
+fi
+
+# 运行时检查用 traceId 定位日志；关闭 tracing 时只校验静态配置。
+if [ "${IBOOT_TRACING_ENABLED:-true}" = "false" ]; then
+    reg_log '  [SKIP] IBOOT_TRACING_ENABLED=false，跳过运行时 traceId 与 context 字段检查'
+    reg_summary
+    exit 0
 fi
 
 # 2. 运行时：新日志保留 traceId，不出现登记 context 字段。

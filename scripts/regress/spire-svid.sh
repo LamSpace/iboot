@@ -32,12 +32,13 @@ else
     reg_fail "Workload API 未返回 X.509-SVID"
 fi
 
-if docker exec iboot-spire-server /opt/spire/bin/spire-server entry show \
-    -socketPath /run/spire/server/api.sock 2>/dev/null \
-    | grep -q 'spiffe://iboot.local/service/iboot-demo'; then
+entry_output="$(docker exec iboot-spire-server /opt/spire/bin/spire-server entry show \
+    -socketPath /run/spire/server/api.sock 2>&1 || true)"
+if grep -q 'spiffe://iboot.local/service/iboot-demo' <<<"$entry_output"; then
     reg_pass "SPIRE Server 已注册 demo 工作负载"
 else
     reg_fail "SPIRE Server 未找到 demo 注册条目"
+    printf '%s\n' "$entry_output" | sed -n '1,10p' | sed 's/^/    /'
 fi
 
 if docker exec iboot-spire-agent /opt/spire/bin/spire-agent healthcheck \

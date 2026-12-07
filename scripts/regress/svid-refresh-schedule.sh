@@ -99,20 +99,20 @@ reset_fake() {
 reg_log "== 调度内容 =="
 for arg in '--scheduler=cron' '--scheduler=systemd'; do
     out="$("$SCHED" --print "$arg" --target=host --threshold-days=5 --at=04:15)"
-    if printf '%s' "$out" | grep -q -- '--target=host' && printf '%s' "$out" | grep -q -- '--threshold-days=5'; then
+    if grep -q -- '--target=host' <<<"$out" && grep -q -- '--threshold-days=5' <<<"$out"; then
         reg_pass "$arg 输出包含目标与阈值"
     else
         reg_fail "$arg 输出缺少目标或阈值"
     fi
 done
 cron_print="$("$SCHED" --print --scheduler=cron --at=04:15)"
-if printf '%s\n' "$cron_print" | grep -q '^15 4 \* \* \*'; then
+if grep -q '^15 4 \* \* \*' <<<"$cron_print"; then
     reg_pass "cron 时间按 HH:MM 生成"
 else
     reg_fail "cron 时间生成不正确"
 fi
 systemd_print="$("$SCHED" --print --scheduler=systemd --at=04:15)"
-if printf '%s\n' "$systemd_print" | grep -q 'OnCalendar=.* 04:15:00'; then
+if grep -q 'OnCalendar=.* 04:15:00' <<<"$systemd_print"; then
     reg_pass "systemd OnCalendar 按 HH:MM 生成"
 else
     reg_fail "systemd OnCalendar 生成不正确"
@@ -144,7 +144,7 @@ else
     reg_fail "重复安装未更新目标"
 fi
 status_out="$("$SCHED" --status 2>/dev/null)" || true
-if printf '%s\n' "$status_out" | grep -q '^scheduler=cron'; then
+if grep -q '^scheduler=cron' <<<"$status_out"; then
     reg_pass "status 报告 cron"
 else
     reg_fail "status 未报告 cron"
@@ -177,7 +177,7 @@ else
     reg_fail "systemd 安装未调用预期命令"
 fi
 status_out="$("$SCHED" --status 2>/dev/null)" || true
-if printf '%s\n' "$status_out" | grep -q '^scheduler=systemd'; then
+if grep -q '^scheduler=systemd' <<<"$status_out"; then
     reg_pass "status 报告 systemd"
 else
     reg_fail "status 未报告 systemd"

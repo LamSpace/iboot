@@ -9,6 +9,7 @@
 #   TRACE_ES_URL              Elasticsearch 地址，默认 https://localhost:9200
 #   ES_GRAFANA_PASSWORD       ES 只读账号口令；缺省时从根目录 .env 读取
 #   TRACE_WAIT_SECONDS        等待日志/Trace 落库的秒数，默认 60
+#   IBOOT_TRACING_ENABLED     为 false 时只跑静态检查，跳过运行时往返（CI 默认）
 
 set -uo pipefail
 
@@ -114,6 +115,13 @@ except Exception as exc:
 PY
 )
 
+# 运行时往返依赖 tracing 与 Tempo/ES；关闭 tracing 时只校验静态配置。
+if [ "${IBOOT_TRACING_ENABLED:-true}" = "false" ]; then
+    reg_log '  [SKIP] IBOOT_TRACING_ENABLED=false，跳过运行时 traceId 往返检查'
+    reg_summary
+    exit 0
+fi
+
 # 2. 运行时：一次真实请求的 traceId 必须在 Tempo 与 ES 同时存在。
 headers="$(mktemp)"
 trap 'rm -f "$headers"' EXIT
@@ -140,7 +148,7 @@ waited=0
 while [ "$waited" -lt "$WAIT_SECONDS" ]; do
     if [ "$tempo_ok" -eq 0 ]; then
         body="$(curl -sS --max-time 5 --cacert "$CA" "$TEMPO/api/traces/$TRACE_ID" 2>/dev/null || true)"
-        if printf '%s' "$body" | grep -q '"batches"'; then
+        if grep -q '"batches"' <<<"$body"; then
             tempo_ok=1
         fi
     fi
