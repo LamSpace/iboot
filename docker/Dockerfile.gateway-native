@@ -1,0 +1,36 @@
+# C8 spike：iboot-gateway 实验用 native 运行镜像。
+#
+# 仅用于可行性验证，不进入默认 docker-compose / Helm / CI。
+# 构建（仓库根目录）：
+#   docker build -f docker/Dockerfile.gateway-native -t iboot-gateway-native .
+# 运行（必须挂载证书；网关服务端要求 mTLS）：
+#   docker run --rm -p 8088:8088 -v "$PWD/docker/certs:/certs:ro" iboot-gateway-native
+#
+# 基础镜像选用 Docker Hub 官方 debian:bookworm-slim：glibc 2.36 满足 binary 的 GLIBC_2.34 上限，
+# 并自带 libz 运行库。本机 apt 源不可用，因此不安装 curl；健康检查使用 TCP 探测，
+# 与项目内其它应用容器的做法一致，不校验 TLS 状态。
+
+FROM debian:bookworm-slim
+
+RUN groupadd --system --gid 10001 iboot \
+    && useradd --system --uid 10001 --gid iboot --no-create-home iboot \
+    && mkdir -p /app/logs \
+    && chown -R 10001:10001 /app
+
+WORKDIR /app
+# .dockerignore 排除了 **/target，因此构建前由 scripts/native-gateway.sh build
+# 把 binary 复制到 docker/native-gateway/（该目录不入库）。staged 文件已带可执行位。
+COPY docker/native-gateway/iboot-gateway /app/iboot-gateway
+
+ENV IBOOT_TLS_CERT_DIR=/certs \
+    IBOOT_TLS_CERT_FILE=/certs/services/iboot-gateway.pem \
+    IBOOT_TLS_KEY_FILE=/certs/services/iboot-gateway-key.pem \
+    HOME=/app
+
+USER 10001
+EXPOSE 8088
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+    CMD timeout 2 bash -c 'exec 3<>/dev/tcp/127.0.0.1/8088' || exit 1
+
+ENTRYPOINT ["/app/iboot-gateway", "-Duser.home=/app", "--spring.profiles.active=local", "--server.address=0.0.0.0"]

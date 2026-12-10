@@ -51,7 +51,7 @@
 | 线 | 定位 | 当前成熟度 |
 |---|---|---|
 | **Agent Native** | AI 是系统的一等执行单元 | 对话、RAG、编排、图谱、技能库、MCP、图编排已落地；知识编译未开始 |
-| **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 已就位；K8s/Helm/CI/CD 未开始 |
+| **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 已就位；网关 native 可行性验证完成（Conditional，B 类门禁未通过）；K8s/Helm/CI/CD 未开始 |
 | **Security Native** | 每次调用都被验证 | B0–B6 与 Token Exchange 已完成；多客户端会话未开始 |
 | **Micro Service Native** | 边界由领域模型驱动且可验证 | 拆分与治理已完成；契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘已完成（两条链路，报告 docs/zh/30），两个边界变更单已实施并归档 |
 | **SRE Native** | 告警和运维动作由 SLO/错误预算驱动 | 可观测栈、SLO 基线、燃烧率告警/Runbook 与 Trace-Log 关联已完成；上云与成本观测未开始 |
@@ -187,7 +187,7 @@ A6 来自 2026-11-28 对 LLM Wiki 的评估：定位为 RAG 之上的编译层�
 | C5 | CI/CD | GitHub Actions 或云效 Flow：构建 → 镜像推 ACR → `helmfile sync` → dev 晋升 prod → `helm rollback`；密钥走 CI Secrets | 下一步 | 一次提交自动完成 dev 发布与回滚演练 |
 | C6 | 弹性 | request/limit 调优、HPA 按 CPU + 自定义 QPS 指标、突发负载用 ECI/ASK；常驻资源是主要账单 | 后续 | 压测触发 HPA 扩容 |
 | C7 | GitOps（Argo CD） | Git 为期望状态源，Argo CD 同步与漂移检测；在 C5 之后 | 后续 | 手工改集群被检测并回滚；回滚由 Git revert 完成 |
-| C8 | GraalVM Native | 先对 `iboot-gateway` 做可行性验证；真实动机是缓解 N×JVM 内存与冷启动；Boot 4 native 要求 GraalVM 25 工具链 | 后续 | 网关 native 镜像可启动；内存/冷启动与 JVM 对比有数据 |
+| C8 | GraalVM Native | 先对 `iboot-gateway` 做可行性验证；真实动机是缓解 N×JVM 内存与冷启动；Boot 4 native 要求 GraalVM 25 工具链 | 已完成（Conditional） | 网关 native 二进制与镜像可启动（约 0.45s）；标准 `native:compile` 被 GraalVM 25 元数据缺陷阻断，Sentinel / Nacos `lb://` / Kafka 门禁未通过，不转正；报告见 `docs/zh/spike/graalvm-gateway-spike-report.md` |
 | C9 | Spring Cloud Kubernetes | 只读 ConfigMap/Secret；不替代 Nacos 注册发现 | 触发条件 | 一个服务从 K8s 读取配置；Nacos 发现保持不变 |
 
 本地集群工具链（C3/C4 共用）：Kind 跑本地集群；因 kindnet 不执行 NetworkPolicy，需 `disableDefaultCNI: true` 后安装 Calico 或 Cilium；再装 ingress-nginx、metrics-server、local-path-provisioner，LoadBalancer 可选 MetalLB；镜像用 `kind load docker-image` 装载，本地 registry 不是前置。MicroK8s / k3s 的取舍见 §12.14。

@@ -72,6 +72,20 @@ nginx:stable-alpine3.23
 - npm uses `https://registry.npmmirror.com` and does not depend on host `cnpm`.
 - Runtime images contain only the JRE, the corresponding service jar and `script/run-java.sh`, without the Maven/JDK toolchain.
 
+## Native Experimental Image (C8)
+
+`scripts/native-gateway.sh build` produces `iboot-gateway/target/iboot-gateway` and copies it to
+`docker/native-gateway/` (already in `.gitignore`). The experimental image is not part of compose:
+
+```bash
+docker build -f docker/Dockerfile.gateway-native -t iboot-gateway-native .
+docker run --rm -p 8088:8088 -v "$PWD/docker/certs:/certs:ro" iboot-gateway-native
+```
+
+The base image is the official Docker Hub `debian:bookworm-slim`, the process runs as UID 10001, and
+the health check is a TCP probe. The image is only used for feasibility validation under the `local`
+profile; see the [GraalVM Gateway Native Spike Report](../docs/en/spike/graalvm-gateway-spike-report.md).
+
 ## Services and Ports
 
 In full Docker deployment, only the portal `80/443` binds all interfaces on the host; other published

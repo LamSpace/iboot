@@ -15,6 +15,7 @@ repository root and read private configuration from the root `.env` (template in
 | `tls-rotate-schedule.sh` | Install/uninstall/inspect the certificate rotation schedule; prefers a systemd user timer and falls back to a marked crontab; `--scheduler docker` uses the opt-in `tls-rotate` compose profile. |
 | `tls-ca-rotate.sh` | Three-phase CA rotation (prepare/activate/finalize): trust-bundle transition, leaf re-signing, old CA convergence; supports `--restart rolling`. |
 | `build.sh` | One-command frontend/backend build. Arguments: `all` (default), `frontend`, `backend`, `help`. |
+| `native-gateway.sh` | C8 spike: GraalVM native build / run / measure for the gateway; not part of default builds, Compose or Helm. |
 | `mysql-users-init.sh` | Idempotently create per-service MySQL/Redis/Nacos accounts and the exporter read-only account. |
 | `mysql-grants-init.sh` | Tighten grants to table level per `mysql-table-grants.tsv`; first `REVOKE ALL`, then grant read-only and each service's write tables. |
 | `mysql-table-grants.tsv` | Per-service writable table list; wildcards such as `ACT_*`, `FLW_*` and `QRTZ_*` are expanded by the script through `information_schema`. |

@@ -486,6 +486,22 @@ The backend uses the shared template `docker/Dockerfile.backend`: BuildKit first
 reactor build through `docker/Dockerfile.backend-builder`, and the runtime image contains only the JRE,
 module jars and `script/run-java.sh`. Module-level `iboot-*/Dockerfile` files no longer exist.
 
+### 8.11.1 Native Experimental Image (C8)
+
+`docker/Dockerfile.gateway-native` is the experimental image for the gateway native binary. It is not
+part of the default Compose/Helm:
+
+```bash
+scripts/native-gateway.sh build
+docker build -f docker/Dockerfile.gateway-native -t iboot-gateway-native .
+docker run --rm -p 8088:8088 -v "$PWD/docker/certs:/certs:ro" iboot-gateway-native
+```
+
+The base image is the official Docker Hub `debian:bookworm-slim` (glibc 2.36), and the process runs as
+UID 10001; the health check is a TCP probe. Certificate private keys must be readable by the container
+user. See the [GraalVM Gateway Native Spike Report](<./spike/graalvm-gateway-spike-report.md>) for
+experimental data.
+
 ### 8.12 Frontend Dockerfile
 
 The frontend uses `iboot-portal/Dockerfile`: `node:22-bookworm-slim` builds `dist`, which is then copied

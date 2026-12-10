@@ -1,0 +1,14 @@
+[
+  {
+    "name": "com.sun.management.OperatingSystemMXBean",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.sun.management.UnixOperatingSystemMXBean",
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.sun.management.internal.OperatingSystemImpl",
+    "allDeclaredMethods": true
+  }
+]
