@@ -23,6 +23,7 @@
 | [ShardingSphere-JDBC 5.5.3 + Spring Boot 4 兼容性 Spike 报告](./sharding-boot4-report.md) | `spike-sharding-boot4` | Go（有条件）：JDBC 5.5.3 在 Boot 4 / JDK 25 可用；需显式补 6 个模块，`HASH_MOD` 不适用于显式 `tables` | 临时工程 `spike/sharding-boot4/`，验证后删除 |
 | [Agent Graph 运行时 Spike 报告](./agent-graph-runtime-report.md) | `spike-agent-graph-runtime` | Go（有条件）：AgentScope 2.0.1 无图 API；轻量图执行器通过暂停/恢复/重试/回放，现有 confirm 不会恢复图 | 临时测试作用域原型，已删除 |
 | [TLS 与零信任 Spike 报告](./tls-zero-trust-spike-report.md) | —（B0 前置调研；后续变更 `add-edge-tls`） | 有条件 Go：L1 可行；Nacos 需 `file:` 路径与 `JAVA_TOOL_OPTIONS`；RocketMQ 仅加密不认证且不强制；Seata 无原生 TLS | 临时 CA、容器与脚本已删除 |
+| [GraalVM 网关 Native Spike 报告](./graalvm-gateway-spike-report.md) | `spike-graalvm-gateway-native` | Conditional：native binary 可启动；标准构建被 GraalVM 25 元数据缺陷阻断，Sentinel / Nacos `lb://` / Kafka 门禁未通过，不转正 | `scripts/native-gateway.sh`、`iboot-gateway` native profile 与 hints |
 
 ## 使用约定
 

@@ -1,0 +1,8 @@
+{
+  "resources": {
+    "includes": [
+      { "pattern": "\\Qiboot-tls.yml\\E" },
+      { "pattern": "\\Qlogback-spring.xml\\E" }
+    ]
+  }
+}

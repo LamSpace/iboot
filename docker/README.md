@@ -75,6 +75,20 @@ nginx:stable-alpine3.23
 - npm 使用 `https://registry.npmmirror.com`，不依赖宿主机 `cnpm`。
 - 运行期镜像只包含 JRE、对应服务的 jar 与 `script/run-java.sh`，不包含 Maven/JDK 工具链。
 
+## native 实验镜像（C8）
+
+`scripts/native-gateway.sh build` 产出 `iboot-gateway/target/iboot-gateway` 并复制到
+`docker/native-gateway/`（已加入 `.gitignore`）。实验镜像不进入 compose：
+
+```bash
+docker build -f docker/Dockerfile.gateway-native -t iboot-gateway-native .
+docker run --rm -p 8088:8088 -v "$PWD/docker/certs:/certs:ro" iboot-gateway-native
+```
+
+基础镜像为 Docker Hub 官方 `debian:bookworm-slim`，进程以 UID 10001 运行，健康检查为 TCP 探测。
+镜像只在 `local` profile 下用于可行性验证；结论见
+[GraalVM 网关 Native Spike 报告](../docs/zh/spike/graalvm-gateway-spike-report.md)。
+
 ## 服务与端口
 
 Docker 全量部署中，宿主机只有门户 `80/443` 绑定全部网卡；其它容器发布端口只绑定 `127.0.0.1`，供宿主机开发、调试与回归使用。未列出的内部端口不发布到宿主机。宿主机开发模式下由 `dev-init.sh` 直接启动的 Java 进程只监听 `127.0.0.1`；原生 Docker 无法直连宿主机回环时，由只绑定 Docker 网桥网关的 relay 供 Prometheus/blackbox 抓取。

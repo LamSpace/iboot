@@ -120,4 +120,29 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- C8 spike：仅在显式 -Pnative 时启用 AOT 构建，默认 package 不触发 native 编译。
+             process-aot 执行与插件版本由 spring-boot-starter-parent 4.0.3 的 native profile 管理。 -->
+        <profile>
+            <id>native</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.graalvm.buildtools</groupId>
+                        <artifactId>native-maven-plugin</artifactId>
+                        <configuration>
+                            <!-- GraalVM 25 下 Netty 与 logback / fastjson2 的构建期初始化冲突；
+                                 类型清单由 native-image 的 image-heap 报错逐项收敛得到。 -->
+                            <buildArgs>
+                                <buildArg>--initialize-at-build-time=ch.qos.logback.classic.Logger,ch.qos.logback.classic.LoggerContext,ch.qos.logback.classic.spi.TurboFilterList,ch.qos.logback.classic.util.LogbackMDCAdapter,ch.qos.logback.core.BasicStatusManager,ch.qos.logback.classic.spi.LoggerContextVO,ch.qos.logback.classic.Level,ch.qos.logback.core.spi.LogbackLock,ch.qos.logback.core.spi.AppenderAttachableImpl,ch.qos.logback.core.helpers.CyclicBuffer,ch.qos.logback.core.status.InfoStatus,ch.qos.logback.classic.util.ContextInitializer,ch.qos.logback.classic.BasicConfigurator,ch.qos.logback.core.ConsoleAppender,ch.qos.logback.core.util.COWArrayList,ch.qos.logback.core.util.SimpleTimeBasedGuard,ch.qos.logback.core.util.ReentryGuard$ReentryGuardImpl,ch.qos.logback.classic.util.ContextInitializer$1,ch.qos.logback.core.spi.ContextAwareImpl,ch.qos.logback.core.spi.FilterAttachableImpl,ch.qos.logback.core.encoder.LayoutWrappingEncoder,ch.qos.logback.classic.layout.TTLLayout,ch.qos.logback.classic.pattern.ThrowableProxyConverter,ch.qos.logback.core.util.CachingDateFormatter,ch.qos.logback.core.joran.spi.ConsoleTarget$1,ch.qos.logback.core.util.CachingDateFormatter$CacheTuple,ch.qos.logback.core.joran.spi.ConsoleTarget,ch.qos.logback.core.joran.spi.ConsoleTarget$2,ch.qos.logback.classic.layout.TTLLLayout,com.alibaba.fastjson2.function.impl.StringToAny,com.alibaba.fastjson2.function.impl.ToBigDecimal,com.alibaba.fastjson2.function.impl.ToBigInteger,com.alibaba.fastjson2.function.impl.ToBoolean,com.alibaba.fastjson2.function.impl.ToByte,com.alibaba.fastjson2.function.impl.ToDouble,com.alibaba.fastjson2.function.impl.ToFloat,com.alibaba.fastjson2.function.impl.ToInteger,com.alibaba.fastjson2.function.impl.ToLong,com.alibaba.fastjson2.function.impl.ToNumber,com.alibaba.fastjson2.function.impl.ToShort,com.alibaba.fastjson2.function.impl.ToString,com.alibaba.fastjson2.JSONFactory$CacheItem,com.alibaba.fastjson2.JSONReader$Context,com.alibaba.fastjson2.reader.ObjectReaderBaseModule,com.alibaba.fastjson2.reader.ObjectReaderBaseModule$ReaderAnnotationProcessor,com.alibaba.fastjson2.reader.ObjectReaderCreator$LambdaSetterInfo,com.alibaba.fastjson2.reader.ObjectReaderImplString,com.alibaba.fastjson2.reader.ObjectReaderProvider$LRUAutoTypeCache,com.alibaba.fastjson2.util.ParameterizedTypeImpl,com.alibaba.fastjson2.util.TypeUtils$Cache,com.alibaba.fastjson2.writer.ObjectWriterBaseModule,com.alibaba.fastjson2.writer.ObjectWriterBaseModule$WriterAnnotationProcessor,com.alibaba.fastjson2.writer.ObjectWriterCreator$LambdaInfo</buildArg>
+                                <buildArg>--initialize-at-run-time=io.netty.handler.codec.http2.CleartextHttp2ServerUpgradeHandler</buildArg>
+                                <buildArg>-march=compatibility</buildArg>
+                            </buildArgs>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

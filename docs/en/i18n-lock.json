@@ -64,8 +64,8 @@
     {
       "source": "docs/zh/08-部署指南.md",
       "en": "docs/en/08-deployment.md",
-      "sourceSha256": "8186f186e67045c4a4a1b72076ab71fe7bb8f8676090ca72fa0cd21c644cab2f",
-      "enSha256": "756de4d3e9a4f97eda31250a08e48f3bb92b4f6c01e96cacdfb6892ae2a4e838"
+      "sourceSha256": "31f9f6605fd4755b47e93209d3096ab1b048a32dec600914e2033c0caea29d23",
+      "enSha256": "97b50c9e3ac99140c35941fb36c9a3b798b726ef5c065c4b2eba9f9a5645d25f"
     },
     {
       "source": "docs/zh/12-二级缓存设计.md",
@@ -172,8 +172,8 @@
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "c55056b65bbaa670a1ff4d37fa922af2f6352310e00c69a29679a4417c6869fc",
-      "enSha256": "9d437a569510aa202b68a0bf9e9be5ff25054c83081c569cdc74bba76a26bfb3"
+      "sourceSha256": "160145ea816a202a6b4b0efb9284213a058c0a564693f81ba6c0e045720ff556",
+      "enSha256": "59507488ccabd538cfc68b08040a8f919ba92584b5e4dd9f02e6ad25f01920eb"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",
@@ -184,8 +184,8 @@
     {
       "source": "docs/zh/spike/README.md",
       "en": "docs/en/spike/README.md",
-      "sourceSha256": "5a01062f369499830585a33770aa0d7e4b998ce948206295676a5abfe39dabb8",
-      "enSha256": "0588100312c60a5a20ac69adeac1f44ec23aa4697142e6aab4056fb193fa6dc7"
+      "sourceSha256": "7f6ec1e2343b8f4529accdae8c0acd3508e77d4a5fe106805e1702bebe55b80e",
+      "enSha256": "f791cdae68d1d85e1558451e4c45af86d182ce335152ae6df59cfc8c3088763d"
     },
     {
       "source": "docs/zh/spike/graph-1.4-report.md",
@@ -244,14 +244,14 @@
     {
       "source": "docker/README.md",
       "en": "docker/README.en.md",
-      "sourceSha256": "4eb1863f6b4a9c6512e8d8ce9bac948d9f90b4eca9466bd967a633e7e1cd615d",
-      "enSha256": "45772aa83c61e8b1d3acdeb78aff53eb877ebe5a654ef1f6f27709cfa2cc61f5"
+      "sourceSha256": "d44d1c72ce6e27472cc0a79b50551373c308dd42e1a096a7eff2471b851127c6",
+      "enSha256": "e6c21e61997b7af5e1fd869ef2f711ac2ee75a61ef97e7b1b1b7dc8255753344"
     },
     {
       "source": "scripts/README.md",
       "en": "scripts/README.en.md",
-      "sourceSha256": "b9093f8662825f8e33564e3b0be798a00a439c46753607d5ba2f02c77d994176",
-      "enSha256": "ff4914cd1905d06eb2849bb282600c5930e9cbdaca7980138c4e4ec99772175d"
+      "sourceSha256": "22916e2537cc6fb699c974118a2a357d03fe9b1e727aa1180e1e10fcf8f1f10d",
+      "enSha256": "5cf0dd63e152435d17c6e92f19a4b0a785989275951c2a6ec6156322069957be"
     },
     {
       "source": "docs/zh/30-微服务边界复盘.md",
@@ -282,6 +282,12 @@
       "en": "docs/en/spike/agent-graph-runtime-report.md",
       "sourceSha256": "4c5b528a3d98f8305b2433c9cb485b596efe74ad976ee8f3f3b7593fa2df1f92",
       "enSha256": "2316ece9ab99b4c3f4f70c3e8d8cc387113259dff858bc7088215f317de1cfaf"
+    },
+    {
+      "source": "docs/zh/spike/graalvm-gateway-spike-report.md",
+      "en": "docs/en/spike/graalvm-gateway-spike-report.md",
+      "sourceSha256": "4dc0771f0a21b658f9bd5c2b5f814fb239ad46953afb2f842c0eca6510d0fb95",
+      "enSha256": "49191dab97216328301b25c5b08600e33d5de3198cd01d7236ffbedb524d7b60"
     }
   ],
   "pending": [],

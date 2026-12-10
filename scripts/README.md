@@ -15,6 +15,7 @@
 | `tls-rotate-schedule.sh` | 安装/卸载/查看证书轮换定时任务；优先 systemd user timer，回退到带标记的 crontab；`--scheduler docker` 使用 opt-in 的 `tls-rotate` compose profile。 |
 | `tls-ca-rotate.sh` | 三阶段 CA 轮换（prepare/activate/finalize）：信任 bundle 过渡、重签叶子、收敛旧 CA；支持 `--restart rolling`。 |
 | `build.sh` | 前后端一键构建。参数：`all`（默认）、`frontend`、`backend`、`help`。 |
+| `native-gateway.sh` | C8 Spike：网关 GraalVM native 的 build / run / measure；不进入默认构建、Compose 或 Helm。 |
 | `mysql-users-init.sh` | 幂等创建每服务 MySQL/Redis/Nacos 账号与 exporter 只读账号。 |
 | `mysql-grants-init.sh` | 按 `mysql-table-grants.tsv` 收紧到表级授权；先 `REVOKE ALL`，再授予只读与各服务写表。 |
 | `mysql-table-grants.tsv` | 每服务可写表清单；`ACT_*`、`FLW_*`、`QRTZ_*` 等通配由脚本通过 `information_schema` 展开。 |

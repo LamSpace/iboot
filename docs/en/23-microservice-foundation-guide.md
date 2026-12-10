@@ -233,6 +233,22 @@ single-point failure isolation.
 mvn -pl iboot-gateway test
 ```
 
+### 7.9 Native Experimental Path (C8)
+
+`iboot-gateway` provides a GraalVM native path for feasibility validation only. It is not part of the
+default build, Compose or Helm:
+
+```bash
+scripts/native-gateway.sh build   # install dependencies, run AOT and compile the native binary
+scripts/native-gateway.sh run     # start the native gateway in the foreground (local profile)
+```
+
+See the [GraalVM Gateway Native Spike Report](<./spike/graalvm-gateway-spike-report.md>) for
+results: the A-class core path runs after the workaround; the Sentinel route rate limit, Nacos `lb://`
+discovery and Kafka log appender gates all fail, so native is not promoted. The standard
+`mvn -Pnative native:compile` is blocked by dependency metadata defects on GraalVM 25.0.3; the script
+reproduces the build with a patched classpath.
+
 ## 8. Registry and Configuration Center
 
 ### 8.1 Service Names and Ports
