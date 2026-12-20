@@ -1,0 +1,31 @@
+# iBoot 本地 Kind 部署入口。
+#
+# 前置：scripts/kind-cluster.sh up
+#        scripts/kind-images.sh
+#        scripts/kind-cluster.sh secrets
+# 发布：helmfile -f k8s/helmfile.yaml sync
+releases:
+  - name: iboot-system
+    namespace: iboot-dev
+    createNamespace: true
+    chart: ./charts/iboot-service
+    values:
+      - ./values/system.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-gateway
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/gateway.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300

@@ -1,0 +1,6 @@
+dependencies:
+- name: iboot-common
+  repository: file://../iboot-common
+  version: 0.1.0
+digest: sha256:79637627084f44850a7400197676ab6c50b0987fd9c11423a32701662dd6540d
+generated: "2026-12-20T17:02:37.079292039+08:00"

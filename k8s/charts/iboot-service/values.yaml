@@ -1,0 +1,84 @@
+# iBoot 通用服务 chart 默认值；具体服务由 k8s/values/<service>.yaml 覆盖。
+name: iboot-service
+namespace: iboot-dev
+
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# 由 scripts/kind-images.sh 生成的 k8s/kind/generated-images.yaml 覆盖：
+# imageTags: { iboot-gateway: kind-abc1234, iboot-system: kind-abc1234 }
+imageTags: {}
+
+replicaCount: 2
+containerPort: 8080
+
+# 镜像内 app 用户固定为 UID/GID 999；runAsNonRoot 必须配合数字 UID 才能通过校验。
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 999
+  runAsGroup: 999
+  fsGroup: 999
+
+# 非敏感环境变量，写入 ConfigMap。
+env: {}
+# 敏感环境变量，写入 Secret；键名由 secretsKey 从合并后的 values 中选择。
+secretsKey: serviceSecrets
+
+service:
+  port: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# 预留字段：探针依赖 TCP 端口与镜像内进程，可在 values 中覆盖初始延迟。
+probes:
+  startup:
+    failureThreshold: 36
+    periodSeconds: 5
+  readiness:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  liveness:
+    initialDelaySeconds: 30
+    periodSeconds: 20
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+
+ingress:
+  enabled: false
+  className: nginx
+  host: localhost
+  tlsSecretName: iboot-ingress-tls
+  clientSecretName: iboot-ingress-client-tls
+
+networkPolicy:
+  enabled: true
+  defaultDeny: false
+  allowFromIngress: false
+  allowFromGateway: false
+  allowToSystem: false
+  hostPorts: []
+
+# 由 scripts/kind-cluster.sh 生成的 k8s/kind/generated-values.yaml 覆盖。
+hostGateway: ""
+hostAccessMode: ""
+kindNodeCidr: "172.18.0.0/16"
+
+# 可选的内联 TLS/客户端 TLS 数据（base64），由 secrets.local.yaml 提供。
+ingressTls: {}
+ingressClientTls: {}

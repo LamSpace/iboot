@@ -1,0 +1,10 @@
+apiVersion: v2
+name: iboot-service
+description: iBoot 通用服务 chart（Deployment/Service/ConfigMap/Secret/Ingress/NetworkPolicy/PDB/HPA）
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+dependencies:
+  - name: iboot-common
+    version: 0.1.0
+    repository: file://../iboot-common

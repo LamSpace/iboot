@@ -669,9 +669,10 @@ scripts/docker-deploy.sh up
 
 Without containers, start the eight business services, the gateway and the operations console in
 dependency order, injecting each service's own database, Redis and Nacos credentials; the startup order
-and health checks are in [`docker/README.md`](../../docker/README.en.md). The Kubernetes/Helm production
-path is in [ROADMAP §5 Cloud Native](../../ROADMAP.md) (Chinese); the repository does not yet provide a
-Helm chart.
+and health checks are in [`docker/README.md`](../../docker/README.en.md). The Kubernetes/Helm roadmap is in
+[ROADMAP §5 Cloud Native](../../ROADMAP.md) (Chinese); the local Kind and Helm baseline (C2/C3, gateway and
+system service) is covered in [33 Local Kind and Helm Deployment](./33-local-kind-helm-deployment.md), while
+production ACK remains on the later roadmap.
 
 ## CI/CD Deployment
 

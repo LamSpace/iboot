@@ -37,6 +37,8 @@ repository root and read private configuration from the root `.env` (template in
 |---|---|
 | `docker-deploy.sh` | Full-stack Docker entry: stop host processes → SVID initialization (default) → ensure base images → build the shared builder → build runtime images → start Compose and wait for health. Supports `up [core\|observability\|graph\|full]`, `status`, `logs`, `down`, `purge --yes`; `IBOOT_SVID_ENABLED=false` falls back to mkcert. |
 | `pull-docker-images.sh` | Pull build and runtime images from Docker Hub (object storage uses pgsty/silo) for `docker-deploy.sh` and Compose. |
+| `kind-cluster.sh` | Local Kind cluster (C2/C3): `preflight` checks tools and node image, `up` creates the cluster and installs Calico / ingress-nginx / metrics-server / local-path plus the host access channel, `down`/`status`/`relay`, and `secrets` generates `k8s/values/secrets.local.yaml`. |
+| `kind-images.sh` | Build `iboot-gateway` / `iboot-system` images with the shared builder and load them into Kind nodes, writing `k8s/kind/generated-images.yaml` without an image registry. |
 
 ## Regression
 
