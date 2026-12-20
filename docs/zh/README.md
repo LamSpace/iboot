@@ -69,7 +69,7 @@
 | [30-微服务边界复盘](./30-微服务边界复盘.md) | M2 EventStorming：两条核心链路的事件/命令/聚合、跨服务调用清单与边界热点 |
 | [31-SLO 燃烧率告警与 Runbook](<./31-SLO 燃烧率告警与 Runbook.md>) | 燃烧率档位、告警判据、Alertmanager 路由、定位与恢复、本地演练 |
 | [32-日志敏感字段清理与凭据轮换](<./32-日志敏感字段清理与凭据轮换.md>) | 日志 context 泄漏、历史字段清理、Kafka 凭据轮换与旧缓冲处理 |
-| [33-本地 Kind 与 Helm 部署](<./33-本地 Kind 与 Helm 部署.md>) | C2/C3 本地 Kind 集群、Helmfile 全栈发布（含门户唯一入口）、滚动升级与 NetworkPolicy 验收 |
+| [33-本地 Kind 与 Helm 部署](<./33-本地 Kind 与 Helm 部署.md>) | C2/C3 本地 Kind 集群、Helmfile 全栈发布（含门户唯一入口）、滚动升级、NetworkPolicy 与弹性验证验收 |
 
 ### 历史证据
 

@@ -3,7 +3,8 @@
 > 语言：[中文](<./33-本地 Kind 与 Helm 部署.md>) · [English](../en/33-local-kind-helm-deployment.md)
 
 > 适用：在本地 Docker 上验证 Cloud Native 的 C2/C3 基线——用 Kind 拉起 Kubernetes 集群、用 Helmfile 发布
-> 全部业务服务、网关、运维控制台与门户，验证滚动升级、Pod 自愈、NetworkPolicy、门户唯一入口与 Ingress mTLS。
+> 全部业务服务、网关、运维控制台与门户，验证滚动升级、Pod 自愈、NetworkPolicy、门户唯一入口、Ingress mTLS
+> 与 C6 本地弹性验证（CPU HPA 扩缩容、PDB 驱逐保护与资源配额调优）。
 > 这是显式启用的可选路径，不替代 `dev-init.sh` 与 Compose 全栈部署。
 
 ## 1. 范围
@@ -99,6 +100,7 @@ k8s/
 scripts/
   kind-cluster.sh            # preflight / up / down / status / relay / secrets
   kind-images.sh             # 构建并装载全部服务与门户镜像
+  kind-load-test.sh          # C6 本地弹性验证压测脚本
 ```
 
 ## 4. 快速开始
@@ -215,7 +217,96 @@ ss -ltn | grep -E ':(3306|6379|8848|9200|9000|18081|8181|8443)\b'
 
 除既有门户 `80/443` 与新增的 `127.0.0.1:8443` 外，不新增对外端口；中间件仍只绑定 `127.0.0.1`。
 
-## 7. 配置说明
+## 7. 弹性验证（C6 本地）
+
+本地验收覆盖 C6 的 CPU 维度弹性：压测触发入口链 HPA 扩缩容、PDB 驱逐保护，以及基于实测数据的资源配额调优。
+自定义 QPS 指标、云上 ECI/ASK 与成本账单观测不在本地范围内。
+
+### 7.1 前置条件
+
+- 宿主机中间件与 Kind 全栈已按第 2、4 节启动并全部就绪，`metrics-server` 可用且 `kubectl -n iboot-dev top pods` 有数据。
+- `kubectl -n iboot-dev get hpa` 的 `TARGETS` 显示 CPU 百分比而不是 `<unknown>`。
+- 入口链 `iboot-portal`、`iboot-gateway`、`iboot-system`、`iboot-auth` 启用 HPA（`iboot-portal` 为 2→3，其余为 2→4），
+  单副本服务 `iboot-ai`、`iboot-file`、`iboot-notify`、`iboot-job`、`iboot-workflow`、`iboot-monitor`、`iboot-ops` 不启用 HPA。
+
+### 7.2 压测与 HPA 扩缩容
+
+`scripts/kind-load-test.sh` 使用宿主机 Python 3 标准库并发访问 HTTPS 业务接口，必须用本地 CA 校验；默认复用
+`regress/lib.sh` 的授权码 + PKCE 登录（登录失败自动重试），支持 `--duration`、`--concurrency`、`--path`、
+`--entry`、`--cacert`、`--token`。默认入口为 `https://localhost:8443`，路径为 `/iboot/api/user/list`。
+
+```bash
+# 基线
+kubectl -n iboot-dev get hpa
+kubectl -n iboot-dev top pods
+
+# 300 秒压测（并发 16 可触发扩容且不产生传输错误）
+bash scripts/kind-load-test.sh --duration 300 --concurrency 16 --path /iboot/api/user/list
+
+# 另开终端观察
+kubectl -n iboot-dev get hpa -w
+kubectl -n iboot-dev top pods
+```
+
+本机实测（调优后配额）：
+
+- 扩容：压测开始约 20–40 秒内，`iboot-gateway` 与 `iboot-system` 从 2 副本扩到 4 副本，`iboot-portal` 随后扩到 3 副本，
+  `iboot-auth` 保持 2 副本；新 Pod 就绪后分担流量，压测脚本 10918 次请求全部 2xx、零传输错误、退出码为 0。
+- 缩容：负载停止约 5 分钟稳定窗口后，`iboot-gateway`、`iboot-system`、`iboot-portal` 回到 2 副本（实测 5 分 38 秒至 5 分 53 秒完成），全部 Pod 就绪，入口 `/` 与 `/iboot/api/**` 正常。
+- 冷启动：新扩容 Pod 的首次并发验签等待 `iboot-kernel` 的 JWKS 首次回源完成（`JwkSetProvider` 同步刷新），扩容期间无 401。
+
+### 7.3 资源配额实测与调优
+
+负载期间 `kubectl top pods` 峰值与调优结论如下（稳态为 3 次采样的区间）：
+
+| 服务 | 稳态 CPU / 内存 | 负载峰值 CPU / 内存 | 调优前 requests / limits | 调优后 requests / limits | 依据 |
+|---|---|---|---|---|---|
+| `iboot-gateway` | 8–17m / 311–318Mi | 499m / 403Mi | CPU 250m / 500m；内存 512Mi / 1Gi | CPU 250m / 1；内存 512Mi / 1Gi | 峰值贴住 500m 上限；提高到 CPU 1 消除限流，requests 不变以保持 HPA 阈值 |
+| `iboot-system` | 40–56m / 579–584Mi | 998m / 759Mi | CPU 500m / 1；内存 1Gi / 2Gi | CPU 500m / 2；内存 1Gi / 2Gi | 峰值贴住 1 核上限并出现客户端超时；提高到 CPU 2 消除限流，内存 request 覆盖峰值，limits 覆盖 JVM 堆与堆外余量 |
+| `iboot-auth` | 6–10m / 367–376Mi | 45m / 418Mi | CPU 250m / 500m；内存 512Mi / 1Gi | 不变 | 未触发 HPA，现有配额覆盖稳态与峰值 |
+| `iboot-portal` | 5–9m / 3Mi | 90m / 13Mi | CPU 100m / 500m；内存 128Mi / 512Mi | 不变 | HPA 可正常触发，资源余量充足 |
+
+节点可分配 8 CPU 与 24613900Ki 内存；调优前后 requests 不变（CPU 5500m、内存 8978Mi），因此扩容到最大副本数仍可调度。
+
+压测对比（并发 16，300 秒）：
+
+| 指标 | 调优前 | 调优后 |
+|---|---|---|
+| 请求 / 2xx / 非 2xx / 传输错误 | 9005 / 9001 / 0 / 4 TimeoutError | 10918 / 10918 / 0 / 0 |
+| 吞吐（rps） | 29.98 | 36.38 |
+| p50 / p95 / p99（ms） | 425.85 / 1057.01 / 1445.75 | 370.82 / 909.19 / 1216.80 |
+
+### 7.4 PDB 驱逐演练
+
+```bash
+# 演练前确认网关 2 副本且 PDB 允许 1 个中断
+kubectl -n iboot-dev get pdb iboot-gateway
+
+# 另开终端持续探测入口
+while true; do curl -sS -o /dev/null -w '%{http_code}\n' \
+  --cacert docker/certs/runtime/ca/rootCA.pem https://localhost:8443/; sleep 0.5; done
+
+# 仅驱逐网关 Pod，超时后因 PDB 阻止而返回非零
+kubectl drain iboot-control-plane --pod-selector=app.kubernetes.io/name=iboot-gateway \
+  --ignore-daemonsets --delete-emptydir-data --timeout=60s
+kubectl -n iboot-dev get pdb iboot-gateway
+
+# 恢复节点调度并等待网关回到 2 个就绪副本
+kubectl uncordon iboot-control-plane
+```
+
+预期与实测：drain 驱逐一个网关 Pod 后，因 `minAvailable: 1` 阻止第二个 Pod 被驱逐并以非零退出；期间
+`iboot-gateway` 保持 1 个就绪副本、`ALLOWED DISRUPTIONS` 为 0，入口探测全部 2xx（实测 69 次）；`uncordon` 后网关
+恢复到 2 个就绪副本、`ALLOWED DISRUPTIONS` 回到 1，其余服务无重启、业务接口返回 200。
+
+### 7.5 本地边界
+
+- 仅验证 CPU 利用率的 HPA；自定义 QPS 指标需要集群内 Prometheus 与 Prometheus Adapter，另立项。
+- 云上 ECI/ASK、成本与账单观测（R5）不在本地范围；本地 HPA 最大副本数为 `iboot-portal` 3、其余入口链服务 4。
+- 并发 32 会在单 Pod CPU limit 下产生超时，本地验收使用并发 16；修改 CPU requests 会改变 HPA 阈值，需复测。
+- 单节点 Kind 不覆盖节点级故障与多节点调度。
+
+## 8. 配置说明
 
 - **公共配置**：`k8s/values/common.yaml` 提供宿主中间件地址、集群内公钥集、OPA/Tempo、TLS 等公共 env；
   每个服务 values 覆盖自己的端口、镜像、资源、副本与 Java/TLS 参数。
@@ -232,7 +323,7 @@ ss -ltn | grep -E ':(3306|6379|8848|9200|9000|18081|8181|8443)\b'
   以及各服务实际使用的宿主机中间件端口。
 - **HPA/PDB**：入口与登录链（门户、网关、系统、认证）双副本并启用 PDB/HPA；单副本服务关闭 PDB/HPA。
 
-## 8. 清理与回滚
+## 9. 清理与回滚
 
 ```bash
 bash scripts/kind-cluster.sh down
@@ -242,7 +333,7 @@ bash scripts/kind-cluster.sh down
 `secrets.local.yaml` 与 `.auth-jwk.json`）；Compose 容器、数据卷与 `docker/certs/` 不受影响。再次发布前
 需要重新执行 `secrets` 与 `images`。
 
-## 9. 排障
+## 10. 排障
 
 | 现象 | 处理 |
 |---|---|
@@ -252,12 +343,12 @@ bash scripts/kind-cluster.sh down
 | 服务连不上 MySQL/Nacos/ES/Silo/RocketMQ | 查看 `k8s/kind/generated-values.yaml` 的 `hostGateway`，确认对应宿主机中间件已启动且只监听回环 |
 | 门户返回 502 | 确认网关/系统/ops Pod 就绪且门户日志显示上游主机名可解析；检查 `iboot-ingress-client-tls` |
 | 认证 Pod 报签名密钥失败 | 确认 `secrets` 已生成 `.auth-jwk.json` 且 `iboot-auth-files` Secret 存在 |
-| 服务被 NetworkPolicy 拒绝 | 对照第 7 节边表检查 `ingressSources`/`egressTargets`/`hostPorts` |
+| 服务被 NetworkPolicy 拒绝 | 对照第 8 节边表检查 `ingressSources`/`egressTargets`/`hostPorts` |
 | `kind load docker-image` 报 `content digest ... not found` | 脚本已改用 `docker save` + `ctr images import` 规避多平台 manifest 问题 |
 
-## 10. 已知边界
+## 11. 已知边界
 
-- 仅支持单节点 Kind；节点级故障演练留给 C4/C6。
+- 仅支持单节点 Kind；节点级故障演练与云上弹性不在本地范围。
 - 中间件仍在宿主机，`host.docker.internal` 在 Docker Desktop 下依赖平台转发；原生 Docker 才使用 relay。
 - 入口链与登录链双副本保证滚动升级零 5xx；单副本业务服务升级期间可能短暂不可用。
 - 门户镜像的 nginx 主进程以 root 运行（镜像默认）；仅门户覆盖 `podSecurityContext`，其余服务保持非 root。

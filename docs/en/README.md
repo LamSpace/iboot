@@ -68,7 +68,7 @@ maintained by the documents in the tables below, so the same fact is not copied 
 | [30 Service Boundary Review](./30-service-boundary-review.md) | M2 EventStorming: events/commands/aggregates, cross-service call inventory and boundary hotspots for two core chains |
 | [31 SLO Burn-Rate Alerts and Runbook](./31-slo-burn-rate-alerts-runbook.md) | Burn-rate tiers, alert criteria, Alertmanager routing, diagnosis and recovery, local drills |
 | [32 Log Sanitization and Credential Rotation](./32-log-sanitization-and-credential-rotation.md) | Log context leakage, historical field cleanup, Kafka credential rotation and old-buffer handling |
-| [33 Local Kind and Helm Deployment](./33-local-kind-helm-deployment.md) | C2/C3 local Kind cluster, full-stack Helmfile release with portal as sole entry, rolling update and NetworkPolicy acceptance |
+| [33 Local Kind and Helm Deployment](./33-local-kind-helm-deployment.md) | C2/C3 local Kind cluster, full-stack Helmfile release with portal as sole entry, rolling update, NetworkPolicy and elasticity acceptance |
 
 ### Historical Evidence
 

@@ -39,6 +39,7 @@ repository root and read private configuration from the root `.env` (template in
 | `pull-docker-images.sh` | Pull build and runtime images from Docker Hub (object storage uses pgsty/silo) for `docker-deploy.sh` and Compose. |
 | `kind-cluster.sh` | Local Kind cluster (C2/C3): `preflight` checks tools and node image, `up` creates the cluster and installs Calico / ingress-nginx / metrics-server / local-path plus the host access channel, `down`/`status`/`relay`, and `secrets` generates per-service `k8s/values/secrets.local.yaml` (including the auth signing JWK). |
 | `kind-images.sh` | Build all business services, gateway, operations console and portal images (portal via its own Dockerfile), load them into Kind nodes and write `k8s/kind/generated-images.yaml` without an image registry. |
+| `kind-load-test.sh` | Local Kind elasticity validation (C6 local): load-tests business APIs through the portal entry, reusing the `regress/lib.sh` authorization-code + PKCE login by default; supports `--duration`, `--concurrency`, `--path`, `--entry`, `--cacert`, `--token` and reports throughput, latency and error statistics, exiting non-zero on non-2xx or transport errors. |
 
 ## Regression
 

@@ -20,7 +20,8 @@ resources:
     cpu: 500m
     memory: 1Gi
   limits:
-    cpu: "1"
+    # 压测峰值单 Pod 接近 1 核并出现客户端超时；提高到 2 核消除限流，HPA 仍以 500m requests 计算利用率。
+    cpu: "2"
     memory: 2Gi
 
 env:

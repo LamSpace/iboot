@@ -39,6 +39,7 @@
 | `pull-docker-images.sh` | 从 Docker Hub 拉取构建与运行期镜像（对象存储使用 pgsty/silo），供 `docker-deploy.sh` 与 Compose 使用。 |
 | `kind-cluster.sh` | 本地 Kind 集群（C2/C3）：`preflight` 检查工具与节点镜像，`up` 创建集群并安装 Calico / ingress-nginx / metrics-server / local-path 与宿主访问通道，`down`/`status`/`relay`，`secrets` 按服务生成 `k8s/values/secrets.local.yaml`（含认证签名 JWK）。 |
 | `kind-images.sh` | 复用共享 builder 构建全部业务服务、网关与运维控制台镜像，并构建门户镜像，装载进 Kind 节点并写入 `k8s/kind/generated-images.yaml`，不依赖镜像仓库。 |
+| `kind-load-test.sh` | 本地 Kind 弹性验证（C6 本地）：经门户入口压测业务接口，默认复用 `regress/lib.sh` 的授权码 + PKCE 登录；支持 `--duration`、`--concurrency`、`--path`、`--entry`、`--cacert`、`--token`，输出吞吐、延迟与错误统计，非 2xx 或传输错误时非零退出。 |
 
 ## 回归
 
