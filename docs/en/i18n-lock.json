@@ -16,8 +16,8 @@
     {
       "source": "docs/zh/README.md",
       "en": "docs/en/README.md",
-      "sourceSha256": "710d542cf4e90f42704649fd486101a9feada3e282a271ddac116bca8c03ccfa",
-      "enSha256": "ae6b88216363e5fc94ef8061a864d4079b5f5346e0207afdfd319b704070ca3e"
+      "sourceSha256": "041f12c692ee6577895a4f20c76cc878fae607532489a7ce46346b72d19c8a5b",
+      "enSha256": "eaa8ff7c994d532fa2162ae5b78b3ef0569e3b2d69fb6e33e601874a42357df0"
     },
     {
       "source": "docs/zh/02-技术栈.md",
@@ -64,8 +64,8 @@
     {
       "source": "docs/zh/08-部署指南.md",
       "en": "docs/en/08-deployment.md",
-      "sourceSha256": "31f9f6605fd4755b47e93209d3096ab1b048a32dec600914e2033c0caea29d23",
-      "enSha256": "97b50c9e3ac99140c35941fb36c9a3b798b726ef5c065c4b2eba9f9a5645d25f"
+      "sourceSha256": "f08543349c6f4e47ad4f16aacbaaa1df8574cf77ba4a7aa35f033ebe5149310d",
+      "enSha256": "fe08cb49f44793c97c9fc74040cb65cd8d01cf5e8be520da16bf453ead93917d"
     },
     {
       "source": "docs/zh/12-二级缓存设计.md",
@@ -250,8 +250,8 @@
     {
       "source": "scripts/README.md",
       "en": "scripts/README.en.md",
-      "sourceSha256": "22916e2537cc6fb699c974118a2a357d03fe9b1e727aa1180e1e10fcf8f1f10d",
-      "enSha256": "5cf0dd63e152435d17c6e92f19a4b0a785989275951c2a6ec6156322069957be"
+      "sourceSha256": "cdb67bd8885dc1c5fdb28dd42345c2b3b87081e3b6ff98c34ee78e9fc96567db",
+      "enSha256": "e0cd247bcac73ff3d7cdae37a691b22a1f2b839f9ff87979cb231d9a92d41428"
     },
     {
       "source": "docs/zh/30-微服务边界复盘.md",
@@ -288,6 +288,12 @@
       "en": "docs/en/spike/graalvm-gateway-spike-report.md",
       "sourceSha256": "4dc0771f0a21b658f9bd5c2b5f814fb239ad46953afb2f842c0eca6510d0fb95",
       "enSha256": "49191dab97216328301b25c5b08600e33d5de3198cd01d7236ffbedb524d7b60"
+    },
+    {
+      "source": "docs/zh/33-本地 Kind 与 Helm 部署.md",
+      "en": "docs/en/33-local-kind-helm-deployment.md",
+      "sourceSha256": "f4401cf2825ed990c0ea750bb85e9c529daa401eb1d361399b430e756d77227d",
+      "enSha256": "84f91826a5378cfb0c1b9e2a111b9b5dad9257cc58ac8a133b8c173adc361b0c"
     }
   ],
   "pending": [],

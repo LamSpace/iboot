@@ -1,0 +1,33 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "iboot-service.fullname" . }}
+  namespace: {{ include "iboot-service.namespace" . }}
+  labels:
+    {{- include "iboot-service.labels" . | nindent 4 }}
+  annotations:
+    # 网关只接受 mTLS：Ingress 以 HTTPS 回源并出示门户客户端证书。
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.ingress.kubernetes.io/proxy-ssl-secret: {{ printf "%s/%s" (include "iboot-service.namespace" .) .Values.ingress.clientSecretName | quote }}
+    nginx.ingress.kubernetes.io/proxy-ssl-verify: "on"
+    nginx.ingress.kubernetes.io/proxy-ssl-name: {{ .Values.name | quote }}
+    nginx.ingress.kubernetes.io/proxy-ssl-server-name: "on"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host | quote }}
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  rules:
+    - host: {{ .Values.ingress.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "iboot-service.fullname" . }}
+                port:
+                  number: {{ .Values.service.port }}
+{{- end }}

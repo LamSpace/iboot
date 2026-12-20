@@ -1,0 +1,6 @@
+apiVersion: v2
+name: iboot-common
+description: iBoot 通用 Helm 模板库（标签与命名约定）
+type: library
+version: 0.1.0
+appVersion: "1.0.0"

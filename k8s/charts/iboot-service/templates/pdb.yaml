@@ -1,0 +1,14 @@
+{{- if .Values.pdb.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "iboot-service.fullname" . }}
+  namespace: {{ include "iboot-service.namespace" . }}
+  labels:
+    {{- include "iboot-service.labels" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "iboot-service.selectorLabels" . | nindent 6 }}
+{{- end }}

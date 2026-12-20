@@ -1,0 +1,86 @@
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "iboot-service.fullname" . }}
+  namespace: {{ include "iboot-service.namespace" . }}
+  labels:
+    {{- include "iboot-service.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "iboot-service.selectorLabels" . | nindent 6 }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # kubelet 探针从节点发起。
+    - from:
+        - ipBlock:
+            cidr: {{ .Values.kindNodeCidr | quote }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.containerPort }}
+    {{- if .Values.networkPolicy.allowFromIngress }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: {{ .Values.containerPort }}
+    {{- end }}
+    {{- if .Values.networkPolicy.allowFromGateway }}
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: iboot-gateway
+      ports:
+        - protocol: TCP
+          port: {{ .Values.containerPort }}
+    {{- end }}
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    {{- if and .Values.hostGateway .Values.networkPolicy.hostPorts }}
+    - to:
+        - ipBlock:
+            cidr: {{ printf "%s/32" .Values.hostGateway | quote }}
+      ports:
+        {{- range .Values.networkPolicy.hostPorts }}
+        - protocol: TCP
+          port: {{ . }}
+        {{- end }}
+    {{- end }}
+    {{- if .Values.networkPolicy.allowToSystem }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: iboot-system
+      ports:
+        - protocol: TCP
+          port: 8080
+    {{- end }}
+{{- end }}
+{{- if and .Values.networkPolicy.enabled .Values.networkPolicy.defaultDeny }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: iboot-default-deny
+  namespace: {{ include "iboot-service.namespace" . }}
+  labels:
+    {{- include "iboot-service.labels" . | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+{{- end }}

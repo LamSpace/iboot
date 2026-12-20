@@ -38,7 +38,9 @@ Kind 默认 kindnet 不执行 NetworkPolicy（kind #842），因此 `disableDefa
 
 ### D3：一个 library chart + 一个通用服务 chart
 
-`deploy/charts/iboot-common` 放共享模板（镜像、环境变量、探针、资源、安全上下文），`deploy/charts/iboot-service` 组装 Deployment/Service/ConfigMap/Secret/Ingress/NetworkPolicy/PDB/HPA，两个服务只提供 values。备选「每服务一个 chart」会产生 9 份重复样板，与 C2 的目标相反；备选「只用脚本 apply」无法获得 Helm release 的幂等与回滚语义。
+所有 Kubernetes/Helm 资产集中放在仓库顶层 `k8s/`，与 `docker/` 对称：`k8s/helmfile.yaml`、`k8s/charts/`、`k8s/values/`、`k8s/kind/`（Kind 专属配置与生成物）。运行脚本继续放 `scripts/`，与 `docker-deploy.sh` 的约定一致。
+
+`k8s/charts/iboot-common` 放共享模板（镜像、环境变量、探针、资源、安全上下文），`k8s/charts/iboot-service` 组装 Deployment/Service/ConfigMap/Secret/Ingress/NetworkPolicy/PDB/HPA，两个服务只提供 values。备选「每服务一个 chart」会产生 9 份重复样板，与 C2 的目标相反；备选「只用脚本 apply」无法获得 Helm release 的幂等与回滚语义；统一目录命名为 `k8s/` 而非 `kind/`，因为 chart 与 values 后续要复用到 ACK。
 
 ### D4：宿主机中间件经 host.docker.internal 访问
 
@@ -58,7 +60,7 @@ Kind 默认 kindnet 不执行 NetworkPolicy（kind #842），因此 `disableDefa
 
 ### D6：凭据由本地生成、不入仓
 
-`scripts/kind-cluster.sh secrets`（或独立子命令）读取根 `.env`，只提取网关与系统服务需要的口令，写入 `deploy/values/secrets.local.yaml`；该文件被 `.gitignore` 覆盖，Helmfile 以 `values` 引用它生成 Secret。仓库内只保留 `secrets.example.yaml` 占位符。备选：`kubectl create secret`（不进入声明式同步，拒绝）；Sealed Secrets/Vault（S2/S7 触发条件，拒绝）。
+`scripts/kind-cluster.sh secrets`（或独立子命令）读取根 `.env`，只提取网关与系统服务需要的口令，写入 `k8s/values/secrets.local.yaml`；该文件被 `.gitignore` 覆盖，Helmfile 以 `values` 引用它生成 Secret。仓库内只保留 `secrets.example.yaml` 占位符。备选：`kubectl create secret`（不进入声明式同步，拒绝）；Sealed Secrets/Vault（S2/S7 触发条件，拒绝）。
 
 ### D7：镜像经 kind load，不使用仓库
 
@@ -105,7 +107,7 @@ Kind 默认 kindnet 不执行 NetworkPolicy（kind #842），因此 `disableDefa
 2. `scripts/kind-cluster.sh up` 创建集群、安装 Calico/ingress-nginx/metrics-server/local-path 并启动 relay。
 3. `scripts/kind-images.sh build` 构建并装载两个镜像；生成本地 secrets 与 values。
 4. `helmfile sync` 发布；重复执行验证幂等；按验收脚本检查滚动升级、自愈、NetworkPolicy 与 Ingress。
-5. 回滚：`scripts/kind-cluster.sh down` 删除集群，删除 `deploy/values/secrets.local.yaml` 与生成的 values；Compose、数据卷与 `docker/certs` 不受影响。
+5. 回滚：`scripts/kind-cluster.sh down` 删除集群，删除 `k8s/values/secrets.local.yaml` 与生成的 values；Compose、数据卷与 `docker/certs` 不受影响。
 
 ## Open Questions
 

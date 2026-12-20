@@ -37,6 +37,8 @@
 |---|---|
 | `docker-deploy.sh` | 全栈 Docker 入口：停止宿主机进程 → SVID 初始化（默认）→ 确保基础镜像 → 构建共享 builder → 构建运行期镜像 → Compose 启动并等待健康。支持 `up [core\|observability\|graph\|full]`、`status`、`logs`、`down`、`purge --yes`；`IBOOT_SVID_ENABLED=false` 回退 mkcert。 |
 | `pull-docker-images.sh` | 从 Docker Hub 拉取构建与运行期镜像（对象存储使用 pgsty/silo），供 `docker-deploy.sh` 与 Compose 使用。 |
+| `kind-cluster.sh` | 本地 Kind 集群（C2/C3）：`preflight` 检查工具与节点镜像，`up` 创建集群并安装 Calico / ingress-nginx / metrics-server / local-path 与宿主访问通道，`down`/`status`/`relay`，`secrets` 生成 `k8s/values/secrets.local.yaml`。 |
+| `kind-images.sh` | 复用共享 builder 构建 `iboot-gateway` / `iboot-system` 镜像并装载进 Kind 节点，写入 `k8s/kind/generated-images.yaml`，不依赖镜像仓库。 |
 
 ## 回归
 
