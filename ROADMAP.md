@@ -51,7 +51,7 @@
 | 线 | 定位 | 当前成熟度 |
 |---|---|---|
 | **Agent Native** | AI 是系统的一等执行单元 | 对话、RAG、编排、图谱、技能库、MCP、图编排与跨服务触发已落地；知识编译未开始 |
-| **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 与 Kind/Helm 基线（C2/C3，gateway+system）已就位；网关 native 可行性验证完成（Conditional，B 类门禁未通过）；CI/CD 与云上 ACK 未开始 |
+| **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 与 Kind/Helm 全栈基线（C2/C3，含门户唯一入口）已就位；网关 native 可行性验证完成（Conditional，B 类门禁未通过）；CI/CD 与云上 ACK 未开始 |
 | **Security Native** | 每次调用都被验证 | B0–B6 与 Token Exchange 已完成；多客户端会话未开始 |
 | **Micro Service Native** | 边界由领域模型驱动且可验证 | 拆分与治理已完成；契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘已完成（两条链路，报告 docs/zh/30），两个边界变更单已实施并归档 |
 | **SRE Native** | 告警和运维动作由 SLO/错误预算驱动 | 可观测栈、SLO 基线、燃烧率告警/Runbook 与 Trace-Log 关联已完成；上云与成本观测未开始 |
@@ -176,7 +176,7 @@ A4 的 A4a/A4b 已于 2026-12-06 分三次变更完成并归档，见 §4.2；�
 |---|---|---|---|
 | 本地容器化 | 八个业务服务、网关、`iboot-ops` 与前端均有 Dockerfile；Compose 全量模式可跑 | 全部服务 | [docker/README.md](docker/README.md) |
 | 本地基础设施 | Compose 管理 MySQL/Redis/ES/Nacos/RocketMQ/Kafka/Seata/OPA 等；`dev-init.sh` 一键拉起 | 本地开发 | [scripts/README.md](scripts/README.md) |
-| 本地 Kind/Helm 基线 | Kind 拉起 Kubernetes，Helmfile 发布网关与系统服务；滚动升级零 5xx、Pod 自愈、NetworkPolicy 与 Ingress mTLS 已验收 | `iboot-gateway`、`iboot-system` | [docs/zh/33](<./docs/zh/33-本地 Kind 与 Helm 部署.md>) |
+| 本地 Kind/Helm 基线 | Kind 拉起 Kubernetes，Helmfile 发布全部业务服务、网关、运维控制台与门户；门户为唯一入口，滚动升级零 5xx、Pod 自愈、NetworkPolicy、认证密钥共享与 Ingress mTLS 已验收 | 全部服务 | [docs/zh/33](<./docs/zh/33-本地 Kind 与 Helm 部署.md>) |
 
 ### 5.3 未完成路线
 
@@ -184,7 +184,7 @@ A4 的 A4a/A4b 已于 2026-12-06 分三次变更完成并归档，见 §4.2；�
 |---|---|---|---|---|
 | C1 | 镜像工程 | 每服务 Dockerfile + 非 root 运行 + 推 ACR；基础镜像需与 GraalVM/native 路线兼容 | 下一步 | 每服务镜像可构建、可启动 |
 | C2 | Helm 组织 | Helmfile + 一个通用 library chart，避免 9 份重复样板 | 已完成（本地 Kind 基线，见 docs/zh/33） | `helmfile sync` 幂等 |
-| C3 | K8s 清单 | Deployment/Service/ConfigMap/Secret/HPA/PDB/NetworkPolicy/Ingress(ALB)/命名空间(dev, prod)；Secret 走 KMS 或 ACK Secret，不入仓 | 已完成（本地 Kind 基线：gateway + system、dev 命名空间、ingress-nginx；ALB/KMS/生产 namespace 随 C4/C5） | 滚动升级零 5xx；删 Pod 自愈 |
+| C3 | K8s 清单 | Deployment/Service/ConfigMap/Secret/HPA/PDB/NetworkPolicy/Ingress(ALB)/命名空间(dev, prod)；Secret 走 KMS 或 ACK Secret，不入仓 | 已完成（本地 Kind 基线：全部业务服务 + 网关 + ops + 门户、dev 命名空间、ingress-nginx；ALB/KMS/生产 namespace 随 C4/C5） | 滚动升级零 5xx；删 Pod 自愈 |
 | C4 | 中间件分层混合 | 本地 Kind 全自建；云上数据层用 RDS MySQL / Tair / 阿里云 ES / OSS（替 Silo）/ MSE Nacos / 云 RocketMQ；Silo→OSS 依赖 `FileStorageStrategy` 抽象 | 下一步 | 本地与云上同一份镜像、不同 values 可跑 |
 | C5 | CI/CD | GitHub Actions 或云效 Flow：构建 → 镜像推 ACR → `helmfile sync` → dev 晋升 prod → `helm rollback`；密钥走 CI Secrets | 下一步 | 一次提交自动完成 dev 发布与回滚演练 |
 | C6 | 弹性 | request/limit 调优、HPA 按 CPU + 自定义 QPS 指标、突发负载用 ECI/ASK；常驻资源是主要账单 | 后续 | 压测触发 HPA 扩容 |

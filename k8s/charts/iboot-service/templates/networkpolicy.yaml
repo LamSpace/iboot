@@ -39,6 +39,24 @@ spec:
         - protocol: TCP
           port: {{ .Values.containerPort }}
     {{- end }}
+    {{- if .Values.networkPolicy.allowFromPortal }}
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: iboot-portal
+      ports:
+        - protocol: TCP
+          port: {{ .Values.containerPort }}
+    {{- end }}
+    {{- range .Values.networkPolicy.ingressSources }}
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .name }}
+      ports:
+        - protocol: TCP
+          port: {{ .port | default $.Values.containerPort }}
+    {{- end }}
   egress:
     - to:
         - namespaceSelector:
@@ -67,6 +85,15 @@ spec:
       ports:
         - protocol: TCP
           port: 8080
+    {{- end }}
+    {{- range .Values.networkPolicy.egressTargets }}
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .name }}
+      ports:
+        - protocol: TCP
+          port: {{ .port }}
     {{- end }}
 {{- end }}
 {{- if and .Values.networkPolicy.enabled .Values.networkPolicy.defaultDeny }}

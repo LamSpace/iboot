@@ -150,3 +150,4 @@ k8s/kind/.generated-config.yaml
 k8s/kind/generated-values.yaml
 k8s/kind/generated-images.yaml
 k8s/kind/.cache/
+k8s/kind/.auth-jwk.json

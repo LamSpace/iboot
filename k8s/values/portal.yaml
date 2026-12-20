@@ -1,0 +1,96 @@
+# iboot-portal 的本地 Kind values（唯一公开入口）。
+name: iboot-portal
+namespace: iboot-dev
+
+image:
+  repository: iboot-portal
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+containerPort: 443
+
+secretsKey: portalSecrets
+
+service:
+  port: 443
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# 门户镜像的 nginx 以 root 运行主进程监听 443 并写入 /var/cache/nginx。
+podSecurityContext:
+  runAsNonRoot: false
+  runAsUser: 0
+  runAsGroup: 0
+  fsGroup: 0
+mountCerts: false
+
+extraHostPathMounts:
+  - name: portal-cert
+    hostPath: /certs/portal.pem
+    mountPath: /etc/nginx/certs/portal.pem
+  - name: portal-key
+    hostPath: /certs/portal-key.pem
+    mountPath: /etc/nginx/certs/portal-key.pem
+  - name: portal-rootca
+    hostPath: /certs/ca/rootCA.pem
+    mountPath: /certs/rootCA.pem
+
+env:
+  SSL_CERT_FILE: /certs/rootCA.pem
+
+customStartupProbe:
+  exec:
+    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1/ >/dev/null"]
+  failureThreshold: 36
+  periodSeconds: 5
+
+customReadinessProbe:
+  exec:
+    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1/ >/dev/null"]
+  initialDelaySeconds: 5
+  periodSeconds: 10
+
+customLivenessProbe:
+  exec:
+    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1/ >/dev/null"]
+  initialDelaySeconds: 30
+  periodSeconds: 20
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+ingress:
+  enabled: true
+  className: nginx
+  host: localhost
+  tlsSecretName: iboot-ingress-tls
+  clientSecretName: iboot-ingress-client-tls
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+    nginx.ingress.kubernetes.io/proxy-ssl-secret: "iboot-dev/iboot-ingress-client-tls"
+    nginx.ingress.kubernetes.io/proxy-ssl-verify: "on"
+    # 门户证书 SAN 含 localhost 而不含 iboot-portal。
+    nginx.ingress.kubernetes.io/proxy-ssl-name: "localhost"
+    nginx.ingress.kubernetes.io/proxy-ssl-server-name: "on"
+
+networkPolicy:
+  enabled: true
+  defaultDeny: false
+  allowFromIngress: true
+  egressTargets:
+    - name: iboot-gateway
+      port: 8088
+    - name: iboot-system
+      port: 8080
+    - name: iboot-ops
+      port: 8089

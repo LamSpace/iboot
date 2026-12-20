@@ -1,0 +1,34 @@
+# 全部部署单元共享的非敏感配置；服务 values 在其后覆盖。
+env:
+  TZ: Asia/Shanghai
+  MYSQL_HOST: host.docker.internal
+  MYSQL_PORT: "3306"
+  REDIS_HOST: host.docker.internal
+  REDIS_PORT: "6379"
+  REDIS_SSL_ENABLED: "true"
+  NACOS_SERVER_ADDR: https://host.docker.internal:8848
+  SEATA_SERVER_ADDR: host.docker.internal:8091
+  IBOOT_SEATA_ENABLED: "true"
+  TEMPO_OTLP: https://host.docker.internal:4318/v1/traces
+  ELASTICSEARCH_URIS: https://host.docker.internal:9200
+  JWT_JWK_SET_URI: https://iboot-auth:8083/oauth2/jwks
+  IBOOT_SERVICE_AUTHORIZATION_ENABLED: "true"
+  IBOOT_SERVICE_AUTHORIZATION_OPA_URL: http://host.docker.internal:8181
+  IBOOT_SERVICE_AUTHORIZATION_OPA_TIMEOUT: 1500ms
+  IBOOT_INTERNAL_TLS_ENABLED: "true"
+  IBOOT_LOGGING_KAFKA_ENABLED: "false"
+  IBOOT_FILE_STORAGE_TYPE: silo
+  IBOOT_FILE_SILO_ENDPOINT: https://host.docker.internal:9000
+  IBOOT_AI_SILO_ENDPOINT: https://host.docker.internal:9000
+  IBOOT_ROCKETMQ_ENDPOINTS: host.docker.internal:18081
+  IBOOT_ROCKETMQ_SSL_ENABLED: "true"
+  IBOOT_SYSTEM_BASE_URL: https://iboot-system:8080
+  IBOOT_AUTH_ISSUER: https://localhost
+  IBOOT_AUTH_REDIRECT_URI: https://localhost/callback
+  IBOOT_AUTH_LOGOUT_REDIRECT_URI: https://localhost/login
+  IBOOT_AUTH_COOKIE_SECURE: "true"
+  IBOOT_TRACING_ENABLED: "true"
+  IBOOT_TRACING_SAMPLE: "1.0"
+  IBOOT_TOKEN_EXCHANGE_ENABLED: "true"
+  IBOOT_TOKEN_EXCHANGE_AUTH_BASE_URL: https://iboot-auth
+  MANAGEMENT_HEALTH_MAIL_ENABLED: "false"

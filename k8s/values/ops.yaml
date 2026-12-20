@@ -1,0 +1,56 @@
+# iboot-ops 的本地 Kind values（运维控制台，由门户代理 /sba 等路径）。
+name: iboot-ops
+namespace: iboot-dev
+
+image:
+  repository: iboot-ops
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+containerPort: 8089
+
+secretsKey: opsSecrets
+
+service:
+  port: 8089
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+
+env:
+  IBOOT_OPS_SECURITY_ENABLED: "false"
+  IBOOT_OPS_USER: ops
+  APP_NAME: iboot-ops
+  JAVA_OPTIONS: "-Xms256m -Xmx512m --enable-native-access=ALL-UNNAMED"
+  JAVA_TOOL_OPTIONS: >-
+    -Djavax.net.ssl.trustStore=/certs/truststore.p12
+    -Djavax.net.ssl.trustStorePassword=changeit
+    -Djavax.net.ssl.trustStoreType=PKCS12
+    -Dnacos.remote.client.rpc.tls.enable=true
+    -Dnacos.remote.client.rpc.tls.trustCollectionChainPath=file:/certs/ca/rootCA.pem
+    -Dnacos.remote.client.rpc.tls.trustAll=false
+    -Dnacos.remote.client.rpc.tls.mutualAuth=true
+    -Dnacos.remote.client.rpc.tls.certChainFile=file:/certs/services/iboot-ops.pem
+    -Dnacos.remote.client.rpc.tls.certPrivateKey=file:/certs/services/iboot-ops-key.pem
+
+pdb:
+  enabled: false
+hpa:
+  enabled: false
+
+networkPolicy:
+  enabled: true
+  defaultDeny: false
+  allowFromPortal: true
+  hostPorts:
+    - 8848
+    - 9848
+    - 9200
+    - 8181
+    - 4318
