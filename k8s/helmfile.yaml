@@ -1,8 +1,8 @@
-# iBoot 本地 Kind 部署入口。
+# iBoot 本地 Kind 全栈部署入口。
 #
 # 前置：scripts/kind-cluster.sh up
-#        scripts/kind-images.sh
 #        scripts/kind-cluster.sh secrets
+#        scripts/kind-images.sh
 # 发布：helmfile -f k8s/helmfile.yaml sync
 releases:
   - name: iboot-system
@@ -10,7 +10,120 @@ releases:
     createNamespace: true
     chart: ./charts/iboot-service
     values:
+      - ./values/common.yaml
       - ./values/system.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-auth
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/auth.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-ai
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/ai.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-file
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/file.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-notify
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/notify.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-job
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/job.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-workflow
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/workflow.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-monitor
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/monitor.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-ops
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-system
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/ops.yaml
       - ./kind/generated-values.yaml
       - ./kind/generated-images.yaml
       - ./values/secrets.local.yaml
@@ -21,9 +134,34 @@ releases:
     namespace: iboot-dev
     needs:
       - iboot-dev/iboot-system
+      - iboot-dev/iboot-auth
+      - iboot-dev/iboot-ai
+      - iboot-dev/iboot-file
+      - iboot-dev/iboot-notify
+      - iboot-dev/iboot-job
+      - iboot-dev/iboot-workflow
+      - iboot-dev/iboot-monitor
+      - iboot-dev/iboot-ops
     chart: ./charts/iboot-service
     values:
+      - ./values/common.yaml
       - ./values/gateway.yaml
+      - ./kind/generated-values.yaml
+      - ./kind/generated-images.yaml
+      - ./values/secrets.local.yaml
+    wait: true
+    timeout: 300
+
+  - name: iboot-portal
+    namespace: iboot-dev
+    needs:
+      - iboot-dev/iboot-gateway
+      - iboot-dev/iboot-system
+      - iboot-dev/iboot-ops
+    chart: ./charts/iboot-service
+    values:
+      - ./values/common.yaml
+      - ./values/portal.yaml
       - ./kind/generated-values.yaml
       - ./kind/generated-images.yaml
       - ./values/secrets.local.yaml

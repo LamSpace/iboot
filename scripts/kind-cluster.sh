@@ -383,7 +383,7 @@ cmd_down() {
         log "Kind 集群 $CLUSTER_NAME 不存在"
     fi
     # 只清理 k8s/ 下的生成物；Compose、数据卷与 docker/certs 不受影响。
-    rm -f "$KIND_CONFIG_GENERATED" "$GENERATED_VALUES" "$GENERATED_IMAGES" "$SECRETS_FILE"
+    rm -f "$KIND_CONFIG_GENERATED" "$GENERATED_VALUES" "$GENERATED_IMAGES" "$SECRETS_FILE" "$ROOT/k8s/kind/.auth-jwk.json"
 }
 
 cmd_relay() {
@@ -431,12 +431,12 @@ cmd_status() {
     fi
 }
 
-# 从根 .env 与证书生成本地 values；只输出网关与系统服务需要的键，不打印真实值。
+# 从根 .env 与证书生成本地 values；按服务输出凭据与认证 JWK，不打印真实值。
 cmd_secrets() {
     [ -f "$ROOT/.env" ] || fail "缺少 $ROOT/.env"
     mkdir -p "$(dirname "$SECRETS_FILE")"
     python3 - "$ROOT" "$SECRETS_FILE" <<'PY'
-import base64, pathlib, re, sys
+import base64, json, pathlib, sys, uuid
 
 root = pathlib.Path(sys.argv[1])
 out = pathlib.Path(sys.argv[2])
@@ -449,43 +449,223 @@ for line in (root / ".env").read_text(encoding="utf-8").splitlines():
     key, value = line.split("=", 1)
     env[key.strip()] = value.strip().strip('"').strip("'")
 
+DEFAULTS = {
+    "IBOOT_SYSTEM_INTERNAL_TOKEN": "iboot-dev-internal-token",
+    "IBOOT_AI_TOKEN_EXCHANGE_SECRET": "iboot-dev-ai-exchange-secret",
+    "IBOOT_FILE_TOKEN_EXCHANGE_SECRET": "iboot-dev-file-exchange-secret",
+    "IBOOT_JOB_TOKEN_EXCHANGE_SECRET": "iboot-dev-job-exchange-secret",
+    "IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET": "iboot-dev-monitor-exchange-secret",
+    "IBOOT_WORKFLOW_TOKEN_EXCHANGE_SECRET": "iboot-dev-workflow-exchange-secret",
+}
+
 def need(key):
     value = env.get(key, "")
     if not value:
         raise SystemExit(f"[kind-cluster] .env 缺少必填项：{key}")
     return value
 
-def q(value):
-    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def value(key, default=None):
+    if key in env and env[key] != "":
+        return env[key]
+    if default is not None:
+        return default
+    if key in DEFAULTS:
+        return DEFAULTS[key]
+    return need(key)
+
+COMMON_KEYS = {
+    "TZ", "MYSQL_HOST", "MYSQL_PORT", "REDIS_HOST", "REDIS_PORT", "REDIS_SSL_ENABLED",
+    "NACOS_SERVER_ADDR", "SEATA_SERVER_ADDR", "IBOOT_SEATA_ENABLED", "TEMPO_OTLP",
+    "ELASTICSEARCH_URIS", "JWT_JWK_SET_URI", "IBOOT_SERVICE_AUTHORIZATION_ENABLED",
+    "IBOOT_SERVICE_AUTHORIZATION_OPA_URL", "IBOOT_SERVICE_AUTHORIZATION_OPA_TIMEOUT",
+    "IBOOT_INTERNAL_TLS_ENABLED", "IBOOT_LOGGING_KAFKA_ENABLED", "IBOOT_FILE_STORAGE_TYPE",
+    "IBOOT_FILE_SILO_ENDPOINT", "IBOOT_AI_SILO_ENDPOINT", "IBOOT_ROCKETMQ_ENDPOINTS",
+    "IBOOT_ROCKETMQ_SSL_ENABLED", "IBOOT_SYSTEM_BASE_URL", "IBOOT_AUTH_ISSUER",
+    "IBOOT_AUTH_REDIRECT_URI", "IBOOT_AUTH_LOGOUT_REDIRECT_URI", "IBOOT_AUTH_COOKIE_SECURE",
+    "IBOOT_TRACING_ENABLED", "IBOOT_TRACING_SAMPLE", "IBOOT_TOKEN_EXCHANGE_ENABLED",
+    "IBOOT_TOKEN_EXCHANGE_AUTH_BASE_URL", "MANAGEMENT_HEALTH_MAIL_ENABLED",
+}
+REWRITE_HOST_KEYS = {"IBOOT_AI_GRAPH_URI"}
+
+def prefix(prefix_value):
+    out = {}
+    for k, v in env.items():
+        if not (k.startswith(prefix_value) and v != ""):
+            continue
+        if k in COMMON_KEYS:
+            continue
+        if k in REWRITE_HOST_KEYS:
+            v = v.replace("://localhost:", "://host.docker.internal:").replace("://127.0.0.1:", "://host.docker.internal:")
+        out[k] = v
+    return out
+
+def service_map(service, password_env, extra=None):
+    m = {
+        "MYSQL_USERNAME": f"iboot_{service}",
+        "MYSQL_PASSWORD": need(password_env),
+        "REDIS_USERNAME": f"iboot_{service}",
+        "REDIS_PASSWORD": need(f"REDIS_{service.upper()}_PASSWORD"),
+        "NACOS_USERNAME": f"iboot_{service}",
+        "NACOS_PASSWORD": need(f"NACOS_{service.upper()}_PASSWORD"),
+    }
+    if extra:
+        m.update(extra)
+    return m
+
+secrets = {}
+secrets["systemSecrets"] = {
+    **service_map("system", "MYSQL_SYSTEM_PASSWORD"),
+    "IBOOT_SYSTEM_INTERNAL_TOKEN": value("IBOOT_SYSTEM_INTERNAL_TOKEN"),
+}
+secrets["gatewaySecrets"] = {
+    "NACOS_USERNAME": "iboot_gateway",
+    "NACOS_PASSWORD": need("NACOS_GATEWAY_PASSWORD"),
+}
+auth_extra = {
+    "IBOOT_AI_TOKEN_EXCHANGE_SECRET": value("IBOOT_AI_TOKEN_EXCHANGE_SECRET"),
+    "IBOOT_FILE_TOKEN_EXCHANGE_SECRET": value("IBOOT_FILE_TOKEN_EXCHANGE_SECRET"),
+    "IBOOT_JOB_TOKEN_EXCHANGE_SECRET": value("IBOOT_JOB_TOKEN_EXCHANGE_SECRET"),
+    "IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET": value("IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET"),
+    "IBOOT_WORKFLOW_TOKEN_EXCHANGE_SECRET": value("IBOOT_WORKFLOW_TOKEN_EXCHANGE_SECRET"),
+}
+secrets["authSecrets"] = service_map("auth", "MYSQL_AUTH_PASSWORD", auth_extra)
+
+ai_extra = {
+    "ELASTICSEARCH_USERNAME": "iboot_ai",
+    "ELASTICSEARCH_PASSWORD": need("ES_AI_PASSWORD"),
+    "IBOOT_AI_SILO_ACCESS_KEY": need("SILO_AI_ACCESS_KEY"),
+    "IBOOT_AI_SILO_SECRET_KEY": need("SILO_AI_SECRET_KEY"),
+    "IBOOT_AI_TOKEN_EXCHANGE_SECRET": value("IBOOT_AI_TOKEN_EXCHANGE_SECRET"),
+}
+ai_extra.update(prefix("DASHSCOPE_"))
+ai_extra.update(prefix("IBOOT_AI_"))
+ai_extra["IBOOT_AI_SILO_ENDPOINT"] = "https://host.docker.internal:9000"
+if "IBOOT_AI_GRAPH_PASSWORD" not in ai_extra and env.get("NEO4J_PASSWORD"):
+    ai_extra["IBOOT_AI_GRAPH_PASSWORD"] = env["NEO4J_PASSWORD"]
+secrets["aiSecrets"] = service_map("ai", "MYSQL_AI_PASSWORD", ai_extra)
+
+file_extra = {
+    "IBOOT_FILE_SILO_ACCESS_KEY": value("SILO_FILE_ACCESS_KEY", "iboot_file"),
+    "IBOOT_FILE_SILO_SECRET_KEY": need("SILO_FILE_SECRET_KEY"),
+    "IBOOT_FILE_TOKEN_EXCHANGE_SECRET": value("IBOOT_FILE_TOKEN_EXCHANGE_SECRET"),
+}
+file_extra.update(prefix("IBOOT_FILE_"))
+file_extra["IBOOT_FILE_SILO_ENDPOINT"] = "https://host.docker.internal:9000"
+secrets["fileSecrets"] = service_map("file", "MYSQL_FILE_PASSWORD", file_extra)
+
+notify_extra = {
+    "ELASTICSEARCH_USERNAME": "iboot_notify",
+    "ELASTICSEARCH_PASSWORD": need("ES_NOTIFY_PASSWORD"),
+    "IBOOT_ROCKETMQ_ACCESS_KEY": need("ROCKETMQ_NOTIFY_ACCESS_KEY"),
+    "IBOOT_ROCKETMQ_SECRET_KEY": need("ROCKETMQ_NOTIFY_SECRET_KEY"),
+}
+for p in ("MAIL_", "IBOOT_DINGTALK_", "IBOOT_SMS_", "IBOOT_NOTIFY_", "IBOOT_NOTIFICATION_"):
+    notify_extra.update(prefix(p))
+secrets["notifySecrets"] = service_map("notify", "MYSQL_NOTIFY_PASSWORD", notify_extra)
+
+job_extra = {
+    "IBOOT_FILE_SILO_ACCESS_KEY": value("SILO_JOB_ACCESS_KEY", "iboot_job"),
+    "IBOOT_FILE_SILO_SECRET_KEY": need("SILO_JOB_SECRET_KEY"),
+    "IBOOT_JOB_TOKEN_EXCHANGE_SECRET": value("IBOOT_JOB_TOKEN_EXCHANGE_SECRET"),
+}
+for p in ("IBOOT_BACKUP_", "IBOOT_AGENT_TRIGGER_"):
+    job_extra.update(prefix(p))
+secrets["jobSecrets"] = service_map("job", "MYSQL_JOB_PASSWORD", job_extra)
+
+workflow_extra = {
+    "IBOOT_ROCKETMQ_ACCESS_KEY": need("ROCKETMQ_WORKFLOW_ACCESS_KEY"),
+    "IBOOT_ROCKETMQ_SECRET_KEY": need("ROCKETMQ_WORKFLOW_SECRET_KEY"),
+    "IBOOT_WORKFLOW_TOKEN_EXCHANGE_SECRET": value("IBOOT_WORKFLOW_TOKEN_EXCHANGE_SECRET"),
+    "IBOOT_SYSTEM_INTERNAL_TOKEN": value("IBOOT_SYSTEM_INTERNAL_TOKEN"),
+}
+workflow_extra.update(prefix("IBOOT_AGENT_TRIGGER_"))
+secrets["workflowSecrets"] = service_map("workflow", "MYSQL_WORKFLOW_PASSWORD", workflow_extra)
+
+monitor_extra = {
+    "ELASTICSEARCH_USERNAME": "iboot_monitor",
+    "ELASTICSEARCH_PASSWORD": need("ES_MONITOR_PASSWORD"),
+    "IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET": value("IBOOT_MONITOR_TOKEN_EXCHANGE_SECRET"),
+}
+secrets["monitorSecrets"] = service_map("monitor", "MYSQL_MONITOR_PASSWORD", monitor_extra)
+
+secrets["opsSecrets"] = {
+    "NACOS_USERNAME": "iboot_ops",
+    "NACOS_PASSWORD": need("NACOS_OPS_PASSWORD"),
+}
+
+# 认证签名 JWK：首次生成并持久化到本地忽略文件，后续复用，保证多副本与重启一致。
+jwk_path = root / "k8s/kind/.auth-jwk.json"
+if not jwk_path.is_file():
+    try:
+        from cryptography.hazmat.primitives.asymmetric import rsa
+    except ImportError as exc:
+        raise SystemExit("[kind-cluster] 缺少 python3 cryptography，无法生成认证签名 JWK") from exc
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    priv = key.private_numbers()
+    pub = priv.public_numbers
+
+    def b64u(number):
+        length = max(1, (number.bit_length() + 7) // 8)
+        return base64.urlsafe_b64encode(number.to_bytes(length, "big")).rstrip(b"=").decode("ascii")
+
+    jwk = {
+        "kty": "RSA",
+        "kid": str(uuid.uuid4()),
+        "n": b64u(pub.n),
+        "e": b64u(pub.e),
+        "d": b64u(priv.d),
+        "p": b64u(priv.p),
+        "q": b64u(priv.q),
+        "dp": b64u(priv.dmp1),
+        "dq": b64u(priv.dmq1),
+        "qi": b64u(priv.iqmp),
+    }
+    jwk_path.parent.mkdir(parents=True, exist_ok=True)
+    jwk_path.write_text(json.dumps(jwk, separators=(",", ":")), encoding="utf-8")
+    jwk_path.chmod(0o600)
+
+secrets["authFiles"] = {
+    "iboot-auth-jwk.json": base64.b64encode(jwk_path.read_bytes()).decode("ascii"),
+}
 
 certs = root / "docker/certs/runtime"
 
 def b64(path):
     return base64.b64encode(path.read_bytes()).decode("ascii")
 
-lines = [
-    "# 由 scripts/kind-cluster.sh secrets 生成，请勿提交。",
-    "systemSecrets:",
-    f"  MYSQL_USERNAME: {q('iboot_system')}",
-    f"  MYSQL_PASSWORD: {q(need('MYSQL_SYSTEM_PASSWORD'))}",
-    f"  REDIS_USERNAME: {q('iboot_system')}",
-    f"  REDIS_PASSWORD: {q(need('REDIS_SYSTEM_PASSWORD'))}",
-    f"  NACOS_USERNAME: {q('iboot_system')}",
-    f"  NACOS_PASSWORD: {q(need('NACOS_SYSTEM_PASSWORD'))}",
-    f"  IBOOT_SYSTEM_INTERNAL_TOKEN: {q(env.get('IBOOT_SYSTEM_INTERNAL_TOKEN') or 'iboot-dev-internal-token')}",
-    "gatewaySecrets:",
-    f"  NACOS_USERNAME: {q('iboot_gateway')}",
-    f"  NACOS_PASSWORD: {q(need('NACOS_GATEWAY_PASSWORD'))}",
-    "ingressTls:",
-    f"  cert: {q(b64(certs / 'portal.pem'))}",
-    f"  key: {q(b64(certs / 'portal-key.pem'))}",
-    f"  ca: {q(b64(certs / 'ca/rootCA.pem'))}",
-    "ingressClientTls:",
-    f"  cert: {q(b64(certs / 'portal.pem'))}",
-    f"  key: {q(b64(certs / 'portal-key.pem'))}",
-    f"  ca: {q(b64(certs / 'ca/rootCA.pem'))}",
-]
-out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+secrets["ingressTls"] = {
+    "cert": b64(certs / "portal.pem"),
+    "key": b64(certs / "portal-key.pem"),
+    "ca": b64(certs / "ca/rootCA.pem"),
+}
+secrets["ingressClientTls"] = {
+    "cert": b64(certs / "portal.pem"),
+    "key": b64(certs / "portal-key.pem"),
+    "ca": b64(certs / "ca/rootCA.pem"),
+}
+
+try:
+    import yaml
+    text = "# 由 scripts/kind-cluster.sh secrets 生成，请勿提交。\n" + yaml.safe_dump(
+        secrets, allow_unicode=True, sort_keys=True, default_flow_style=False
+    )
+except ImportError:
+    def q(v):
+        return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+    def emit(mapping, indent):
+        lines = []
+        for key, val in mapping.items():
+            if isinstance(val, dict):
+                lines.append(f"{' ' * indent}{key}:")
+                lines.extend(emit(val, indent + 2))
+            else:
+                lines.append(f"{' ' * indent}{key}: {q(val)}")
+        return lines
+
+    text = "# 由 scripts/kind-cluster.sh secrets 生成，请勿提交。\n" + "\n".join(emit(secrets, 0)) + "\n"
+
+out.write_text(text, encoding="utf-8")
 print(f"[kind-cluster] 已生成 {out}")
 PY
 }

@@ -25,23 +25,15 @@ resources:
 
 env:
   SPRING_PROFILES_ACTIVE: local
-  NACOS_SERVER_ADDR: https://host.docker.internal:8848
   SENTINEL_DASHBOARD: https://host.docker.internal:8858
-  TEMPO_OTLP: https://host.docker.internal:4318/v1/traces
-  IBOOT_SERVICE_AUTHORIZATION_ENABLED: "true"
-  IBOOT_SERVICE_AUTHORIZATION_OPA_URL: http://host.docker.internal:8181
-  IBOOT_SERVICE_AUTHORIZATION_OPA_TIMEOUT: 500ms
-  IBOOT_INTERNAL_TLS_ENABLED: "true"
-  IBOOT_LOGGING_KAFKA_ENABLED: "false"
-  MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
   IBOOT_SYSTEM_URI: https://iboot-system:8080
-  IBOOT_AUTH_URI: https://host.docker.internal:8083
-  IBOOT_AI_URI: https://host.docker.internal:8081
-  IBOOT_FILE_URI: https://host.docker.internal:8082
-  IBOOT_NOTIFY_URI: https://host.docker.internal:8084
-  IBOOT_JOB_URI: https://host.docker.internal:8085
-  IBOOT_WORKFLOW_URI: https://host.docker.internal:8086
-  IBOOT_MONITOR_URI: https://host.docker.internal:8087
+  IBOOT_AUTH_URI: https://iboot-auth:8083
+  IBOOT_AI_URI: https://iboot-ai:8081
+  IBOOT_FILE_URI: https://iboot-file:8082
+  IBOOT_NOTIFY_URI: https://iboot-notify:8084
+  IBOOT_JOB_URI: https://iboot-job:8085
+  IBOOT_WORKFLOW_URI: https://iboot-workflow:8086
+  IBOOT_MONITOR_URI: https://iboot-monitor:8087
   JAVA_OPTIONS: "-Xms256m -Xmx512m --enable-native-access=ALL-UNNAMED"
   JAVA_TOOL_OPTIONS: >-
     -Djavax.net.ssl.trustStore=/certs/truststore.p12
@@ -54,29 +46,34 @@ env:
     -Dnacos.remote.client.rpc.tls.certChainFile=file:/certs/services/iboot-gateway.pem
     -Dnacos.remote.client.rpc.tls.certPrivateKey=file:/certs/services/iboot-gateway-key.pem
 
+# 门户是唯一公开入口，网关不再单独暴露 Ingress。
 ingress:
-  enabled: true
-  className: nginx
-  host: localhost
-  tlsSecretName: iboot-ingress-tls
-  clientSecretName: iboot-ingress-client-tls
+  enabled: false
 
 networkPolicy:
   enabled: true
   defaultDeny: true
-  allowFromIngress: true
-  allowFromGateway: false
-  allowToSystem: true
+  allowFromPortal: true
   hostPorts:
     - 8848
     - 9848
     - 8858
     - 4318
     - 8181
-    - 8081
-    - 8082
-    - 8083
-    - 8084
-    - 8085
-    - 8086
-    - 8087
+  egressTargets:
+    - name: iboot-auth
+      port: 8083
+    - name: iboot-system
+      port: 8080
+    - name: iboot-ai
+      port: 8081
+    - name: iboot-file
+      port: 8082
+    - name: iboot-notify
+      port: 8084
+    - name: iboot-job
+      port: 8085
+    - name: iboot-workflow
+      port: 8086
+    - name: iboot-monitor
+      port: 8087

@@ -16,8 +16,8 @@
     {
       "source": "docs/zh/README.md",
       "en": "docs/en/README.md",
-      "sourceSha256": "041f12c692ee6577895a4f20c76cc878fae607532489a7ce46346b72d19c8a5b",
-      "enSha256": "eaa8ff7c994d532fa2162ae5b78b3ef0569e3b2d69fb6e33e601874a42357df0"
+      "sourceSha256": "71e8e842135dfa2e496e35adf1baa2920e75bcdf48f00fc6a7ef90dcfe52bc31",
+      "enSha256": "c2ae7c44b9b52a6daeb44a038bfc63489294015898c16e9753fde7d63c6b5a9d"
     },
     {
       "source": "docs/zh/02-技术栈.md",
@@ -64,8 +64,8 @@
     {
       "source": "docs/zh/08-部署指南.md",
       "en": "docs/en/08-deployment.md",
-      "sourceSha256": "f08543349c6f4e47ad4f16aacbaaa1df8574cf77ba4a7aa35f033ebe5149310d",
-      "enSha256": "fe08cb49f44793c97c9fc74040cb65cd8d01cf5e8be520da16bf453ead93917d"
+      "sourceSha256": "8bf2772e89139ba7fd9bd9e22afdf14f8995f5785895bda2300c337400fd2bdf",
+      "enSha256": "341993c2e8d4c7f94752acccf9cc5e812e16cc9f7a80271b7c0b43cac239e596"
     },
     {
       "source": "docs/zh/12-二级缓存设计.md",
@@ -250,8 +250,8 @@
     {
       "source": "scripts/README.md",
       "en": "scripts/README.en.md",
-      "sourceSha256": "cdb67bd8885dc1c5fdb28dd42345c2b3b87081e3b6ff98c34ee78e9fc96567db",
-      "enSha256": "e0cd247bcac73ff3d7cdae37a691b22a1f2b839f9ff87979cb231d9a92d41428"
+      "sourceSha256": "8a29b898284e0dca94b83b08baeff525e88d2f4f07236b3ceb9593170fddde23",
+      "enSha256": "d9182f85843a0d0cab9f91c16554a80b152789035f9f88ef99044c59ab1ee257"
     },
     {
       "source": "docs/zh/30-微服务边界复盘.md",
@@ -292,8 +292,8 @@
     {
       "source": "docs/zh/33-本地 Kind 与 Helm 部署.md",
       "en": "docs/en/33-local-kind-helm-deployment.md",
-      "sourceSha256": "f4401cf2825ed990c0ea750bb85e9c529daa401eb1d361399b430e756d77227d",
-      "enSha256": "84f91826a5378cfb0c1b9e2a111b9b5dad9257cc58ac8a133b8c173adc361b0c"
+      "sourceSha256": "17bd69c11a6610d4e0bb962b7cbe9c83c793b86d9555bbf97b500815cd22346b",
+      "enSha256": "e9f4fc0924039930017878ed55aee614cedc650828ecb5e27bb768d132d75569"
     }
   ],
   "pending": [],

@@ -1,0 +1,74 @@
+# iboot-ai 的本地 Kind values。
+name: iboot-ai
+namespace: iboot-dev
+
+image:
+  repository: iboot-ai
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+containerPort: 8081
+
+secretsKey: aiSecrets
+
+service:
+  port: 8081
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: "1"
+    memory: 2Gi
+
+env:
+  MYSQL_SSL_PARAMS: >-
+    sslMode=VERIFY_IDENTITY&requireSSL=true&serverTimezone=UTC&characterEncoding=utf8&clientCertificateKeyStoreUrl=file:/certs/services/iboot-ai.p12&clientCertificateKeyStorePassword=changeit&clientCertificateKeyStoreType=PKCS12
+  IBOOT_AI_SILO_CLIENT_CERT_ENABLED: "true"
+  IBOOT_AI_SILO_CLIENT_CERT_KEYSTORE: /certs/services/iboot-ai.p12
+  IBOOT_AI_SILO_CLIENT_CERT_KEYSTORE_PASSWORD: changeit
+  IBOOT_AI_AGENT_ENABLED: "true"
+  JAVA_OPTIONS: "-Xms512m -Xmx1024m --enable-native-access=ALL-UNNAMED"
+  JAVA_TOOL_OPTIONS: >-
+    -Djavax.net.ssl.trustStore=/certs/truststore.p12
+    -Djavax.net.ssl.trustStorePassword=changeit
+    -Djavax.net.ssl.trustStoreType=PKCS12
+    -Dnacos.remote.client.rpc.tls.enable=true
+    -Dnacos.remote.client.rpc.tls.trustCollectionChainPath=file:/certs/ca/rootCA.pem
+    -Dnacos.remote.client.rpc.tls.trustAll=false
+    -Dnacos.remote.client.rpc.tls.mutualAuth=true
+    -Dnacos.remote.client.rpc.tls.certChainFile=file:/certs/services/iboot-ai.pem
+    -Dnacos.remote.client.rpc.tls.certPrivateKey=file:/certs/services/iboot-ai-key.pem
+
+pdb:
+  enabled: false
+hpa:
+  enabled: false
+
+networkPolicy:
+  enabled: true
+  defaultDeny: false
+  allowFromGateway: true
+  hostPorts:
+    - 3306
+    - 6379
+    - 8848
+    - 9848
+    - 9200
+    - 9000
+    - 8181
+    - 4318
+    - 7687
+  egressTargets:
+    - name: iboot-auth
+      port: 8083
+    - name: iboot-system
+      port: 8080
+    - name: iboot-job
+      port: 8085
+    - name: iboot-workflow
+      port: 8086
+    - name: iboot-monitor
+      port: 8087

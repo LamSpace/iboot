@@ -1,0 +1,62 @@
+# iboot-auth 的本地 Kind values（入口与登录链，双副本共享预生成签名密钥）。
+name: iboot-auth
+namespace: iboot-dev
+
+image:
+  repository: iboot-auth
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+containerPort: 8083
+
+secretsKey: authSecrets
+secretFilesKey: authFiles
+fileSecretsMountPath: /app/keys
+
+service:
+  port: 8083
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+
+env:
+  MYSQL_SSL_PARAMS: >-
+    sslMode=VERIFY_IDENTITY&requireSSL=true&serverTimezone=UTC&characterEncoding=utf8&clientCertificateKeyStoreUrl=file:/certs/services/iboot-auth.p12&clientCertificateKeyStorePassword=changeit&clientCertificateKeyStoreType=PKCS12
+  IBOOT_AUTH_JWK_FILE: /app/keys/iboot-auth-jwk.json
+  JAVA_OPTIONS: "-Xms256m -Xmx512m --enable-native-access=ALL-UNNAMED"
+  JAVA_TOOL_OPTIONS: >-
+    -Djavax.net.ssl.trustStore=/certs/truststore.p12
+    -Djavax.net.ssl.trustStorePassword=changeit
+    -Djavax.net.ssl.trustStoreType=PKCS12
+    -Dnacos.remote.client.rpc.tls.enable=true
+    -Dnacos.remote.client.rpc.tls.trustCollectionChainPath=file:/certs/ca/rootCA.pem
+    -Dnacos.remote.client.rpc.tls.trustAll=false
+    -Dnacos.remote.client.rpc.tls.mutualAuth=true
+    -Dnacos.remote.client.rpc.tls.certChainFile=file:/certs/services/iboot-auth.pem
+    -Dnacos.remote.client.rpc.tls.certPrivateKey=file:/certs/services/iboot-auth-key.pem
+
+networkPolicy:
+  enabled: true
+  defaultDeny: false
+  allowFromGateway: true
+  ingressSources:
+    - name: iboot-system
+    - name: iboot-ai
+    - name: iboot-file
+    - name: iboot-notify
+    - name: iboot-job
+    - name: iboot-workflow
+    - name: iboot-monitor
+  hostPorts:
+    - 3306
+    - 6379
+    - 8848
+    - 9848
+    - 8181
+    - 4318

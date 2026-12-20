@@ -45,6 +45,7 @@ spec:
                 name: {{ include "iboot-service.configMapName" . }}
             - secretRef:
                 name: {{ include "iboot-service.secretName" . }}
+          {{- if .Values.mountCerts }}
           env:
             - name: IBOOT_TLS_CERT_DIR
               value: /certs
@@ -52,25 +53,53 @@ spec:
               value: /certs/services/{{ .Values.name }}.pem
             - name: IBOOT_TLS_KEY_FILE
               value: /certs/services/{{ .Values.name }}-key.pem
+          {{- end }}
           volumeMounts:
+            {{- if .Values.mountCerts }}
             - name: certs
               mountPath: /certs
               readOnly: true
+            {{- end }}
+            {{- range .Values.extraHostPathMounts }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath | quote }}
+              readOnly: {{ .readOnly | default true }}
+            {{- end }}
+            {{- if .Values.secretFilesKey }}
+            - name: secret-files
+              mountPath: {{ .Values.fileSecretsMountPath | quote }}
+              readOnly: true
+            {{- end }}
+          {{- if .Values.customStartupProbe }}
+          startupProbe:
+            {{- toYaml .Values.customStartupProbe | nindent 12 }}
+          {{- else }}
           startupProbe:
             tcpSocket:
               port: {{ .Values.containerPort }}
             failureThreshold: {{ .Values.probes.startup.failureThreshold }}
             periodSeconds: {{ .Values.probes.startup.periodSeconds }}
+          {{- end }}
+          {{- if .Values.customReadinessProbe }}
+          readinessProbe:
+            {{- toYaml .Values.customReadinessProbe | nindent 12 }}
+          {{- else }}
           readinessProbe:
             tcpSocket:
               port: {{ .Values.containerPort }}
             initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
             periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
+          {{- end }}
+          {{- if .Values.customLivenessProbe }}
+          livenessProbe:
+            {{- toYaml .Values.customLivenessProbe | nindent 12 }}
+          {{- else }}
           livenessProbe:
             tcpSocket:
               port: {{ .Values.containerPort }}
             initialDelaySeconds: {{ .Values.probes.liveness.initialDelaySeconds }}
             periodSeconds: {{ .Values.probes.liveness.periodSeconds }}
+          {{- end }}
           lifecycle:
             preStop:
               exec:
@@ -78,9 +107,23 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:
-            allowPrivilegeEscalation: false
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
       volumes:
+        {{- if .Values.mountCerts }}
         - name: certs
           hostPath:
             path: /certs
             type: Directory
+        {{- end }}
+        {{- range .Values.extraHostPathMounts }}
+        - name: {{ .name }}
+          hostPath:
+            path: {{ .hostPath | quote }}
+            type: {{ .type | default "File" }}
+        {{- end }}
+        {{- if .Values.secretFilesKey }}
+        - name: secret-files
+          secret:
+            secretName: {{ include "iboot-service.fullname" . }}-files
+            defaultMode: 0440
+        {{- end }}

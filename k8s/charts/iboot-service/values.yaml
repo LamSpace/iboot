@@ -21,6 +21,24 @@ podSecurityContext:
   runAsGroup: 999
   fsGroup: 999
 
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+
+# 是否把节点 /certs 挂到容器 /certs 并注入服务证书环境变量；门户使用独立挂载可关闭。
+mountCerts: true
+
+# 额外的 hostPath 挂载（例如门户证书文件）；type 默认 File。
+extraHostPathMounts: []
+
+# 可选的 Secret 文件卷：键名从合并后的 values 中选择，值表为 文件名 -> base64 内容。
+secretFilesKey: ""
+fileSecretsMountPath: /app/keys
+
+# 自定义探针（覆盖默认 TCP 探针）；为空时按 containerPort 做 TCP 探测。
+customStartupProbe: {}
+customReadinessProbe: {}
+customLivenessProbe: {}
+
 # 非敏感环境变量，写入 ConfigMap。
 env: {}
 # 敏感环境变量，写入 Secret；键名由 secretsKey 从合并后的 values 中选择。
@@ -63,6 +81,8 @@ ingress:
   enabled: false
   className: nginx
   host: localhost
+  backendName: ""
+  annotations: {}
   tlsSecretName: iboot-ingress-tls
   clientSecretName: iboot-ingress-client-tls
 
@@ -71,7 +91,10 @@ networkPolicy:
   defaultDeny: false
   allowFromIngress: false
   allowFromGateway: false
+  allowFromPortal: false
   allowToSystem: false
+  ingressSources: []
+  egressTargets: []
   hostPorts: []
 
 # 由 scripts/kind-cluster.sh 生成的 k8s/kind/generated-values.yaml 覆盖。

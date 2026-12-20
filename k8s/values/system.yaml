@@ -24,26 +24,10 @@ resources:
     memory: 2Gi
 
 env:
-  MYSQL_HOST: host.docker.internal
-  MYSQL_PORT: "3306"
   MYSQL_SSL_PARAMS: >-
     sslMode=VERIFY_IDENTITY&requireSSL=true&serverTimezone=UTC&characterEncoding=utf8&clientCertificateKeyStoreUrl=file:/certs/services/iboot-system.p12&clientCertificateKeyStorePassword=changeit&clientCertificateKeyStoreType=PKCS12
-  REDIS_HOST: host.docker.internal
-  REDIS_PORT: "6379"
-  REDIS_SSL_ENABLED: "true"
-  NACOS_SERVER_ADDR: https://host.docker.internal:8848
-  SEATA_SERVER_ADDR: host.docker.internal:8091
-  IBOOT_SEATA_ENABLED: "true"
-  TEMPO_OTLP: https://host.docker.internal:4318/v1/traces
-  JWT_JWK_SET_URI: https://host.docker.internal:8083/oauth2/jwks
-  IBOOT_SERVICE_AUTHORIZATION_ENABLED: "true"
-  IBOOT_SERVICE_AUTHORIZATION_OPA_URL: http://host.docker.internal:8181
-  IBOOT_SERVICE_AUTHORIZATION_OPA_TIMEOUT: 500ms
   IBOOT_FILE_STORAGE_TYPE: local
-  IBOOT_INTERNAL_TLS_ENABLED: "true"
   IBOOT_AUDIT_ENABLED: "true"
-  IBOOT_LOGGING_KAFKA_ENABLED: "false"
-  MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
   JAVA_OPTIONS: "-Xms512m -Xmx1024m --enable-native-access=ALL-UNNAMED"
   JAVA_TOOL_OPTIONS: >-
     -Djavax.net.ssl.trustStore=/certs/truststore.p12
@@ -59,16 +43,22 @@ env:
 networkPolicy:
   enabled: true
   defaultDeny: false
-  allowFromIngress: false
   allowFromGateway: true
-  allowToSystem: false
+  allowFromPortal: true
   hostPorts:
     - 3306
     - 6379
     - 8848
     - 9848
-    - 9200
-    - 8083
     - 8181
     - 8091
     - 4318
+  ingressSources:
+    - name: iboot-ai
+    - name: iboot-file
+    - name: iboot-job
+    - name: iboot-workflow
+    - name: iboot-monitor
+  egressTargets:
+    - name: iboot-auth
+      port: 8083
