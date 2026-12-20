@@ -4,7 +4,8 @@
 
 > Applies to validating the Cloud Native C2/C3 baseline locally on Docker: create a Kubernetes cluster with Kind
 > and release all business services, gateway, operations console and portal with Helmfile to verify rolling
-> updates, Pod self-healing, NetworkPolicy, the portal as sole entry and Ingress mTLS. This is an explicit optional
+> updates, Pod self-healing, NetworkPolicy, the portal as sole entry, Ingress mTLS and C6 local elasticity
+> validation (CPU HPA scaling, PDB eviction protection and resource quota tuning). This is an explicit optional
 > path and does not replace `dev-init.sh` or the full-stack Compose deployment.
 
 ## 1. Scope
@@ -106,6 +107,7 @@ k8s/
 scripts/
   kind-cluster.sh            # preflight / up / down / status / relay / secrets
   kind-images.sh             # build and load all service and portal images
+  kind-load-test.sh          # C6 local elasticity load-test script
 ```
 
 ## 4. Quick start
@@ -227,7 +229,105 @@ ss -ltn | grep -E ':(3306|6379|8848|9200|9000|18081|8181|8443)\b'
 Apart from the existing portal `80/443` and the new `127.0.0.1:8443`, no new external ports are opened; middleware
 still binds `127.0.0.1` only.
 
-## 7. Configuration
+## 7. Elasticity validation (C6 local)
+
+Local acceptance covers the CPU dimension of C6: load-triggered HPA scale-up/scale-down on the entry chain, PDB
+eviction protection, and resource quota tuning based on measured data. Custom QPS metrics, cloud ECI/ASK and cost/billing
+observability are out of local scope.
+
+### 7.1 Prerequisites
+
+- Host middleware and the Kind full stack are running per sections 2 and 4, `metrics-server` is available and
+  `kubectl -n iboot-dev top pods` returns data.
+- `kubectl -n iboot-dev get hpa` shows a CPU percentage in `TARGETS` rather than `<unknown>`.
+- The entry chain `iboot-portal`, `iboot-gateway`, `iboot-system` and `iboot-auth` enables HPA (`iboot-portal` 2→3,
+  the others 2→4); single-replica services `iboot-ai`, `iboot-file`, `iboot-notify`, `iboot-job`, `iboot-workflow`,
+  `iboot-monitor` and `iboot-ops` do not enable HPA.
+
+### 7.2 Load test and HPA scaling
+
+`scripts/kind-load-test.sh` drives HTTPS business endpoints concurrently with the host Python 3 standard library and
+verifies the local CA; by default it reuses the `regress/lib.sh` authorization-code + PKCE login (retrying failed
+logins) and supports `--duration`, `--concurrency`, `--path`, `--entry`, `--cacert`, `--token`. The default entry is
+`https://localhost:8443` and the default path is `/iboot/api/user/list`.
+
+```bash
+# Baseline
+kubectl -n iboot-dev get hpa
+kubectl -n iboot-dev top pods
+
+# 300-second load test (concurrency 16 triggers scaling without transport errors)
+bash scripts/kind-load-test.sh --duration 300 --concurrency 16 --path /iboot/api/user/list
+
+# Observe in another terminal
+kubectl -n iboot-dev get hpa -w
+kubectl -n iboot-dev top pods
+```
+
+Measured on this machine (tuned quotas):
+
+- Scale-up: within about 20–40 seconds of load start, `iboot-gateway` and `iboot-system` scale from 2 to 4 replicas and
+  `iboot-portal` scales to 3 replicas, while `iboot-auth` stays at 2; new Pods take traffic after readiness, the load
+  script completes 10918 requests all 2xx with zero transport errors and exit code 0.
+- Scale-down: about 5 minutes of stabilization after load stops, `iboot-gateway`, `iboot-system` and `iboot-portal` return
+  to 2 replicas (measured 5 min 38 s to 5 min 53 s), all Pods are ready, and entry `/` and `/iboot/api/**` work.
+- Cold start: the first concurrent token verification on a newly scaled Pod waits for `iboot-kernel`'s initial JWKS fetch
+  (`JwkSetProvider` synchronized refresh), so there is no cold-start 401 during scaling.
+
+### 7.3 Resource measurements and tuning
+
+Peak `kubectl top pods` values during load and the tuning conclusions are below (steady state is the range of 3 samples):
+
+| Service | Steady CPU / memory | Peak CPU / memory under load | Before requests / limits | After requests / limits | Rationale |
+|---|---|---|---|---|---|
+| `iboot-gateway` | 8–17m / 311–318Mi | 499m / 403Mi | CPU 250m / 500m; memory 512Mi / 1Gi | CPU 250m / 1; memory 512Mi / 1Gi | Peak reached the 500m ceiling; raising CPU limit to 1 removes throttling while requests stay unchanged to preserve the HPA threshold |
+| `iboot-system` | 40–56m / 579–584Mi | 998m / 759Mi | CPU 500m / 1; memory 1Gi / 2Gi | CPU 500m / 2; memory 1Gi / 2Gi | Peak reached the 1-core ceiling and caused client timeouts; raising CPU limit to 2 removes throttling, memory request covers the peak and limits cover JVM heap plus off-heap headroom |
+| `iboot-auth` | 6–10m / 367–376Mi | 45m / 418Mi | CPU 250m / 500m; memory 512Mi / 1Gi | unchanged | HPA did not trigger; current quotas cover steady state and peak |
+| `iboot-portal` | 5–9m / 3Mi | 90m / 13Mi | CPU 100m / 500m; memory 128Mi / 512Mi | unchanged | HPA triggers normally with ample resource headroom |
+
+The node allocates 8 CPU and 24613900Ki memory; requests stay unchanged before and after tuning (CPU 5500m, memory 8978Mi),
+so scaling to the maximum replica count remains schedulable.
+
+Load comparison (concurrency 16, 300 seconds):
+
+| Metric | Before tuning | After tuning |
+|---|---|---|
+| Requests / 2xx / non-2xx / transport errors | 9005 / 9001 / 0 / 4 TimeoutError | 10918 / 10918 / 0 / 0 |
+| Throughput (rps) | 29.98 | 36.38 |
+| p50 / p95 / p99 (ms) | 425.85 / 1057.01 / 1445.75 | 370.82 / 909.19 / 1216.80 |
+
+### 7.4 PDB eviction drill
+
+```bash
+# Before the drill, confirm 2 gateway replicas and that PDB allows 1 disruption
+kubectl -n iboot-dev get pdb iboot-gateway
+
+# Continuously probe the entry in another terminal
+while true; do curl -sS -o /dev/null -w '%{http_code}\n' \
+  --cacert docker/certs/runtime/ca/rootCA.pem https://localhost:8443/; sleep 0.5; done
+
+# Evict only gateway Pods; drain returns non-zero after PDB blocks it
+kubectl drain iboot-control-plane --pod-selector=app.kubernetes.io/name=iboot-gateway \
+  --ignore-daemonsets --delete-emptydir-data --timeout=60s
+kubectl -n iboot-dev get pdb iboot-gateway
+
+# Resume node scheduling and wait for 2 ready gateway replicas
+kubectl uncordon iboot-control-plane
+```
+
+Expected and measured: after drain evicts one gateway Pod, `minAvailable: 1` blocks eviction of the second Pod and drain
+exits non-zero; `iboot-gateway` keeps 1 ready replica, `ALLOWED DISRUPTIONS` is 0, and every entry probe is 2xx
+(measured 69 probes); after `uncordon` the gateway returns to 2 ready replicas, `ALLOWED DISRUPTIONS` returns to 1, other
+services have no restarts, and the business API returns 200 successfully.
+
+### 7.5 Local boundaries
+
+- Only CPU-utilization HPA is validated; a custom QPS metric requires in-cluster Prometheus and Prometheus Adapter and is tracked separately.
+- Cloud ECI/ASK and cost/billing observability (R5) are out of local scope; local HPA maximums are `iboot-portal` 3 and 4 for the other entry-chain services.
+- Concurrency 32 causes timeouts at the single-Pod CPU limit, so local acceptance uses concurrency 16; changing CPU requests changes the HPA threshold and requires a re-test.
+- Single-node Kind does not cover node-level failures or multi-node scheduling.
+
+## 8. Configuration
 
 - **shared config**: `k8s/values/common.yaml` provides shared env for host middleware, in-cluster key set,
   OPA/Tempo and TLS; each service values file overrides its ports, image, resources, replicas and Java/TLS options.
@@ -247,7 +347,7 @@ still binds `127.0.0.1` only.
 - **HPA/PDB**: the entry and login chain (portal, gateway, system, auth) runs two replicas with PDB/HPA; single
   replica services disable PDB/HPA.
 
-## 8. Cleanup and rollback
+## 9. Cleanup and rollback
 
 ```bash
 bash scripts/kind-cluster.sh down
@@ -257,7 +357,7 @@ bash scripts/kind-cluster.sh down
 host-channel values, image tags, `secrets.local.yaml` and `.auth-jwk.json`); Compose containers, data volumes and
 `docker/certs/` are untouched. Before releasing again, re-run `secrets` and `images`.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Symptom | Action |
 |---|---|
@@ -267,12 +367,12 @@ host-channel values, image tags, `secrets.local.yaml` and `.auth-jwk.json`); Com
 | Services cannot reach MySQL/Nacos/ES/Silo/RocketMQ | Check `hostGateway` in `k8s/kind/generated-values.yaml`; confirm the middleware is running and bound to loopback |
 | Portal returns 502 | Confirm gateway/system/ops Pods are ready and portal logs show upstream names resolve; check `iboot-ingress-client-tls` |
 | Auth Pod fails to load the signing key | Confirm `secrets` generated `.auth-jwk.json` and Secret `iboot-auth-files` exists |
-| A service is denied by NetworkPolicy | Compare `ingressSources`/`egressTargets`/`hostPorts` against the edge table in section 7 |
+| A service is denied by NetworkPolicy | Compare `ingressSources`/`egressTargets`/`hostPorts` against the edge table in section 8 |
 | `kind load docker-image` reports `content digest ... not found` | The script uses `docker save` + `ctr images import` instead to avoid multi-platform manifest issues |
 
-## 10. Known limits
+## 11. Known limits
 
-- Single-node Kind only; node-level failure drills are left to C4/C6.
+- Single-node Kind only; node-level failure drills and cloud elasticity are out of local scope.
 - Middleware stays on the host; `host.docker.internal` relies on Docker Desktop forwarding, while native Docker
   uses the relay.
 - The entry and login chain runs two replicas for zero-5xx rolling updates; single-replica services may be briefly

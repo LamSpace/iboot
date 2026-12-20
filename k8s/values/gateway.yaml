@@ -20,7 +20,8 @@ resources:
     cpu: 250m
     memory: 512Mi
   limits:
-    cpu: 500m
+    # 压测峰值单 Pod 约 360m；1 核上限避免扩容窗口内被限流，HPA 仍以 250m requests 计算利用率。
+    cpu: "1"
     memory: 1Gi
 
 env:

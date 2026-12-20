@@ -36,7 +36,8 @@ import java.util.Map;
  * {@code kid} 未命中时回源刷新，并按最小刷新间隔限流，避免伪造令牌的 {@code kid}
  * 把认证服务打成放大攻击的入口。
  *
- * <p>实例在进程内共享，缓存整体替换、读取不加锁；刷新方法本身是同步的。
+ * <p>实例在进程内共享，缓存整体替换、读取不加锁；刷新路径同步执行，首次回源期间
+ * 到达的并发请求等待刷新完成，避免冷启动请求误判无公钥。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -174,8 +175,11 @@ public class JwkSetProvider {
 
     /**
      * 仅在超过最小刷新间隔时回源。
+     *
+     * <p>与 {@link #refresh()} 共用同一把锁：首次回源尚未完成时，同时到达的并发请求会
+     * 等待刷新结束再读取缓存，避免冷启动时因节流时间已更新而直接判定无公钥。
      */
-    private void refreshIfStale() {
+    private synchronized void refreshIfStale() {
         if (System.currentTimeMillis() - lastRefreshAt < minRefreshIntervalMillis) {
             return;
         }
