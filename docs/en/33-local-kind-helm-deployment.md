@@ -141,7 +141,7 @@ bash scripts/kind-cluster.sh status
 ### 5.1 Portal entry (Ingress HTTPS + mTLS)
 
 Ingress is exposed on host `127.0.0.1:8443`. It terminates TLS with the portal certificate issued by the local CA
-and connects over HTTPS to `iboot-portal:443` (verifying the portal certificate); the portal nginx then proxies to
+and connects over HTTPS to `iboot-portal:443` (Service port; the container listens on `8443`; verifying the portal certificate); the portal nginx then proxies to
 the gateway, system service and operations console with the portal client certificate:
 
 ```bash
@@ -339,7 +339,8 @@ services have no restarts, and the business API returns 200 successfully.
 - **image tags**: `scripts/kind-images.sh` writes `k8s/kind/generated-images.yaml`; when `image.tag` is empty it
   uses that tag.
 - **portal entry**: the Ingress resource is created by the `iboot-portal` release with `proxy-ssl-name` set to
-  `localhost` (the portal certificate SAN includes `localhost`); the gateway release disables Ingress.
+  `localhost` (the portal certificate SAN includes `localhost`); the portal container runs as non-root UID/GID 999 and
+  listens on `8080`/`8443`, with Service `443` forwarding to container `8443`; the gateway release disables Ingress.
 - **NetworkPolicy**: `iboot-default-deny` denies all ingress/egress in the namespace; each service allows only its
   call edges: Ingress→portal; portal→gateway/system/ops; gateway→all business services; every service→auth
   (key set/token exchange); `ai`→system/job/workflow/monitor; `file`→system; `job`→system/ai;
@@ -377,6 +378,5 @@ host-channel values, image tags, `secrets.local.yaml` and `.auth-jwk.json`); Com
   uses the relay.
 - The entry and login chain runs two replicas for zero-5xx rolling updates; single-replica services may be briefly
   unavailable during upgrades.
-- The portal nginx master runs as root (the image default); only the portal overrides `podSecurityContext`, other
-  services stay non-root.
+- All runtime images (including the portal) run as non-root UID/GID 999; the portal container listens only on `8080`/`8443`, mapped to external `80`/`443` by Compose or the Service.
 - After rotating certificates or the auth signing key, roll-restart the affected services.

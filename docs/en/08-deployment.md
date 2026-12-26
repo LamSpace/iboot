@@ -22,7 +22,7 @@
 User / CLI
    │ HTTPS
    ▼
-iboot-portal (nginx 443 / Vite 5173, the only public entry)
+iboot-portal (nginx container 8443 → host 443 / Vite 5173, the only public entry)
    │ /iboot/api
    ▼
 iboot-gateway :8088 (routing, CORS, rate limiting, SSE passthrough)
@@ -505,13 +505,15 @@ experimental data.
 ### 8.12 Frontend Dockerfile
 
 The frontend uses `iboot-portal/Dockerfile`: `node:22-bookworm-slim` builds `dist`, which is then copied
-into an nginx runtime image. The build stage accepts `VITE_OIDC_ISSUER` (default `https://localhost`),
-and process environment variables take precedence over `.env` in the build context.
+into an nginx runtime image. The runtime image runs as non-root UID/GID 999 and the container listens only
+on `8080`/`8443`. The build stage accepts `VITE_OIDC_ISSUER` (default `https://localhost`), and process
+environment variables take precedence over `.env` in the build context.
 
 ### 8.13 Frontend Nginx Configuration
 
-The production configuration is defined by `iboot-portal/nginx.conf`: 443 serves pages, OIDC and `/api`,
-while 80 only returns 301; OIDC (`/oauth2/**`, `/.well-known/**`, `/login`, `/connect/**`) and `/api`
+The production configuration is defined by `iboot-portal/nginx.conf`: container port 8443 serves pages,
+OIDC and `/api`, while 8080 only returns 301; Compose and the Kubernetes Service map host/Ingress 80/443 to
+container 8080/8443 respectively; OIDC (`/oauth2/**`, `/.well-known/**`, `/login`, `/connect/**`) and `/api`
 proxy to `iboot-gateway:8088`, preserving the original Host and `X-Forwarded-Proto`. Same-origin portal
 paths such as `/iboot/api`, `/iboot/ai`, `/console/{service}/druid/index.html` (Druid),
 `/swagger-ui/index.html` (aggregated docs) and `/sba` are used by console entries in new tabs, and
@@ -522,7 +524,8 @@ When adding a backend same-origin path, the proxy must be added at the same time
 fallback returns `index.html` for JSON requests.
 
 Certificates are mounted at `/etc/nginx/certs/portal.pem` and `portal-key.pem`; health checks use
-`/certs/rootCA.pem` to verify HTTPS and do not use parameters that skip certificate verification.
+`/certs/rootCA.pem` to verify HTTPS (against `https://127.0.0.1:8443/`) and do not use parameters that skip
+certificate verification.
 
 ### 8.14 Docker Deployment Steps
 
@@ -679,9 +682,12 @@ later roadmap.
 
 ### 8.18 GitHub Actions Configuration
 
-The repository's current CI is `.github/workflows/regress.yml`: the PR stage runs route coverage, the
-build and gateway tests, and a scheduled job runs the full-stack regression. Builds always go through
-`scripts/build.sh`, images use the shared `docker/Dockerfile.backend` template, and no pipeline builds a
+The repository's CI includes `.github/workflows/regress.yml`: the PR stage runs route coverage, the
+build, contract and gateway tests, and a scheduled job runs the full-stack regression;
+`.github/workflows/docs-i18n.yml` runs the bilingual documentation check; `.github/workflows/images-helm.yml`
+runs `helm lint` and `helmfile template` render assertions on PRs touching images or manifests, and builds the
+shared builder, all backend runtime images and the portal image while verifying non-root execution. Builds always
+go through `scripts/build.sh`, images use the shared `docker/Dockerfile.backend` template, and no pipeline builds a
 single module only.
 
 ### 8.19 Jenkins Pipeline

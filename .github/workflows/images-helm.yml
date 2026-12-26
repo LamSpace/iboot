@@ -1,0 +1,196 @@
+# 持续集成：镜像构建与 Helm 清单交付门禁
+#
+# - PR（镜像/清单相关路径）与手动触发
+# - helm：固定版本 Helm/Helmfile，使用占位 values 执行 lint 与全栈渲染断言
+# - images：构建共享 builder、全部后端运行期镜像与门户镜像，并校验运行用户不是 root
+
+name: images-helm
+
+on:
+  pull_request:
+    paths:
+      - 'docker/**'
+      - 'iboot-*/**'
+      - 'iboot-portal/**'
+      - 'k8s/**'
+      - 'pom.xml'
+      - 'scripts/kind-images.sh'
+      - '.github/workflows/images-helm.yml'
+  workflow_dispatch:
+
+jobs:
+  helm:
+    name: Helm 清单校验
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Helm 与 Helmfile
+        run: |
+          set -euo pipefail
+          HELM_VERSION=v4.3.3
+          HELMFILE_VERSION=v1.9.0
+          curl -fsSL "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" \
+            | tar -xz -C /tmp linux-amd64/helm
+          sudo install -m 0755 /tmp/linux-amd64/helm /usr/local/bin/helm
+          curl -fsSL "https://github.com/helmfile/helmfile/releases/download/${HELMFILE_VERSION}/helmfile_${HELMFILE_VERSION#v}_linux_amd64.tar.gz" \
+            | tar -xz -C /tmp helmfile
+          sudo install -m 0755 /tmp/helmfile /usr/local/bin/helmfile
+          helm version --short
+          helmfile --version
+
+      - name: 准备渲染占位 values
+        run: |
+          set -euo pipefail
+          cp k8s/values/secrets.example.yaml k8s/values/secrets.local.yaml
+          cat > k8s/kind/generated-values.yaml <<'EOF'
+          hostGateway: "192.168.65.254"
+          hostAccessMode: "docker-desktop"
+          kindNodeCidr: "172.18.0.0/16"
+          EOF
+          cat > k8s/kind/generated-images.yaml <<'EOF'
+          imageTags: {}
+          EOF
+          git check-ignore k8s/values/secrets.local.yaml k8s/kind/generated-values.yaml k8s/kind/generated-images.yaml
+
+      - name: Helm lint
+        run: helm lint k8s/charts/iboot-service
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 渲染并校验全栈清单
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet pyyaml
+          helmfile -f k8s/helmfile.yaml template > /tmp/rendered.yaml
+          python3 - <<'PY'
+          import sys
+          from collections import Counter
+
+          import yaml
+
+          with open('/tmp/rendered.yaml', encoding='utf-8') as handle:
+              docs = [doc for doc in yaml.safe_load_all(handle) if isinstance(doc, dict)]
+
+          failures = []
+
+
+          def check(condition, message):
+              if not condition:
+                  failures.append(message)
+
+
+          kinds = Counter(doc.get('kind') for doc in docs)
+          check(kinds['Deployment'] == 11, f"Deployment 数量应为 11，实际 {kinds['Deployment']}")
+          check(kinds['Service'] == 11, f"Service 数量应为 11，实际 {kinds['Service']}")
+          check(kinds['Ingress'] == 1, f"Ingress 数量应为 1，实际 {kinds['Ingress']}")
+          check(kinds['HorizontalPodAutoscaler'] == 4, f"HPA 数量应为 4，实际 {kinds['HorizontalPodAutoscaler']}")
+          check(kinds['PodDisruptionBudget'] == 4, f"PDB 数量应为 4，实际 {kinds['PodDisruptionBudget']}")
+
+          deployments = {doc['metadata']['name']: doc for doc in docs if doc.get('kind') == 'Deployment'}
+          services = {doc['metadata']['name']: doc for doc in docs if doc.get('kind') == 'Service'}
+          ingresses = [doc for doc in docs if doc.get('kind') == 'Ingress']
+
+          check(len(deployments) == 11, f"Deployment 名称数应为 11，实际 {len(deployments)}")
+          for name, deploy in deployments.items():
+              pod_spec = deploy['spec']['template']['spec']
+              sc = pod_spec.get('securityContext', {})
+              check(sc.get('runAsNonRoot') is True, f"{name}: podSecurityContext.runAsNonRoot 应为 true")
+              check(sc.get('runAsUser') not in (None, 0), f"{name}: runAsUser 应为非 root，实际 {sc.get('runAsUser')}")
+              check(len(pod_spec.get('containers', [])) >= 1, f"{name}: 缺少容器")
+
+          portal = deployments.get('iboot-portal')
+          check(portal is not None, '缺少 iboot-portal Deployment')
+          if portal is not None:
+              pod_spec = portal['spec']['template']['spec']
+              sc = pod_spec.get('securityContext', {})
+              check(sc.get('runAsNonRoot') is True, 'iboot-portal: runAsNonRoot 应为 true')
+              check(sc.get('runAsUser') == 999, f"iboot-portal: runAsUser 应为 999，实际 {sc.get('runAsUser')}")
+              check(sc.get('runAsGroup') == 999, f"iboot-portal: runAsGroup 应为 999，实际 {sc.get('runAsGroup')}")
+              container = pod_spec['containers'][0]
+              ports = container.get('ports', [])
+              check(bool(ports) and ports[0].get('containerPort') == 8443,
+                    f"iboot-portal: containerPort 应为 8443，实际 {ports}")
+              for probe in ('startupProbe', 'readinessProbe', 'livenessProbe'):
+                  command = ' '.join(container.get(probe, {}).get('exec', {}).get('command', []))
+                  check('127.0.0.1:8443' in command, f"iboot-portal: {probe} 应探测 127.0.0.1:8443")
+
+          portal_service = services.get('iboot-portal')
+          check(portal_service is not None, '缺少 iboot-portal Service')
+          if portal_service is not None:
+              ports = portal_service['spec'].get('ports', [])
+              check(bool(ports) and ports[0].get('port') == 443 and ports[0].get('targetPort') == 8443,
+                    f"iboot-portal Service 应为 443 -> 8443，实际 {ports}")
+
+          check(len(ingresses) == 1 and ingresses[0]['metadata']['name'] == 'iboot-portal',
+                'Ingress 应仅有 iboot-portal')
+          if len(ingresses) == 1:
+              backend = ingresses[0]['spec']['rules'][0]['http']['paths'][0]['backend']['service']
+              check(backend.get('name') == 'iboot-portal' and backend.get('port', {}).get('number') == 443,
+                    f"门户 Ingress 后端应指向 iboot-portal:443，实际 {backend}")
+
+          rendered_text = open('/tmp/rendered.yaml', encoding='utf-8').read()
+          check('runAsUser: 0' not in rendered_text and 'runAsUser: "0"' not in rendered_text,
+                '渲染结果中不应出现 runAsUser: 0')
+
+          if failures:
+              print('清单断言失败：', file=sys.stderr)
+              for item in failures:
+                  print(f' - {item}', file=sys.stderr)
+              sys.exit(1)
+          print(f"清单断言通过：{len(docs)} 个资源，{dict(kinds)}")
+          PY
+
+  images:
+    name: 镜像构建与非 root 校验
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建共享后端 builder
+        run: docker build -f docker/Dockerfile.backend-builder -t iboot-backend-builder:local .
+
+      - name: 构建运行期镜像并校验非 root
+        run: |
+          set -euo pipefail
+          declare -A PORTS=(
+            [iboot-gateway]=8088 [iboot-system]=8080 [iboot-auth]=8083 [iboot-ai]=8081
+            [iboot-file]=8082 [iboot-notify]=8084 [iboot-job]=8085 [iboot-workflow]=8086
+            [iboot-monitor]=8087 [iboot-ops]=8089
+          )
+          MODULES=(iboot-system iboot-gateway iboot-auth iboot-ai iboot-file iboot-notify iboot-job iboot-workflow iboot-monitor iboot-ops)
+          TAG=ci
+          IMAGES=()
+          for module in "${MODULES[@]}"; do
+            image="${module}:${TAG}"
+            docker build -f docker/Dockerfile.backend \
+              --build-arg "MODULE=${module}" --build-arg "PORT=${PORTS[$module]}" \
+              -t "$image" .
+            IMAGES+=("$image")
+          done
+          docker build -f iboot-portal/Dockerfile \
+            --build-arg "VITE_OIDC_ISSUER=https://localhost" \
+            -t "iboot-portal:${TAG}" iboot-portal
+          IMAGES+=("iboot-portal:${TAG}")
+
+          for image in "${IMAGES[@]}"; do
+            uid="$(docker run --rm --entrypoint sh "$image" -c 'id -u')"
+            if [ -z "$uid" ] || [ "$uid" = "0" ]; then
+              echo "镜像以 root 运行：${image} (uid=${uid})" >&2
+              exit 1
+            fi
+            echo "非 root 校验通过：${image} uid=${uid}"
+          done
+
+          exposed="$(docker image inspect "iboot-portal:${TAG}" --format '{{json .Config.ExposedPorts}}')"
+          echo "门户镜像声明端口：${exposed}"
+          echo "$exposed" | grep -q '"8080/tcp"'
+          echo "$exposed" | grep -q '"8443/tcp"'
+          if grep -Eq '^\s*listen (80|443)\b' iboot-portal/nginx.conf; then
+            echo "门户 nginx.conf 仍监听特权端口" >&2
+            exit 1
+          fi

@@ -8,7 +8,7 @@ image:
   pullPolicy: IfNotPresent
 
 replicaCount: 2
-containerPort: 443
+containerPort: 8443
 
 secretsKey: portalSecrets
 
@@ -23,12 +23,7 @@ resources:
     cpu: 500m
     memory: 512Mi
 
-# 门户镜像的 nginx 以 root 运行主进程监听 443 并写入 /var/cache/nginx。
-podSecurityContext:
-  runAsNonRoot: false
-  runAsUser: 0
-  runAsGroup: 0
-  fsGroup: 0
+# 门户镜像以 UID/GID 999 非 root 运行并监听 8443；继承 chart 默认的 runAsNonRoot 安全上下文。
 mountCerts: false
 
 extraHostPathMounts:
@@ -47,19 +42,19 @@ env:
 
 customStartupProbe:
   exec:
-    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1/ >/dev/null"]
+    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1:8443/ >/dev/null"]
   failureThreshold: 36
   periodSeconds: 5
 
 customReadinessProbe:
   exec:
-    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1/ >/dev/null"]
+    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1:8443/ >/dev/null"]
   initialDelaySeconds: 5
   periodSeconds: 10
 
 customLivenessProbe:
   exec:
-    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1/ >/dev/null"]
+    command: ["/bin/sh", "-c", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1:8443/ >/dev/null"]
   initialDelaySeconds: 30
   periodSeconds: 20
 
