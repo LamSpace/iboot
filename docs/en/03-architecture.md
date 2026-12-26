@@ -22,7 +22,7 @@
 Clients: browser (Vue 3 portal) / developer CLI / mini program (planned)
         │  HTTPS · OAuth2/OIDC + PKCE
         ▼
-iboot-portal (the only public entry, nginx 443 / Vite 5173)
+iboot-portal (the only public entry, nginx container 8443 → host 443 / Vite 5173)
         │  /iboot/api reverse proxy
         ▼
 iboot-gateway :8088 (routing, CORS, rate limiting, SSE passthrough)

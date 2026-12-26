@@ -28,8 +28,8 @@
     {
       "source": "docs/zh/03-架构设计.md",
       "en": "docs/en/03-architecture.md",
-      "sourceSha256": "97eafaac1135af6cf007562d90f530be1687a853f3f3336d4866232559c2b98a",
-      "enSha256": "8615341b829549421da537eb2bd5147d5b9767b79ad651ae28131b1d93e33e03"
+      "sourceSha256": "c4cef6fb0d0132e71c7d5036acf3560cfc10b440ff0454ea2b1515cf39cb3e37",
+      "enSha256": "8028a8ed6df01aaf289dbdc045cc454490ecb53304d244adb926182ac9818ba4"
     },
     {
       "source": "docs/zh/04-功能模块.md",
@@ -244,14 +244,14 @@
     {
       "source": "docker/README.md",
       "en": "docker/README.en.md",
-      "sourceSha256": "d44d1c72ce6e27472cc0a79b50551373c308dd42e1a096a7eff2471b851127c6",
-      "enSha256": "e6c21e61997b7af5e1fd869ef2f711ac2ee75a61ef97e7b1b1b7dc8255753344"
+      "sourceSha256": "9e66ae14aa6e4891b6011aa4c66e9a85ab3248e52a613b17806fe0dffb8c0276",
+      "enSha256": "7892d12970f35304c08fbfdf3bd39d76c4193ee5e248fa5090441b0942d664fd"
     },
     {
       "source": "scripts/README.md",
       "en": "scripts/README.en.md",
-      "sourceSha256": "a1bb2f9482b67884e653f60556c5894d556033f253688696cf58af4fe6bdf2d4",
-      "enSha256": "f5b33bf27a6247fcb6911eade5acc4003cf73d0fd940210398d859d285c5c696"
+      "sourceSha256": "c36abb87204814c8998c124f78a6290f0a27c71b5b3eaca6d26901ec695607a5",
+      "enSha256": "7c1411054ab65e69ed8687f56e855f79382a1865eca9868772dda5949893f361"
     },
     {
       "source": "docs/zh/30-微服务边界复盘.md",

@@ -65,12 +65,12 @@ iboot-backend-builder:local
 iboot-portal/Dockerfile
         │  node:22-bookworm-slim builds dist
         v
-nginx:stable-alpine3.23
+nginx:1.30.6-alpine3.24
 ```
 
-- Maven dependencies use the Alibaba Cloud mirror in `docker/maven/settings.xml`; that file contains only public mirror addresses and no credentials. The host `/home/lam/repo/settings.xml` contains publishing credentials and must never be copied into an image.
+- Maven dependencies use the Alibaba Cloud mirror in `docker/maven/settings.xml` by default; CI passes `MAVEN_SETTINGS=docker/maven/settings-ci.xml` to use official Maven Central; these settings contain only public mirror addresses and no credentials. The host `/home/lam/repo/settings.xml` contains publishing credentials and must never be copied into an image.
 - npm uses `https://registry.npmmirror.com` and does not depend on host `cnpm`.
-- Runtime images contain only the JRE, the corresponding service jar and `script/run-java.sh`, without the Maven/JDK toolchain.
+- Runtime images contain only the JRE, the corresponding service jar and `script/run-java.sh`, without the Maven/JDK toolchain; all runtime images run as non-root UID/GID 999, and the portal container listens only on `8080`/`8443`.
 
 ## Native Experimental Image (C8)
 
@@ -96,7 +96,7 @@ bridge gateway serves Prometheus/blackbox scraping.
 
 | Service | Host port | Binding | Notes |
 |---|---|---|---|
-| iboot-portal | 80 / 443 | `0.0.0.0` | Frontend portal (nginx); 80 only redirects to HTTPS, the only public entry |
+| iboot-portal | 80 / 443 | `0.0.0.0` | Frontend portal (nginx, container 8080/8443, non-root); 80 only redirects to HTTPS, the only public entry |
 | iboot-gateway | 8088 | `127.0.0.1` | Unified gateway (HTTPS, internal address) |
 | iboot-system | 8080 | `127.0.0.1` | System service |
 | iboot-ai | 8081 | `127.0.0.1` | AI service |
@@ -345,7 +345,7 @@ A normal `down` does not delete volumes; only `purge --yes` runs `down -v`.
 
 ## Portal Same-Origin Proxy
 
-Portal nginx serves pages on 443 and reverse-proxies these paths to the gateway:
+Portal nginx serves pages on container 8443 (host 443 maps to 8443) and reverse-proxies these paths to the gateway:
 
 - `/oauth2/**`, `/.well-known/**`, `/login`, `/connect/**` → auth and OIDC;
 - `/api/**` → gateway (used by the CLI; the portal itself still uses `/iboot/api`);
@@ -358,8 +358,8 @@ Portal nginx serves pages on 443 and reverse-proxies these paths to the gateway:
 When adding a backend same-origin path, the proxy must be added at the same time; otherwise the SPA fallback
 returns `index.html` for JSON or iframe requests, appearing as `Unexpected token '<'` or a blank page.
 
-Portal 80 only returns 301; 443 loads `docker/certs/portal.pem` and `portal-key.pem`, and the health check
-verifies with `docker/certs/ca/rootCA.pem` without parameters that skip certificate verification. For
+Host port 80 only returns 301; container 8443 (host 443) loads `docker/certs/portal.pem` and `portal-key.pem`, and the health check
+verifies `https://127.0.0.1:8443/` with `docker/certs/ca/rootCA.pem` without parameters that skip certificate verification. For
 certificates and browser trust, see [docs/27](<../docs/en/27-tls-zero-trust-guide.md>).
 
 AI agents are enabled by default (`IBOOT_AI_AGENT_ENABLED=true`); the initial agent list is empty, so create

@@ -65,8 +65,7 @@ Docker 全量回归中的备份用例需要为 `iboot-job` 挂载 Docker Socket 
 | 行为回归 | `smoke.sh` + `permission-matrix.sh` | 全栈 | 定时 / 手动 |
 | 安全边界 | TLS / 授权 / 最小权限 / 暴露面等专项脚本 | 全栈 + 证书 | 定时 / 手动 |
 
-CI 的 PR 任务只跑路由覆盖、构建与网关测试；定时 / 手动任务先用 `dev-init.sh` 拉起全栈，
-再执行 `regress.sh`。临时快照写入 `regress/.tmp/`，该目录不入库。
+CI 的 PR 任务执行路由覆盖、构建与网关测试；文档双语检查与镜像/Helm 清单门禁由 `docs-i18n.yml`、`images-helm.yml` 承担，详见 [docs/zh/08 §8.18](<../docs/zh/08-部署指南.md>)。定时 / 手动任务先用 `dev-init.sh` 拉起全栈，再执行 `regress.sh`。临时快照写入 `regress/.tmp/`，该目录不入库。
 
 ### 回归脚本
 

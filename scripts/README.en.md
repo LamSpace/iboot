@@ -65,9 +65,7 @@ registered deployment limitation (see [`docker/README.md`](../docker/README.en.m
 | Behavioral regression | `smoke.sh` + `permission-matrix.sh` | Full stack | Scheduled / manual |
 | Security boundaries | TLS / authorization / least privilege / exposure and other focused scripts | Full stack + certificates | Scheduled / manual |
 
-The CI PR job runs only route coverage, the build and gateway tests; scheduled/manual jobs first bring up
-the full stack with `dev-init.sh`, then run `regress.sh`. Temporary snapshots go to `regress/.tmp/`, which
-is not committed.
+CI PR jobs run route coverage, the build and gateway tests; bilingual documentation checks and image/Helm manifest gates are handled by `docs-i18n.yml` and `images-helm.yml`, see [docs/en/08 §8.18](<../docs/en/08-deployment.md>). Scheduled/manual jobs first bring up the full stack with `dev-init.sh`, then run `regress.sh`. Temporary snapshots go to `regress/.tmp/`, which is not committed.
 
 ### Regression Scripts
 
