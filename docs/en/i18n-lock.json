@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "1715764de66a45dc385ccd8a2e0d7e9a900b0da1b62c5df85483b64291eca3ba",
-      "enSha256": "103f0307cb28c379d71b5422cc266c14d650166ca51a90c4d737c490a868ffb3"
+      "sourceSha256": "d5be1302ad7a0373e86c37512ce24bdccb68f3c1416222b0fa0220e98cb8fab8",
+      "enSha256": "bb3e4f9198c33666358ff141b0f17603fd366e2d74282b0f0c6342271c9eeb97"
     },
     {
       "source": "docs/zh/05-快速开始.md",
