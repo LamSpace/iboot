@@ -47,7 +47,7 @@
   3. 执行 `helm lint k8s/charts/iboot-service` 与 `helmfile -f k8s/helmfile.yaml template > /tmp/rendered.yaml`；
   4. 用 `python3` + `PyYAML` 断言：共 11 个 Deployment、11 个 Service、仅 1 个 Ingress 且指向 `iboot-portal:443`、4 个 HPA 与 4 个 PDB；门户 Deployment 的 `podSecurityContext` 为 `runAsNonRoot: true`、`runAsUser: 999`，容器端口为 `8443`，全清单不存在 `runAsUser: 0`；门户 Service 为 `port: 443`、`targetPort: 8443`。任一断言失败退出非零并打印失败项。
 - 任务二 `images`（`timeout-minutes: 30`）：
-  1. 检出代码，`docker build -f docker/Dockerfile.backend-builder -t iboot-backend-builder:local .` 构建一次共享 builder；
+  1. 检出代码，通过 `--build-arg MAVEN_SETTINGS=docker/maven/settings-ci.xml` 让 builder 使用 Maven Central，再 `docker build -f docker/Dockerfile.backend-builder -t iboot-backend-builder:local .` 构建一次共享 builder；
   2. 按 `scripts/kind-images.sh` 的模块与端口映射用 `docker/Dockerfile.backend` 构建 10 个后端运行期镜像，再以 `VITE_OIDC_ISSUER=https://localhost` 构建门户镜像，统一打 `ci` tag；
   3. 对每个运行期镜像执行 `docker run --rm --entrypoint sh <image> -c 'test "$(id -u)" -ne 0'`，并额外检查门户镜像声明 `8080/tcp` 与 `8443/tcp`、`nginx.conf` 未监听 `80/443`（基础镜像继承的 `EXPOSE 80` 元数据不影响实际监听）；任一失败指出镜像并以非零退出。
 - 工作流不引用任何仓库 Secrets，不访问 ACR；`regress.yml` 与 `docs-i18n.yml` 保持不变。

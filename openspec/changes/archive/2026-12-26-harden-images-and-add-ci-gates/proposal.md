@@ -27,7 +27,7 @@ C1 镜像工程只剩 `iboot-portal` 以 root 运行（为监听 443 与写缓�
 
 ## Impact
 
-- 代码/配置：`iboot-portal/Dockerfile`、`iboot-portal/nginx.conf`、`docker/docker-compose.yml`、`k8s/values/portal.yaml`、新增 `.github/workflows/images-helm.yml`。
+- 代码/配置：`iboot-portal/Dockerfile`、`iboot-portal/nginx.conf`、`docker/docker-compose.yml`、`k8s/values/portal.yaml`、`docker/Dockerfile.backend-builder`（可切换构建用 Maven 配置）、新增 `docker/maven/settings-ci.xml` 与 `.github/workflows/images-helm.yml`。
 - 文档：`docs/zh|en/33`、`docs/zh|en/08`、`ROADMAP.md`、`docs/en/i18n-lock.json`；`docker/README` 如涉及门户容器端口说明则同步。
 - 依赖：CI 使用 GitHub 托管 runner 的 Docker 与固定版本 Helm/Helmfile 下载；不引入新的运行期依赖，不修改后端 Java 代码。
 - 回滚：恢复门户镜像 root 运行与 `80/443` 监听、Compose/K8s 端口映射，删除工作流文件并回退文档即可。
