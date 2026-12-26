@@ -67,13 +67,12 @@ iboot-backend-builder:local
 iboot-portal/Dockerfile
         │  node:22-bookworm-slim 构建 dist
         v
-nginx:stable-alpine3.23
+nginx:1.30.6-alpine3.24
 ```
 
-- Maven 依赖走 `docker/maven/settings.xml` 中的阿里云 mirror；该文件只含公共镜像地址，
-  不包含任何凭据。宿主机 `/home/lam/repo/settings.xml` 含发布凭据，禁止复制进镜像。
+- Maven 依赖默认走 `docker/maven/settings.xml` 中的阿里云 mirror；CI 通过 `MAVEN_SETTINGS=docker/maven/settings-ci.xml` 使用官方 Maven Central；相关配置只含公共镜像地址，不包含任何凭据。宿主机 `/home/lam/repo/settings.xml` 含发布凭据，禁止复制进镜像。
 - npm 使用 `https://registry.npmmirror.com`，不依赖宿主机 `cnpm`。
-- 运行期镜像只包含 JRE、对应服务的 jar 与 `script/run-java.sh`，不包含 Maven/JDK 工具链。
+- 运行期镜像只包含 JRE、对应服务的 jar 与 `script/run-java.sh`，不包含 Maven/JDK 工具链；所有运行期镜像以 UID/GID 999 非 root 运行，门户容器只监听 `8080`/`8443`。
 
 ## native 实验镜像（C8）
 
@@ -95,7 +94,7 @@ Docker 全量部署中，宿主机只有门户 `80/443` 绑定全部网卡；其
 
 | 服务 | 宿主机端口 | 绑定 | 说明 |
 |---|---|---|---|
-| iboot-portal | 80 / 443 | `0.0.0.0` | 前端门户（nginx）；80 只做 HTTPS 重定向，唯一公开入口 |
+| iboot-portal | 80 / 443 | `0.0.0.0` | 前端门户（nginx，容器内 8080/8443，非 root）；80 只做 HTTPS 重定向，唯一公开入口 |
 | iboot-gateway | 8088 | `127.0.0.1` | 统一网关（HTTPS，内部地址） |
 | iboot-system | 8080 | `127.0.0.1` | 系统服务 |
 | iboot-ai | 8081 | `127.0.0.1` | AI 服务 |
@@ -381,7 +380,7 @@ sentinel-dashboard ──> 旁路，规则经 Nacos 下发；停控制台不影�
 
 ## 门户同源代理
 
-门户 nginx 在 443 提供页面，并把以下路径反代到网关：
+门户 nginx 在容器内 8443 提供页面（宿主机 443 映射到 8443），并把以下路径反代到网关：
 
 - `/oauth2/**`、`/.well-known/**`、`/login`、`/connect/**` → 认证与 OIDC；
 - `/api/**` → 网关（CLI 使用；门户自身仍用 `/iboot/api`）；
@@ -393,8 +392,8 @@ sentinel-dashboard ──> 旁路，规则经 Nacos 下发；停控制台不影�
 
 新增后端同源路径时必须同步补充代理，否则 SPA 回退会把 `index.html` 返回给 JSON 或 iframe 请求，表现为 `Unexpected token '<'` 或空白页。
 
-门户 80 只返回 301；443 加载 `docker/certs/portal.pem` 与 `portal-key.pem`，健康检查用
-`docker/certs/ca/rootCA.pem` 校验，不使用跳过证书校验的参数。证书与浏览器信任见
+门户宿主机 80 只返回 301；容器内 8443（宿主机 443）加载 `docker/certs/portal.pem` 与 `portal-key.pem`，健康检查用
+`docker/certs/ca/rootCA.pem` 校验 `https://127.0.0.1:8443/`，不使用跳过证书校验的参数。证书与浏览器信任见
 [docs/zh/27](<../docs/zh/27-TLS 与零信任操作指南.md>)。
 
 AI 智能体默认开启（`IBOOT_AI_AGENT_ENABLED=true`）；初始智能体列表为空，需要先在“AI 工作台 → 智能体管理”中创建智能体。
