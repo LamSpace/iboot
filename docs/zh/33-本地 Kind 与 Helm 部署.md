@@ -134,7 +134,7 @@ bash scripts/kind-cluster.sh status
 ### 5.1 门户入口（Ingress HTTPS + mTLS）
 
 Ingress 在宿主机 `127.0.0.1:8443` 暴露，使用本地 CA 签发的门户证书终止 TLS，并以 HTTPS 回源到
-`iboot-portal:443`（校验门户证书）；门户 nginx 再以门户客户端证书代理到网关、系统与运维控制台：
+`iboot-portal:443`（Service 端口，容器监听 `8443`；校验门户证书）；门户 nginx 再以门户客户端证书代理到网关、系统与运维控制台：
 
 ```bash
 # 门户静态页面
@@ -316,7 +316,7 @@ kubectl uncordon iboot-control-plane
   `hostAccessMode` 与 `kindNodeCidr`。
 - **镜像 tag**：`scripts/kind-images.sh` 写入 `k8s/kind/generated-images.yaml`；`image.tag` 为空时使用该 tag。
 - **门户入口**：Ingress 资源由 `iboot-portal` release 创建，`proxy-ssl-name` 使用 `localhost`（门户证书 SAN
-  含 `localhost`）；网关 release 关闭 Ingress。
+  含 `localhost`）；门户容器以 UID/GID 999 非 root 运行并监听 `8080`/`8443`，Service `443` 转发到容器 `8443`；网关 release 关闭 Ingress。
 - **NetworkPolicy**：`iboot-default-deny` 默认拒绝命名空间入站/出站；各服务按调用边最小放行：
   Ingress→门户；门户→网关/系统/ops；网关→全部业务服务；各服务→认证（公钥集/令牌交换）；
   `ai`→系统/调度/工作流/监控；`file`→系统；`job`→系统/ai；`workflow`→系统/ai；`monitor`→系统；
@@ -351,5 +351,5 @@ bash scripts/kind-cluster.sh down
 - 仅支持单节点 Kind；节点级故障演练与云上弹性不在本地范围。
 - 中间件仍在宿主机，`host.docker.internal` 在 Docker Desktop 下依赖平台转发；原生 Docker 才使用 relay。
 - 入口链与登录链双副本保证滚动升级零 5xx；单副本业务服务升级期间可能短暂不可用。
-- 门户镜像的 nginx 主进程以 root 运行（镜像默认）；仅门户覆盖 `podSecurityContext`，其余服务保持非 root。
+- 所有运行期镜像（含门户）以 UID/GID 999 非 root 运行；门户容器只监听 `8080`/`8443`，由 Compose 或 Service 映射到对外 `80`/`443`。
 - 证书与认证签名密钥轮换后需要滚动重启相关服务使新证书/密钥生效。

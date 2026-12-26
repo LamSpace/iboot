@@ -64,8 +64,8 @@
     {
       "source": "docs/zh/08-部署指南.md",
       "en": "docs/en/08-deployment.md",
-      "sourceSha256": "4b4c09a37536f7c92b381a5f2ab0e61adf2401b96cb2564f7f6b10cfa191e041",
-      "enSha256": "4bcd16d370d879c04f52800351bf0475177e143b554bc041154379c983f4a22f"
+      "sourceSha256": "9ce0f5f0b44e3f7c61994a82cf24e75df0a2ad73d706001abefc24cdde74455e",
+      "enSha256": "f170f0a37ec39e771207db497e8ff9607c2b0e09668920968a3b37acfb126a7f"
     },
     {
       "source": "docs/zh/12-二级缓存设计.md",
@@ -292,8 +292,8 @@
     {
       "source": "docs/zh/33-本地 Kind 与 Helm 部署.md",
       "en": "docs/en/33-local-kind-helm-deployment.md",
-      "sourceSha256": "1400ae60a51227f0d5f060b6360421f82b9c266f76ba6a3b99e44cbeea113bc8",
-      "enSha256": "389083e6a29a7a22259313f1ef30d385769c8982a2d260eca790e42580100028"
+      "sourceSha256": "478e1c11b6dda6f647ac3e5e496080d50a8727ee39a82a5d039c19ed113c4350",
+      "enSha256": "682ee887a75a670e54ae1855a554b6638d4be8eef9c475caac3aa893601b39e3"
     }
   ],
   "pending": [],

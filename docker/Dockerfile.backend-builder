@@ -9,8 +9,9 @@ FROM maven:3.10.0-eclipse-temurin-25 AS builder
 
 WORKDIR /workspace
 
-# 只含公共镜像地址，不含任何凭据
-COPY docker/maven/settings.xml /root/.m2/settings.xml
+# 只含公共镜像地址，不含任何凭据；CI 可覆盖为 Maven Central 配置。
+ARG MAVEN_SETTINGS=docker/maven/settings.xml
+COPY ${MAVEN_SETTINGS} /root/.m2/settings.xml
 
 # 先复制 POM，尽量让依赖下载层与源码变更解耦
 COPY pom.xml ./

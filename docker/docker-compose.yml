@@ -926,8 +926,9 @@ services:
         VITE_OIDC_ISSUER: ${IBOOT_PORTAL_OIDC_ISSUER:-https://localhost}
     container_name: iboot-portal
     ports:
-      - "80:80"
-      - "443:443"
+      # 容器以非 root 运行并监听非特权端口 8080/8443；宿主机对外仍是 80/443。
+      - "80:8080"
+      - "443:8443"
     volumes:
       - ./certs/runtime/portal.pem:/etc/nginx/certs/portal.pem:ro
       - ./certs/runtime/portal-key.pem:/etc/nginx/certs/portal-key.pem:ro
@@ -948,7 +949,7 @@ services:
       - edge
     healthcheck:
       # 用 IPv4 回环：nginx 只监听 IPv4，localhost 可能解析到 ::1
-      test: ["CMD-SHELL", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1/ >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS --cacert /certs/rootCA.pem https://127.0.0.1:8443/ >/dev/null || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 10
