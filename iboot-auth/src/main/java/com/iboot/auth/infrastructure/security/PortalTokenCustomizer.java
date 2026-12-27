@@ -19,6 +19,7 @@ package com.iboot.auth.infrastructure.security;
 import com.iboot.auth.application.service.CredentialAuthenticator;
 import com.iboot.auth.domain.model.AuthUser;
 import com.iboot.kernel.security.Constants;
+import com.iboot.kernel.security.SessionKeys;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.authorization.OAuth2Authorization;
@@ -42,13 +43,15 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>把用户标识、用户名、昵称、部门、角色与权限写入令牌声明，使资源服务无需读取共享会话
  * 即可完成鉴权；同时以授权记录 ID 作为令牌 {@code jti}，把会话写入共享 Redis 作为撤销与
- * 在线名单。{@code client_credentials} 请求走独立分支，只写入服务主体声明与受限 scope，
+ * 在线名单。交互式客户端统一写入按 {@code userId + clientType} 隔离的在线映射；
+ * {@code client_credentials} 请求走独立分支，只写入服务主体声明与受限 scope，
  * 不写用户会话或在线名单。
  *
  * <p>{@code jti} 在同一个登录会话内保持稳定：刷新令牌时沿用同一授权记录，因此不会产生
  * 孤儿会话，在线用户列表也只显示一条记录。
  *
- * <p>独占会话在授权码换取令牌时执行；刷新令牌时只续期，不驱逐自身。
+ * <p>独占会话在授权码换取令牌时按同客户端类型执行；刷新令牌时只续期并更新当前类型的
+ * 在线映射，不驱逐自身或其他客户端类型。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -67,7 +70,7 @@ public class PortalTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
      *
      * @param redisTemplate 共享会话 Redis 模板
      * @param credentialAuthenticator 凭据认证器，用于读取会话配置与独占会话策略
-     * @param properties 授权服务器配置，用于识别开发者 CLI 客户端
+     * @param properties 授权服务器配置，用于解析注册客户端对应的客户端类型
      */
     public PortalTokenCustomizer(RedisTemplate<String, Object> redisTemplate,
                                  CredentialAuthenticator credentialAuthenticator,
@@ -113,14 +116,14 @@ public class PortalTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
                 .claim(Constants.PERMISSIONS, principal.permissions())
                 .claim("sid", sessionId);
 
-        boolean cliClient = context.getRegisteredClient() != null
-                && properties.getCliClientId().equals(context.getRegisteredClient().getClientId());
-        boolean newLogin = AuthorizationGrantType.AUTHORIZATION_CODE.equals(context.getAuthorizationGrantType())
-                && !cliClient;
+        RegisteredClient registeredClient = context.getRegisteredClient();
+        String clientType = properties.clientTypeOf(
+                registeredClient == null ? null : registeredClient.getClientId());
+        boolean newLogin = AuthorizationGrantType.AUTHORIZATION_CODE.equals(context.getAuthorizationGrantType());
         if (newLogin) {
-            credentialAuthenticator.evictPreviousSession(user.id());
+            credentialAuthenticator.evictPreviousSession(user.id(), clientType);
         }
-        writeSession(sessionId, principal, !cliClient);
+        writeSession(sessionId, principal, clientType);
     }
 
     /**
@@ -195,19 +198,20 @@ public class PortalTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
     }
 
     /**
-     * 写入共享会话，并按客户端类型决定是否写入在线映射。
+     * 写入共享会话与按客户端类型隔离的在线映射。
      *
-     * <p>开发者 CLI 在过渡期内不写入在线映射：这样不会覆盖门户的在线记录，也不会
-     * 参与按用户的强制下线。该例外由 {@code add-multi-client-sessions} 变更移除。
+     * <p>会话记录保存 {@code clientType}，在线映射写入
+     * {@code online_token:<userId>:<clientType>}；新写入不再产生旧版无类型在线键。
      *
      * @param sessionId 会话标识
      * @param principal 用户主体
-     * @param writeOnlineMapping 是否写入 {@code online_token:<userId>}
+     * @param clientType 解析后的客户端类型
      */
-    private void writeSession(String sessionId, PortalUserPrincipal principal, boolean writeOnlineMapping) {
+    private void writeSession(String sessionId, PortalUserPrincipal principal, String clientType) {
         AuthUser user = principal.user();
         Map<String, Object> session = new HashMap<>();
         session.put(Constants.USER_ID, user.id());
+        session.put(Constants.CLIENT_TYPE, SessionKeys.normalizeClientType(clientType));
         session.put("username", user.username());
         session.put(Constants.PERMISSIONS, principal.permissions());
         session.put(Constants.ROLES, principal.roles());
@@ -221,9 +225,7 @@ public class PortalTokenCustomizer implements OAuth2TokenCustomizer<JwtEncodingC
         long sessionTimeoutMinutes = credentialAuthenticator.sessionTimeoutMinutes();
         redisTemplate.opsForValue().set(Constants.LOGIN_TOKEN_KEY + sessionId, session,
                 sessionTimeoutMinutes, TimeUnit.MINUTES);
-        if (writeOnlineMapping) {
-            redisTemplate.opsForValue().set(Constants.ONLINE_TOKEN_KEY + user.id(), sessionId,
-                    sessionTimeoutMinutes, TimeUnit.MINUTES);
-        }
+        redisTemplate.opsForValue().set(SessionKeys.onlineTokenKey(user.id(), clientType), sessionId,
+                sessionTimeoutMinutes, TimeUnit.MINUTES);
     }
 }

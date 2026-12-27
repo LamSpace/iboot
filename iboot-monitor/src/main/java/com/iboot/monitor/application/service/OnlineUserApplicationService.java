@@ -17,6 +17,7 @@
 package com.iboot.monitor.application.service;
 
 import com.iboot.kernel.security.Constants;
+import com.iboot.kernel.security.SessionKeys;
 import com.iboot.kernel.web.BusinessException;
 import com.iboot.monitor.infrastructure.directory.DeptNameReader;
 import com.iboot.monitor.interfaces.dto.response.OnlineUserResponse;
@@ -108,10 +109,11 @@ public class OnlineUserApplicationService {
     }
 
     /**
-     * 强制退出在线用户
-     * <p>
-     * 根据脱敏的令牌 ID 查找完整的 Redis 键，删除用户会话缓存 同时清理 online_token 映射关系
-     * </p>
+     * 强制退出在线用户。
+     *
+     * <p>根据脱敏的令牌 ID 查找完整的会话键，读取会话的客户端类型后只删除该会话及同类型的
+     * 在线映射；{@code web} 会话同时兼容清理旧键 {@code online_token:<userId>}，不影响同一
+     * 用户其他客户端类型的会话。
      *
      * @param tokenId 脱敏后的令牌 ID
      *
@@ -134,15 +136,21 @@ public class OnlineUserApplicationService {
         if (targetKey == null) {
             throw new BusinessException("用户会话不存在或已过期");
         }
-        // 获取用户 ID 用于清理 online_token 映射
         @SuppressWarnings("unchecked")
         Map<String, Object> loginUser = (Map<String, Object>) redisTemplate.opsForValue().get(targetKey);
         if (loginUser != null && loginUser.get(Constants.USER_ID) != null) {
             String fullToken = targetKey.substring(Constants.LOGIN_TOKEN_KEY.length());
-            String onlineKey = Constants.ONLINE_TOKEN_KEY + loginUser.get(Constants.USER_ID);
-            Object mappedToken = redisTemplate.opsForValue().get(onlineKey);
-            if (fullToken.equals(mappedToken)) {
+            Object userId = loginUser.get(Constants.USER_ID);
+            String clientType = SessionKeys.sessionClientType(loginUser);
+            String onlineKey = SessionKeys.onlineTokenKey(userId, clientType);
+            if (fullToken.equals(redisTemplate.opsForValue().get(onlineKey))) {
                 redisTemplate.delete(onlineKey);
+            }
+            if (SessionKeys.WEB.equals(clientType)) {
+                String legacyKey = SessionKeys.legacyOnlineTokenKey(userId);
+                if (fullToken.equals(redisTemplate.opsForValue().get(legacyKey))) {
+                    redisTemplate.delete(legacyKey);
+                }
             }
         }
         redisTemplate.delete(targetKey);
@@ -150,16 +158,31 @@ public class OnlineUserApplicationService {
     }
 
     /**
-     * 获取在线用户总数
-     * <p>
-     * 统计 Redis 中存储的登录令牌数量
-     * </p>
+     * 获取在线用户总数。
      *
-     * @return 在线用户总数
+     * <p>扫描共享会话记录并按 {@code userId} 去重计数：同一用户存在门户、CLI 等多个客户端
+     * 类型会话时计为 1 个在线用户。
+     *
+     * @return 在线用户总数（按用户去重）
      */
     public long getOnlineUserCount() {
         Set<String> keys = redisTemplate.keys(Constants.LOGIN_TOKEN_KEY + "*");
-        return keys == null ? 0 : keys.size();
+        if (keys == null || keys.isEmpty()) {
+            return 0;
+        }
+        Set<String> userIds = new HashSet<>();
+        for (String key : keys) {
+            try {
+                @SuppressWarnings("unchecked")
+                Map<String, Object> loginUser = (Map<String, Object>) redisTemplate.opsForValue().get(key);
+                if (loginUser != null && loginUser.get(Constants.USER_ID) != null) {
+                    userIds.add(loginUser.get(Constants.USER_ID).toString());
+                }
+            } catch (Exception e) {
+                log.warn("解析在线用户会话失败，key: {}", key, e);
+            }
+        }
+        return userIds.size();
     }
 
     /**
@@ -177,6 +200,7 @@ public class OnlineUserApplicationService {
                 ? Long.valueOf(loginUser.get(Constants.USER_ID).toString()) : null;
         String uname = loginUser.get("username") != null ? loginUser.get("username").toString() : null;
         String nickname = loginUser.get("nickname") != null ? loginUser.get("nickname").toString() : null;
+        String clientType = SessionKeys.sessionClientType(loginUser);
         String lip = loginUser.get("loginIp") != null ? loginUser.get("loginIp").toString() : null;
         String browser = loginUser.get("browser") != null ? loginUser.get("browser").toString() : null;
         String os = loginUser.get("os") != null ? loginUser.get("os").toString() : null;
@@ -197,6 +221,7 @@ public class OnlineUserApplicationService {
                 .userId(userId)
                 .username(uname)
                 .nickname(nickname)
+                .clientType(clientType)
                 .deptId(deptId)
                 .deptName(deptName)
                 .loginIp(lip)

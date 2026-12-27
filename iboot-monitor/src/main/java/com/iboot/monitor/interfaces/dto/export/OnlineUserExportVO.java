@@ -41,45 +41,51 @@ public class OnlineUserExportVO {
     private String username;
 
     /**
+     * 导出列：客户端类型。
+     */
+    @ExcelColumn(name = "客户端类型", order = 3, width = 12)
+    private String clientType;
+
+    /**
      * 导出列：昵称。
      */
-    @ExcelColumn(name = "昵称", order = 3, width = 15)
+    @ExcelColumn(name = "昵称", order = 4, width = 15)
     private String nickname;
 
     /**
      * 导出列：部门名称。
      */
-    @ExcelColumn(name = "部门名称", order = 4, width = 20)
+    @ExcelColumn(name = "部门名称", order = 5, width = 20)
     private String deptName;
 
     /**
      * 导出列：登录IP。
      */
-    @ExcelColumn(name = "登录IP", order = 5, width = 18)
+    @ExcelColumn(name = "登录IP", order = 6, width = 18)
     private String loginIp;
 
     /**
      * 导出列：浏览器。
      */
-    @ExcelColumn(name = "浏览器", order = 6, width = 20)
+    @ExcelColumn(name = "浏览器", order = 7, width = 20)
     private String browser;
 
     /**
      * 导出列：操作系统。
      */
-    @ExcelColumn(name = "操作系统", order = 7, width = 20)
+    @ExcelColumn(name = "操作系统", order = 8, width = 20)
     private String os;
 
     /**
      * 导出列：登录时间。
      */
-    @ExcelColumn(name = "登录时间", order = 8, width = 20)
+    @ExcelColumn(name = "登录时间", order = 9, width = 20)
     private String loginTime;
 
     /**
      * 导出列：角色。
      */
-    @ExcelColumn(name = "角色", order = 9, width = 30)
+    @ExcelColumn(name = "角色", order = 10, width = 30)
     private String roles;
 
     @SuppressWarnings("all")
@@ -87,10 +93,12 @@ public class OnlineUserExportVO {
     }
 
     @SuppressWarnings("all")
-    public OnlineUserExportVO(final Long userId, final String username, final String nickname, final String deptName,
-                              final String loginIp, final String browser, final String os, final String loginTime, final String roles) {
+    public OnlineUserExportVO(final Long userId, final String username, final String clientType,
+                              final String nickname, final String deptName, final String loginIp,
+                              final String browser, final String os, final String loginTime, final String roles) {
         this.userId = userId;
         this.username = username;
+        this.clientType = clientType;
         this.nickname = nickname;
         this.deptName = deptName;
         this.loginIp = loginIp;
@@ -123,6 +131,16 @@ public class OnlineUserExportVO {
     @SuppressWarnings("all")
     public void setUsername(final String username) {
         this.username = username;
+    }
+
+    @SuppressWarnings("all")
+    public String getClientType() {
+        return this.clientType;
+    }
+
+    @SuppressWarnings("all")
+    public void setClientType(final String clientType) {
+        this.clientType = clientType;
     }
 
     @SuppressWarnings("all")
@@ -213,6 +231,10 @@ public class OnlineUserExportVO {
         final java.lang.Object other$username = other.getUsername();
         if (this$username == null ? other$username != null : !this$username.equals(other$username))
             return false;
+        final java.lang.Object this$clientType = this.getClientType();
+        final java.lang.Object other$clientType = other.getClientType();
+        if (this$clientType == null ? other$clientType != null : !this$clientType.equals(other$clientType))
+            return false;
         final java.lang.Object this$nickname = this.getNickname();
         final java.lang.Object other$nickname = other.getNickname();
         if (this$nickname == null ? other$nickname != null : !this$nickname.equals(other$nickname))
@@ -258,6 +280,8 @@ public class OnlineUserExportVO {
         result = result * PRIME + ($userId == null ? 43 : $userId.hashCode());
         final java.lang.Object $username = this.getUsername();
         result = result * PRIME + ($username == null ? 43 : $username.hashCode());
+        final java.lang.Object $clientType = this.getClientType();
+        result = result * PRIME + ($clientType == null ? 43 : $clientType.hashCode());
         final java.lang.Object $nickname = this.getNickname();
         result = result * PRIME + ($nickname == null ? 43 : $nickname.hashCode());
         final java.lang.Object $deptName = this.getDeptName();
@@ -278,7 +302,8 @@ public class OnlineUserExportVO {
     @java.lang.Override
     @SuppressWarnings("all")
     public java.lang.String toString() {
-        return "OnlineUserExportVO(userId=" + this.getUserId() + ", username=" + this.getUsername() + ", nickname="
+        return "OnlineUserExportVO(userId=" + this.getUserId() + ", username=" + this.getUsername()
+                + ", clientType=" + this.getClientType() + ", nickname="
                 + this.getNickname() + ", deptName=" + this.getDeptName() + ", loginIp=" + this.getLoginIp()
                 + ", browser=" + this.getBrowser() + ", os=" + this.getOs() + ", loginTime=" + this.getLoginTime()
                 + ", roles=" + this.getRoles() + ")";
@@ -292,6 +317,9 @@ public class OnlineUserExportVO {
 
         @SuppressWarnings("all")
         private String username;
+
+        @SuppressWarnings("all")
+        private String clientType;
 
         @SuppressWarnings("all")
         private String nickname;
@@ -333,6 +361,15 @@ public class OnlineUserExportVO {
         @SuppressWarnings("all")
         public OnlineUserExportVO.OnlineUserExportVOBuilder username(final String username) {
             this.username = username;
+            return this;
+        }
+
+        /**
+         * @return {@code this}.
+         */
+        @SuppressWarnings("all")
+        public OnlineUserExportVO.OnlineUserExportVOBuilder clientType(final String clientType) {
+            this.clientType = clientType;
             return this;
         }
 
@@ -401,14 +438,15 @@ public class OnlineUserExportVO {
 
         @SuppressWarnings("all")
         public OnlineUserExportVO build() {
-            return new OnlineUserExportVO(this.userId, this.username, this.nickname, this.deptName, this.loginIp,
-                    this.browser, this.os, this.loginTime, this.roles);
+            return new OnlineUserExportVO(this.userId, this.username, this.clientType, this.nickname,
+                    this.deptName, this.loginIp, this.browser, this.os, this.loginTime, this.roles);
         }
 
         @java.lang.Override
         @SuppressWarnings("all")
         public java.lang.String toString() {
             return "OnlineUserExportVO.OnlineUserExportVOBuilder(userId=" + this.userId + ", username=" + this.username
+                    + ", clientType=" + this.clientType
                     + ", nickname=" + this.nickname + ", deptName=" + this.deptName + ", loginIp=" + this.loginIp
                     + ", browser=" + this.browser + ", os=" + this.os + ", loginTime=" + this.loginTime + ", roles="
                     + this.roles + ")";

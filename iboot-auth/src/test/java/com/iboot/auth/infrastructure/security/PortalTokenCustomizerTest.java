@@ -19,8 +19,10 @@ package com.iboot.auth.infrastructure.security;
 import com.iboot.auth.application.service.CredentialAuthenticator;
 import com.iboot.auth.domain.model.AuthUser;
 import com.iboot.kernel.security.Constants;
+import com.iboot.kernel.security.SessionKeys;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.security.core.Authentication;
@@ -33,12 +35,14 @@ import org.springframework.security.oauth2.server.authorization.token.JwtEncodin
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -75,37 +79,74 @@ class PortalTokenCustomizerTest {
     }
 
     @Test
-    void portalLoginEvictsPreviousSessionAndWritesOnlineMapping() {
+    void portalLoginEvictsPreviousPortalSessionAndWritesWebMapping() {
         customizer.customize(context(properties.getClientId(),
                 AuthorizationGrantType.AUTHORIZATION_CODE, "sid-portal"));
 
-        verify(authenticator).evictPreviousSession(7L);
+        verify(authenticator).evictPreviousSession(7L, "web");
         verify(values).set(eq(Constants.LOGIN_TOKEN_KEY + "sid-portal"), any(),
                 eq(30L), eq(TimeUnit.MINUTES));
-        verify(values).set(eq(Constants.ONLINE_TOKEN_KEY + "7"), eq("sid-portal"),
+        verify(values).set(eq(SessionKeys.onlineTokenKey(7L, "web")), eq("sid-portal"),
+                eq(30L), eq(TimeUnit.MINUTES));
+        assertThat(sessionClientType("sid-portal")).isEqualTo("web");
+    }
+
+    @Test
+    void cliLoginEvictsOnlyCliSessionAndWritesCliMapping() {
+        customizer.customize(context(properties.getCliClientId(),
+                AuthorizationGrantType.AUTHORIZATION_CODE, "sid-cli"));
+
+        verify(authenticator).evictPreviousSession(7L, "cli");
+        verify(authenticator, never()).evictPreviousSession(7L, "web");
+        verify(values).set(eq(Constants.LOGIN_TOKEN_KEY + "sid-cli"), any(),
+                eq(30L), eq(TimeUnit.MINUTES));
+        verify(values).set(eq(SessionKeys.onlineTokenKey(7L, "cli")), eq("sid-cli"),
+                eq(30L), eq(TimeUnit.MINUTES));
+        verify(values, never()).set(eq(SessionKeys.onlineTokenKey(7L, "web")), any(),
+                anyLong(), any());
+        assertThat(sessionClientType("sid-cli")).isEqualTo("cli");
+    }
+
+    @Test
+    void portalRefreshKeepsWebMappingWithoutEviction() {
+        customizer.customize(context(properties.getClientId(),
+                AuthorizationGrantType.REFRESH_TOKEN, "sid-portal"));
+
+        verify(authenticator, never()).evictPreviousSession(anyLong(), anyString());
+        verify(values).set(eq(SessionKeys.onlineTokenKey(7L, "web")), eq("sid-portal"),
                 eq(30L), eq(TimeUnit.MINUTES));
     }
 
     @Test
-    void cliLoginDoesNotEvictOrWriteOnlineMapping() {
+    void cliRefreshKeepsCliMappingWithoutEviction() {
         customizer.customize(context(properties.getCliClientId(),
-                AuthorizationGrantType.AUTHORIZATION_CODE, "sid-cli"));
+                AuthorizationGrantType.REFRESH_TOKEN, "sid-cli"));
 
-        verify(authenticator, never()).evictPreviousSession(anyLong());
-        verify(values).set(eq(Constants.LOGIN_TOKEN_KEY + "sid-cli"), any(),
+        verify(authenticator, never()).evictPreviousSession(anyLong(), anyString());
+        verify(values).set(eq(SessionKeys.onlineTokenKey(7L, "cli")), eq("sid-cli"),
                 eq(30L), eq(TimeUnit.MINUTES));
-        verify(values, never()).set(eq(Constants.ONLINE_TOKEN_KEY + "7"), any(),
+        verify(values, never()).set(eq(SessionKeys.onlineTokenKey(7L, "web")), any(),
                 anyLong(), any());
     }
 
     @Test
-    void portalRefreshKeepsOnlineMappingWithoutEviction() {
-        customizer.customize(context(properties.getClientId(),
-                AuthorizationGrantType.REFRESH_TOKEN, "sid-portal"));
+    void unknownClientFallsBackToSanitizedClientId() {
+        customizer.customize(context("custom-cli", AuthorizationGrantType.AUTHORIZATION_CODE, "sid-custom"));
 
-        verify(authenticator, never()).evictPreviousSession(anyLong());
-        verify(values).set(eq(Constants.ONLINE_TOKEN_KEY + "7"), eq("sid-portal"),
+        verify(authenticator).evictPreviousSession(7L, "custom-cli");
+        verify(values).set(eq(SessionKeys.onlineTokenKey(7L, "custom-cli")), eq("sid-custom"),
                 eq(30L), eq(TimeUnit.MINUTES));
+        assertThat(sessionClientType("sid-custom")).isEqualTo("custom-cli");
+    }
+
+    @Test
+    void invalidClientIdFallsBackToOther() {
+        customizer.customize(context("bad client", AuthorizationGrantType.AUTHORIZATION_CODE, "sid-invalid"));
+
+        verify(authenticator).evictPreviousSession(7L, "other");
+        verify(values).set(eq(SessionKeys.onlineTokenKey(7L, "other")), eq("sid-invalid"),
+                eq(30L), eq(TimeUnit.MINUTES));
+        assertThat(sessionClientType("sid-invalid")).isEqualTo("other");
     }
 
     @Test
@@ -142,6 +183,14 @@ class PortalTokenCustomizerTest {
         assertThat((Object) result.getClaim(Constants.DEPT_ID)).isNull();
         assertThat((Object) result.getClaim(Constants.ROLES)).isNull();
         verify(values, never()).set(any(), any(), anyLong(), any());
+    }
+
+    @SuppressWarnings("unchecked")
+    private String sessionClientType(String sessionId) {
+        ArgumentCaptor<Object> sessionCaptor = ArgumentCaptor.forClass(Object.class);
+        verify(values).set(eq(Constants.LOGIN_TOKEN_KEY + sessionId), sessionCaptor.capture(),
+                eq(30L), eq(TimeUnit.MINUTES));
+        return (String) ((Map<String, Object>) sessionCaptor.getValue()).get(Constants.CLIENT_TYPE);
     }
 
     private JwtEncodingContext context(String clientId, AuthorizationGrantType grantType,

@@ -116,6 +116,33 @@ class JwtAuthenticationFilterRedisTest {
     }
 
     /**
+     * CLI 会话应只续期自身客户端类型的在线映射，不改写 web 在线映射。
+     *
+     * @throws Exception 过滤器执行失败时抛出
+     */
+    @Test
+    void authenticatesCliSessionAndRefreshesTypedOnlineMapping() throws Exception {
+        String token = token();
+        String loginKey = Constants.LOGIN_TOKEN_KEY + token;
+        String cliOnlineKey = SessionKeys.onlineTokenKey(7L, SessionKeys.CLI);
+        String webOnlineKey = SessionKeys.onlineTokenKey(7L, SessionKeys.WEB);
+        Map<String, Object> session = new HashMap<>();
+        session.put("userId", 7L);
+        session.put("username", "tester");
+        session.put("permissions", List.of("ai:chat"));
+        session.put(Constants.CLIENT_TYPE, SessionKeys.CLI);
+        redisTemplate.opsForValue().set(loginKey, session, 5, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(cliOnlineKey, token, 5, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(webOnlineKey, "portal-session", 10, TimeUnit.MINUTES);
+
+        filter.doFilter(request(token), new MockHttpServletResponse(), new MockFilterChain());
+
+        assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
+        assertThat(redisTemplate.getExpire(cliOnlineKey, TimeUnit.MINUTES)).isGreaterThanOrEqualTo(29L);
+        assertThat(redisTemplate.getExpire(webOnlineKey, TimeUnit.MINUTES)).isLessThanOrEqualTo(10L);
+    }
+
+    /**
      * 会话已登出（Redis 中不存在）时不应建立认证上下文。
      *
      * @throws Exception 过滤器执行失败时抛出

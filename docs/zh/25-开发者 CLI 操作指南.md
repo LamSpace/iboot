@@ -201,22 +201,24 @@ printf '%s' "$IBOOT_PAT" | ./bin/iboot user list --token-stdin
   `token revoke`，必要时停用用户以撤销其全部 PAT。
 - 认证服务重启会使内存中的授权记录失效；由于没有刷新令牌，重新 `login` 即可。
 
-### 过渡期会话限制（已知限制）
+### 多客户端会话
 
-CLI 会话在 `add-multi-client-sessions` 落地前**不写入在线名单**：
+门户与 CLI 会话按客户端类型隔离在线映射（`online_token:<userId>:<clientType>`），CLI 授权码登录
+写入 `clientType=cli` 的共享会话与在线映射：
 
-- 门户会话不会被 CLI 登录驱逐；
-- CLI 会话不出现在“在线用户”列表；
-- 管理员按用户执行强制下线时，不会撤销 CLI 会话；
-- PAT 同样不出现在在线列表，也不会被会话级强退覆盖；PAT 只能通过 `token revoke`
-  或用户停用/删除撤销。
+- 门户与 CLI 登录互不驱逐；同一客户端类型重复登录在开启独占会话时只驱逐同类型旧会话；
+- CLI 会话出现在“在线用户”列表与导出中，客户端类型为 `cli`；管理员可按会话强制下线，
+  只撤销该会话，不影响同一用户的门户或其他客户端类型会话；
+- 在线用户总数按用户去重：同一用户同时存在门户与 CLI 会话时计为 1 个在线用户；
+- CLI 自身的 `logout` 只清理 CLI 会话与 `online_token:<userId>:cli`，不影响门户会话；
+- PAT 不出现在在线列表，也不会被会话级强退覆盖；PAT 只能通过 `token revoke`
+  或用户停用/删除撤销；
+- 缺少 `clientType` 的历史会话按 `web` 处理，旧键 `online_token:<userId>` 在驱逐、登出或
+  强退时清理。
 
-> **状态标注（2026-11-18）**：以上为已登记的已知限制。当前阶段保留该限制，
-> 不启动 `add-multi-client-sessions` 变更；需要管理员强制下线覆盖 CLI 会话，或需要
-> 门户/小程序/CLI 多客户端并存时，再单独立项。CLI 自身的 `logout` 仍可撤销当前会话。
-
-该限制已在 `openspec/specs/auth-service/spec.md` 与 `openspec/specs/developer-cli/spec.md`
-中登记。
+默认客户端类型映射为 `iboot-portal → web`、`iboot-cli → cli`，并预留
+`iboot-miniapp → miniapp`（小程序登录端点与绑定流程属于 S3，尚未实现）。契约见
+`openspec/specs/auth-service/spec.md` 与 `openspec/specs/developer-cli/spec.md`。
 
 ## 7. 排障
 
@@ -239,10 +241,9 @@ CLI 已覆盖登录、只读查询、运维写命令、PAT 与 CI 自动化；�
 - 可选的体验打磨：shell completion、预构建 jar/安装脚本、`iboot api -d @file`、
   `token list --expiring-in`、`job logs --follow`；不单独立项。
 - 属于其他能力域：门户 PAT 管理页、管理员查看/撤销他人 PAT、scope 预设、PAT 权限实时同步。
-- 明确不做：管理类 CRUD、`backup restore` 等破坏性操作、消息/审批/AI 命令、MCP 通道与
-  多客户端会话。
+- 明确不做：管理类 CRUD、`backup restore` 等破坏性操作、消息/审批/AI 命令、MCP 通道。
 
-路线、非目标与已登记的过渡期限制见 [ROADMAP](../../ROADMAP.md)。
+路线、非目标与多客户端会话边界见 [ROADMAP](../../ROADMAP.md)。
 
 ## 9. 相关文档
 

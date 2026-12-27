@@ -211,22 +211,29 @@ scope are enforced server-side.
 - A PAT is a long-lived credential: store it in a CI secret, never commit it to the repository or write it to logs; if leakage is suspected, revoke it immediately with `token revoke`, and disable the user if needed to revoke all their PATs.
 - Restarting the auth service invalidates in-memory authorization records; since there is no refresh token, simply `login` again.
 
-### Transitional Session Limitation (Known Limitation)
+### Multi-Client Sessions
 
-Before `add-multi-client-sessions` lands, CLI sessions are **not written to the online list**:
+Portal and CLI sessions isolate their online mappings by client type
+(`online_token:<userId>:<clientType>`); CLI authorization-code login writes a shared session and
+online mapping with `clientType=cli`:
 
-- Portal sessions are not evicted by a CLI login;
-- CLI sessions do not appear in the "Online Users" list;
-- When an administrator forces logout for a user, CLI sessions are not revoked;
-- PATs likewise do not appear in the online list and are not covered by session-level forced logout; PATs can be revoked only via `token revoke` or by disabling/deleting the user.
+- Portal and CLI logins do not evict each other; repeated logins of the same client type only evict
+  older sessions of that type when exclusive sessions are enabled;
+- CLI sessions appear in the "Online Users" list and export with client type `cli`; an administrator
+  can force-logout a session, which revokes only that session and leaves the same user's portal or
+  other client-type sessions intact;
+- The online user count is deduplicated by user: a user with both portal and CLI sessions counts as
+  one online user;
+- The CLI's own `logout` clears only the CLI session and `online_token:<userId>:cli`, leaving the
+  portal session intact;
+- PATs do not appear in the online list and are not covered by session-level forced logout; PATs can
+  be revoked only via `token revoke` or by disabling/deleting the user;
+- Historical sessions without `clientType` are treated as `web`, and the legacy
+  `online_token:<userId>` key is cleaned during eviction, logout or forced logout.
 
-> **Status note (2026-11-18)**: the above is a registered known limitation. This phase keeps the
-> limitation and does not start the `add-multi-client-sessions` change; start a separate change when
-> administrator forced logout must cover CLI sessions, or when portal/mini-program/CLI multi-client
-> coexistence is needed. The CLI's own `logout` still revokes the current session.
-
-The limitation is registered in `openspec/specs/auth-service/spec.md` and
-`openspec/specs/developer-cli/spec.md`.
+Default client-type mappings are `iboot-portal → web` and `iboot-cli → cli`, with
+`iboot-miniapp → miniapp` reserved (mini-program login endpoints and binding belong to S3 and are not
+implemented yet). See `openspec/specs/auth-service/spec.md` and `openspec/specs/developer-cli/spec.md`.
 
 ## 7. Troubleshooting
 
@@ -248,9 +255,9 @@ surface stops here, with no new version number, driven by real use going forward
 
 - Optional polish: shell completion, prebuilt jar/install script, `iboot api -d @file`, `token list --expiring-in`, `job logs --follow`; no separate change.
 - Belongs to other capability domains: portal PAT management page, administrator viewing/revoking others' PATs, scope presets, real-time PAT permission sync.
-- Explicitly out of scope: administrative CRUD, destructive operations such as `backup restore`, message/approval/AI commands, the MCP channel and multi-client sessions.
+- Explicitly out of scope: administrative CRUD, destructive operations such as `backup restore`, message/approval/AI commands and the MCP channel.
 
-See [ROADMAP](../../ROADMAP.md) for the roadmap, non-goals and registered transitional limitations.
+See [ROADMAP](../../ROADMAP.md) for the roadmap, non-goals and multi-client session boundaries.
 
 ## 9. Related Documentation
 

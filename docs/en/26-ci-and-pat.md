@@ -101,7 +101,7 @@ Rotate before expiry to avoid pipeline failures on the expiration day.
 ## 6. Lifecycle and Permissions
 
 - When a user is disabled or deleted, all of that user's PATs become invalid immediately; no per-token revocation is needed;
-- An administrator force-logging out a session from the online list does not revoke PATs; use `token revoke` to revoke a PAT;
+- PATs do not appear in the online list and are not affected by session-level forced logout; use `token revoke` to revoke a PAT;
 - PAT permissions are a snapshot at issue time: after role or permission changes, revoke and reissue the PAT for them to take effect;
 - Each user has at most 10 active tokens; revoke unused long-lived tokens promptly.
 

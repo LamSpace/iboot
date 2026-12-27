@@ -20,6 +20,7 @@ import com.iboot.auth.domain.model.AuthUser;
 import com.iboot.auth.infrastructure.metrics.LoginMetrics;
 import com.iboot.auth.infrastructure.persistence.AuthDirectory;
 import com.iboot.kernel.security.Constants;
+import com.iboot.kernel.security.SessionKeys;
 import com.iboot.kernel.web.BusinessException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -156,15 +157,55 @@ class CredentialAuthenticatorTest {
     }
 
     @Test
-    @DisplayName("独占会话：开启后清除该用户的旧会话")
-    void evictPreviousSession() {
+    @DisplayName("独占会话：开启后只清除同客户端类型的旧会话")
+    void evictPreviousSessionForSameClientType() {
         when(authDirectory.findConfigValue("sys.session.exclusive")).thenReturn("true");
-        when(valueOperations.get(Constants.ONLINE_TOKEN_KEY + 7L)).thenReturn("old-session");
+        String webKey = SessionKeys.onlineTokenKey(7L, "web");
+        when(valueOperations.get(webKey)).thenReturn("old-session");
 
-        authenticator.evictPreviousSession(7L);
+        authenticator.evictPreviousSession(7L, "web");
 
         verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + "old-session");
-        verify(redisTemplate).delete(Constants.ONLINE_TOKEN_KEY + 7L);
+        verify(redisTemplate).delete(webKey);
+    }
+
+    @Test
+    @DisplayName("独占会话：CLI 驱逐不触碰门户在线映射")
+    void evictPreviousSessionDoesNotTouchOtherClientType() {
+        when(authDirectory.findConfigValue("sys.session.exclusive")).thenReturn("true");
+        String cliKey = SessionKeys.onlineTokenKey(7L, "cli");
+        when(valueOperations.get(cliKey)).thenReturn("old-cli-session");
+
+        authenticator.evictPreviousSession(7L, "cli");
+
+        verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + "old-cli-session");
+        verify(redisTemplate).delete(cliKey);
+        verify(redisTemplate, never()).delete(SessionKeys.onlineTokenKey(7L, "web"));
+        verify(valueOperations, never()).get(SessionKeys.onlineTokenKey(7L, "web"));
+    }
+
+    @Test
+    @DisplayName("独占会话：web 新键缺失时兼容清理旧键会话")
+    void evictPreviousSessionFallsBackToLegacyWebKey() {
+        when(authDirectory.findConfigValue("sys.session.exclusive")).thenReturn("true");
+        String legacyKey = SessionKeys.legacyOnlineTokenKey(7L);
+        when(valueOperations.get(legacyKey)).thenReturn("legacy-session");
+
+        authenticator.evictPreviousSession(7L, "web");
+
+        verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + "legacy-session");
+        verify(redisTemplate).delete(legacyKey);
+    }
+
+    @Test
+    @DisplayName("独占会话：关闭时不清除任何会话")
+    void evictPreviousSessionSkippedWhenExclusiveDisabled() {
+        when(authDirectory.findConfigValue("sys.session.exclusive")).thenReturn("false");
+
+        authenticator.evictPreviousSession(7L, "web");
+
+        verify(valueOperations, never()).get(anyString());
+        verify(redisTemplate, never()).delete(anyString());
     }
 
     @Test

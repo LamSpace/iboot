@@ -20,6 +20,7 @@ import com.iboot.auth.domain.model.AuthUser;
 import com.iboot.auth.infrastructure.metrics.LoginMetrics;
 import com.iboot.auth.infrastructure.persistence.AuthDirectory;
 import com.iboot.kernel.security.Constants;
+import com.iboot.kernel.security.SessionKeys;
 import com.iboot.kernel.web.BusinessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -202,20 +203,52 @@ public class CredentialAuthenticator {
     }
 
     /**
-     * 按独占会话配置清除该用户的旧会话。
+     * 按独占会话配置清除该用户同客户端类型的旧会话。
+     *
+     * <p>只读取并删除 {@code online_token:<userId>:<clientType>} 指向的会话，不触碰其他
+     * 客户端类型。{@code web} 类型在新键不存在时兼容读取旧键 {@code online_token:<userId>}，
+     * 并在清理时同步删除匹配的旧键。
      *
      * @param userId 用户 ID
+     * @param clientType 客户端类型，缺失时按 {@code web} 处理
      */
-    public void evictPreviousSession(Long userId) {
+    public void evictPreviousSession(Long userId, String clientType) {
         if (!isSessionExclusive()) {
             return;
         }
-        String onlineKey = Constants.ONLINE_TOKEN_KEY + userId;
+        String normalizedType = SessionKeys.clientTypeOrDefault(clientType);
+        String onlineKey = SessionKeys.onlineTokenKey(userId, normalizedType);
         Object oldToken = redisTemplate.opsForValue().get(onlineKey);
         if (oldToken != null) {
             redisTemplate.delete(Constants.LOGIN_TOKEN_KEY + oldToken);
             redisTemplate.delete(onlineKey);
-            log.info("独占会话：已清除用户 {} 的旧会话", userId);
+            if (SessionKeys.WEB.equals(normalizedType)) {
+                deleteLegacyMappingIfMatches(userId, oldToken);
+            }
+            log.info("独占会话：已清除用户 {} 的 {} 旧会话", userId, normalizedType);
+            return;
+        }
+        if (SessionKeys.WEB.equals(normalizedType)) {
+            String legacyKey = SessionKeys.legacyOnlineTokenKey(userId);
+            Object legacyToken = redisTemplate.opsForValue().get(legacyKey);
+            if (legacyToken != null) {
+                redisTemplate.delete(Constants.LOGIN_TOKEN_KEY + legacyToken);
+                redisTemplate.delete(legacyKey);
+                log.info("独占会话：已清除用户 {} 的 web 旧会话（兼容旧键）", userId);
+            }
+        }
+    }
+
+    /**
+     * 旧键仍指向同一会话时清理，避免误删其他会话的旧映射。
+     *
+     * @param userId 用户 ID
+     * @param sessionId 会话标识
+     */
+    private void deleteLegacyMappingIfMatches(Long userId, Object sessionId) {
+        String legacyKey = SessionKeys.legacyOnlineTokenKey(userId);
+        if (sessionId.equals(redisTemplate.opsForValue().get(legacyKey))) {
+            redisTemplate.delete(legacyKey);
         }
     }
 

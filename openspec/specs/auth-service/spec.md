@@ -199,33 +199,65 @@
 - **WHEN** 同一用户的多个标签页同时触发令牌续期
 - **THEN** 所有标签页最终都保持登录态，没有标签页被踢出
 
-### Requirement: 在线会话对管理员可见可控
+### Requirement: 多客户端会话键与独立驱逐
 
-管理员 SHALL 能查看当前在线会话并对指定用户强制下线。
+共享存储中的在线会话映射 SHALL 按用户与客户端类型隔离，使不同客户端类型的会话互不驱逐。
 
-- 在线列表 MUST 反映当前有效的会话，而不只是登录历史。
-- 强制下线 MUST 立即生效于该用户的全部令牌。
-- 在线列表与强制下线的判定结果 MUST 与拆分前一致。
-- **过渡期例外**：`client_id=iboot-cli` 的会话 MUST NOT 写入 `online_token:<userId>`，因此 MUST NOT 出现在在线列表，MUST NOT 被按用户的强制下线覆盖；此例外 MUST 在 `add-multi-client-sessions` 落地后移除。
+- 在线映射键 MUST 使用 `online_token:<userId>:<clientType>`，会话记录 MUST 包含 `clientType`。
+- 客户端类型由注册客户端映射确定（默认 `iboot-portal → web`、`iboot-cli → cli`，预留 `miniapp`，未知客户端回退为客户端标识）。
+- 独占会话驱逐 MUST 只删除同一 `clientType` 的旧会话；不同客户端类型 MUST 互不驱逐。
+- 刷新令牌 MUST 只更新当前客户端类型的会话与在线映射，MUST NOT 覆盖其他类型。
+- 缺少 `clientType` 的旧会话 MUST 按 `web` 兼容读取；旧键 `online_token:<userId>` MUST 在驱逐、登出或强退时一并清理。
+
+#### Scenario: 门户与 CLI 独立登录
+
+- **WHEN** 用户已登录门户，再通过 `iboot-cli` 完成授权码登录
+- **THEN** 门户会话不被删除且继续可用
+- **AND** 在线映射同时存在 `online_token:<userId>:web` 与 `online_token:<userId>:cli`
+
+#### Scenario: 同类型重复登录驱逐旧会话
+
+- **WHEN** 在独占会话开启时用户再次登录同一种客户端类型
+- **THEN** 该类型的旧会话与旧在线映射被删除
+- **AND** 其他客户端类型的会话保持有效
+
+#### Scenario: 旧会话兼容读取
+
+- **WHEN** 共享存储中存在缺少 `clientType` 与旧在线键的历史会话
+- **THEN** 该会话按 `web` 类型处理并继续有效
+- **AND** 后续驱逐、登出或强退可清理旧键
+
+### Requirement: 多客户端在线会话对管理员可见可控
+
+管理员 SHALL 能查看包含客户端类型的在线会话并对指定会话强制下线，覆盖全部交互式客户端类型。
+
+- 在线列表 MUST 反映当前有效会话，每条记录 MUST 包含 `clientType`（`web`、`cli`、`miniapp` 或客户端标识）。
+- 管理员按会话强制下线 MUST 立即生效于该会话的全部令牌，MUST 覆盖所有交互式客户端类型，MUST NOT 影响同一用户其他类型的会话。
+- 在线用户总数 MUST 按 `userId` 去重。
 - **PAT 例外**：个人访问令牌 MUST NOT 出现在在线列表，也 MUST NOT 被会话级强制下线覆盖；其撤销 MUST 通过 PAT 管理接口完成，用户停用或删除时同步失效。
 
 #### Scenario: 在线列表可见
 
 - **WHEN** 管理员打开在线用户页面
-- **THEN** 能看到当前在线用户及其登录时间、IP 与浏览器信息
+- **THEN** 能看到当前在线会话及其登录时间、IP、浏览器与客户端类型
 
 #### Scenario: 强制下线
 
-- **WHEN** 管理员对某在线用户执行强制下线
-- **THEN** 该用户在该列表中的记录消失
-- **AND** 该用户的后续请求被拒绝
+- **WHEN** 管理员对某在线会话执行强制下线
+- **THEN** 该会话在列表中的记录消失且后续请求被拒绝
+- **AND** 同一用户其他客户端类型的会话保持可用
 
-#### Scenario: CLI 会话不参与在线名单（过渡期）
+#### Scenario: CLI 会话参与在线名单
 
 - **WHEN** 用户通过 `iboot-cli` 完成授权码登录
-- **THEN** 该会话不出现在在线列表
-- **AND** 管理员对该用户执行强制下线时，该 CLI 会话不被撤销
-- **AND** 该例外在 `add-multi-client-sessions` 落地后失效
+- **THEN** 该会话出现在在线列表且客户端类型为 `cli`
+- **AND** 管理员对该会话强制下线后 CLI 令牌被拒绝、门户会话不受影响
+
+#### Scenario: 同一用户多类型会话计数
+
+- **WHEN** 同一用户同时存在门户与 CLI 两个在线会话
+- **THEN** 在线列表返回两条不同客户端类型的记录
+- **AND** 在线用户总数按用户去重计为 1
 
 #### Scenario: PAT 不参与在线名单
 

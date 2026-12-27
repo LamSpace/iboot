@@ -104,7 +104,8 @@ class JwtAuthenticationFilterPatTest {
         pat.put("userId", 7L);
         pat.put("name", "ci");
         redisTemplate.opsForValue().set(Constants.PAT_TOKEN_KEY + jti, pat, 120, TimeUnit.MINUTES);
-        redisTemplate.opsForValue().set(Constants.ONLINE_TOKEN_KEY + 7L, "portal-session", 5, TimeUnit.MINUTES);
+        String onlineKey = SessionKeys.onlineTokenKey(7L, SessionKeys.WEB);
+        redisTemplate.opsForValue().set(onlineKey, "portal-session", 5, TimeUnit.MINUTES);
 
         filter.doFilter(request(token), new MockHttpServletResponse(), new MockFilterChain());
 
@@ -113,7 +114,7 @@ class JwtAuthenticationFilterPatTest {
         assertThat(SecurityUtils.getCurrentUsername()).isEqualTo("tester");
         assertThat(redisTemplate.getExpire(Constants.PAT_TOKEN_KEY + jti, TimeUnit.MINUTES))
                 .isGreaterThanOrEqualTo(100L);
-        assertThat(redisTemplate.getExpire(Constants.ONLINE_TOKEN_KEY + 7L, TimeUnit.MINUTES))
+        assertThat(redisTemplate.getExpire(onlineKey, TimeUnit.MINUTES))
                 .isLessThanOrEqualTo(6L);
         assertThat(redisTemplate.hasKey(Constants.PAT_LAST_USED_KEY + jti)).isTrue();
     }
@@ -132,7 +133,9 @@ class JwtAuthenticationFilterPatTest {
         filter.doFilter(request(token), new MockHttpServletResponse(), new MockFilterChain());
 
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNotNull();
-        assertThat(redisTemplate.hasKey(Constants.ONLINE_TOKEN_KEY + 7L)).isFalse();
+        assertThat(redisTemplate.hasKey(SessionKeys.onlineTokenKey(7L, SessionKeys.WEB))).isFalse();
+        assertThat(redisTemplate.hasKey(SessionKeys.onlineTokenKey(7L, SessionKeys.CLI))).isFalse();
+        assertThat(redisTemplate.hasKey(SessionKeys.legacyOnlineTokenKey(7L))).isFalse();
     }
 
     /**

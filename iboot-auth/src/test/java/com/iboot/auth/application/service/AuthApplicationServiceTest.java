@@ -20,6 +20,7 @@ import com.iboot.auth.infrastructure.metrics.LoginMetrics;
 import com.iboot.auth.infrastructure.persistence.AuthDirectory;
 import com.iboot.kernel.security.Constants;
 import com.iboot.kernel.security.JwtTokenVerifier;
+import com.iboot.kernel.security.SessionKeys;
 import com.iboot.kernel.web.BusinessException;
 import io.jsonwebtoken.Claims;
 import org.junit.jupiter.api.BeforeEach;
@@ -84,33 +85,53 @@ class AuthApplicationServiceTest {
     }
 
     @Test
-    @DisplayName("登出（旧令牌）：删除会话与在线映射")
+    @DisplayName("登出（旧令牌）：删除会话并兼容清理旧版在线映射")
     void logoutRemovesLegacySession() {
         Map<String, Object> loginUser = Map.of(Constants.USER_ID, 7L);
         when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN)).thenReturn(loginUser);
-        when(valueOperations.get(Constants.ONLINE_TOKEN_KEY + 7L)).thenReturn(TOKEN);
+        when(valueOperations.get(SessionKeys.legacyOnlineTokenKey(7L))).thenReturn(TOKEN);
 
         service.logout(TOKEN);
 
         verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + TOKEN);
-        verify(redisTemplate).delete(Constants.ONLINE_TOKEN_KEY + 7L);
+        verify(redisTemplate).delete(SessionKeys.legacyOnlineTokenKey(7L));
         verify(loginMetrics).recordLogout();
     }
 
     @Test
-    @DisplayName("登出（自包含令牌）：按 jti 撤销会话")
+    @DisplayName("登出（自包含令牌）：按 jti 与会话客户端类型撤销会话")
     void logoutRemovesStatelessSession() {
         Claims claims = mock(Claims.class);
         when(claims.getId()).thenReturn(SESSION_ID);
         when(tokenVerifier.verify(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
         when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + SESSION_ID))
-                .thenReturn(Map.of(Constants.USER_ID, 7L));
-        when(valueOperations.get(Constants.ONLINE_TOKEN_KEY + 7L)).thenReturn(SESSION_ID);
+                .thenReturn(Map.of(Constants.USER_ID, 7L, Constants.CLIENT_TYPE, "web"));
+        when(valueOperations.get(SessionKeys.onlineTokenKey(7L, "web"))).thenReturn(SESSION_ID);
 
         service.logout(TOKEN);
 
         verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + SESSION_ID);
-        verify(redisTemplate).delete(Constants.ONLINE_TOKEN_KEY + 7L);
+        verify(redisTemplate).delete(SessionKeys.onlineTokenKey(7L, "web"));
+        verify(redisTemplate, never()).delete(SessionKeys.legacyOnlineTokenKey(7L));
+        verify(loginMetrics).recordLogout();
+    }
+
+    @Test
+    @DisplayName("登出（CLI 会话）：只清理 cli 在线映射，不影响门户")
+    void logoutCliSessionOnlyClearsCliMapping() {
+        Claims claims = mock(Claims.class);
+        when(claims.getId()).thenReturn(SESSION_ID);
+        when(tokenVerifier.verify(TOKEN)).thenReturn(new JwtTokenVerifier.VerifiedToken(claims, false));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + SESSION_ID))
+                .thenReturn(Map.of(Constants.USER_ID, 7L, Constants.CLIENT_TYPE, "cli"));
+        when(valueOperations.get(SessionKeys.onlineTokenKey(7L, "cli"))).thenReturn(SESSION_ID);
+
+        service.logout(TOKEN);
+
+        verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + SESSION_ID);
+        verify(redisTemplate).delete(SessionKeys.onlineTokenKey(7L, "cli"));
+        verify(redisTemplate, never()).delete(SessionKeys.onlineTokenKey(7L, "web"));
+        verify(redisTemplate, never()).delete(SessionKeys.legacyOnlineTokenKey(7L));
         verify(loginMetrics).recordLogout();
     }
 

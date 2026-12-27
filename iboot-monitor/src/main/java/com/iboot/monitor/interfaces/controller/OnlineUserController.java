@@ -135,6 +135,7 @@ public class OnlineUserController {
         return OnlineUserExportVO.builder()
                 .userId(user.getUserId())
                 .username(user.getUsername())
+                .clientType(user.getClientType())
                 .nickname(user.getNickname())
                 .deptName(user.getDeptName())
                 .loginIp(user.getLoginIp())

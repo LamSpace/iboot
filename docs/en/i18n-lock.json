@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "d5be1302ad7a0373e86c37512ce24bdccb68f3c1416222b0fa0220e98cb8fab8",
-      "enSha256": "bb3e4f9198c33666358ff141b0f17603fd366e2d74282b0f0c6342271c9eeb97"
+      "sourceSha256": "05c7eb0857778173f14d49b5b17a467e09f4c678153a413981f6450a5cac6c0d",
+      "enSha256": "65369c848a9764574bd6d44afb67142d34290199566e8810a34f81f662c994ce"
     },
     {
       "source": "docs/zh/05-快速开始.md",
@@ -58,8 +58,8 @@
     {
       "source": "docs/zh/10-后端配置详解.md",
       "en": "docs/en/10-backend-configuration.md",
-      "sourceSha256": "1c9362227b175bbce660d579df989c31f6fc18610b4c2b98ee1236ab6e57dade",
-      "enSha256": "945c165c016681ee59a8de7830fbf0dafb463d7ffd64953cca4b8095b1c795e6"
+      "sourceSha256": "adb26c28a441356140c1c27ef851e45391acb7dd9c8a50fc46454d02266a2ccd",
+      "enSha256": "0b1a4049cb6310b013ce49a267aedcb13da24097e4a334c5996f86c543c7837d"
     },
     {
       "source": "docs/zh/08-部署指南.md",
@@ -148,14 +148,14 @@
     {
       "source": "docs/zh/25-开发者 CLI 操作指南.md",
       "en": "docs/en/25-developer-cli-guide.md",
-      "sourceSha256": "9463c474e66a6060f6cc2eac91dbfaa2ba5bf9aa4b773f20a7f2661f1e4abde9",
-      "enSha256": "00d03ebd47f33d2c1fe8cbb91f5bdd44470f04a8e3113c8effe973ec94bb7c06"
+      "sourceSha256": "d6ff181738695c8950fb9de2838aeabd6f4e4de5ad795be519f159d6d8170b4d",
+      "enSha256": "1f1f1d4ec30494f43d5a6f422391e1c1297dab6c932b8a8d027bc11c1422f9fa"
     },
     {
       "source": "docs/zh/26-CI 与个人访问令牌.md",
       "en": "docs/en/26-ci-and-pat.md",
-      "sourceSha256": "fbbb5ab3795d5b83d8a761b49f9781659bc2009f4f6b828a35b3a85ee9c99e3a",
-      "enSha256": "702680576a765dd378a54086fe660a5dd4aca080152043de343dc26b9890688a"
+      "sourceSha256": "02a5421abe7dfa538dbfc6aa63a9d47a52ab170cf3394f3d2e300f09c8838384",
+      "enSha256": "c07cb10af894df3538fb6aecb5553cf351e441db782af209c7bc6348922a03eb"
     },
     {
       "source": "docs/zh/28-TLS 与零信任当前基线与例外.md",
@@ -172,8 +172,8 @@
     {
       "source": "docs/zh/23-微服务底座操作指南.md",
       "en": "docs/en/23-microservice-foundation-guide.md",
-      "sourceSha256": "160145ea816a202a6b4b0efb9284213a058c0a564693f81ba6c0e045720ff556",
-      "enSha256": "59507488ccabd538cfc68b08040a8f919ba92584b5e4dd9f02e6ad25f01920eb"
+      "sourceSha256": "29e6387e124a4220354f8692aa6767d4eaff2a7ad5fe8a4c3e8f07ef1791f75c",
+      "enSha256": "cba3b19f53b3be4b8be8c9b84b72cbf010cf2f85d06014a563b91c0331411001"
     },
     {
       "source": "docs/zh/27-TLS 与零信任操作指南.md",

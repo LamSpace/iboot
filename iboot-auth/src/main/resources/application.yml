@@ -123,6 +123,12 @@ iboot:
         - ${IBOOT_AUTH_LOGOUT_REDIRECT_URI:https://localhost:5173/login}
       cli-client-id: ${IBOOT_AUTH_CLI_CLIENT_ID:iboot-cli}
       cli-client-name: iBoot CLI
+      # 注册客户端到在线会话客户端类型的映射：用于按键隔离会话与在线列表展示；
+      # 未登记的客户端回退为清洗后的客户端标识，非法字符归一为 other
+      client-types:
+        iboot-portal: web
+        iboot-cli: cli
+        iboot-miniapp: miniapp
       cli-redirect-uris:
         - ${IBOOT_AUTH_CLI_REDIRECT_URI:http://127.0.0.1:8765/callback}
       access-token-minutes: ${IBOOT_AUTH_ACCESS_TOKEN_MINUTES:30}

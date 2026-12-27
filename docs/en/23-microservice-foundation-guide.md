@@ -857,11 +857,20 @@ The source of truth for authentication is still shared Redis; keys and formats a
 
 | Key | Contents |
 |---|---|
-| `login_tokens:<jti>` | Session map: `userId`, `username`, `permissions` and more |
-| `online_token:<userId>` | Online-session mapping for single-login exclusion and the online user list |
+| `login_tokens:<jti>` | Session map: `userId`, `username`, `clientType`, `permissions` and more |
+| `online_token:<userId>:<clientType>` | Online-session mapping isolated by client type, used for same-type single-login exclusion, the online list and per-session forced logout |
+| `online_token:<userId>` (legacy key) | Rolling-upgrade compatibility key: historical sessions without `clientType` are treated as `web` and the key is cleaned during eviction, logout or forced logout; new writes never produce the legacy key |
 
-The filter reads and renews only; it does not issue tokens. The renewal duration comes from
-`jwt.session-timeout` (minutes).
+Client types are resolved from the registered-client mapping: `iboot-portal → web`, `iboot-cli → cli`
+by default, with `iboot-miniapp → miniapp` reserved; unknown clients fall back to the sanitized client ID
+(invalid characters normalize to `other`). Exclusive-session eviction and refresh apply only to the same
+client type, so portal and CLI sessions never evict each other. The online list and export include
+`clientType`, the online user count is deduplicated by `userId`, and per-session forced logout deletes
+only the target session and its same-type online mapping. PATs never write an online mapping, never
+appear in the online list and are not revoked by session-level forced logout.
+
+The filter reads and renews only (renewing the online mapping for the session's client type); it does not
+issue tokens. The renewal duration comes from `jwt.session-timeout` (minutes).
 
 ### 10.7 Operation Logging
 
@@ -943,7 +952,7 @@ endpoints.
 |---|---|---|
 | Database | Shares `iboot` with other services and connects directly; Flyway disabled | Accepted long-term: converge when moving to a unified identity store or a system-service internal write API (see §11.12) |
 | Writes | Only three: `sys_user` last-login information, inserting `sys_user` on registration, inserting `sys_login_log` | The first two are the only system-domain write exceptions and are registered in §11.12; login logs are auditing, see §11.10 |
-| Sessions | Shared Redis: `login_tokens:<jti>` stores the session snapshot, `online_token:<userId>` points at the current `jti`, `login_retry:*` stores failure counts | Long-term; retained for revocation and the online list even after tokens become self-contained |
+| Sessions | Shared Redis: `login_tokens:<jti>` stores the session snapshot (including `clientType`), `online_token:<userId>:<clientType>` points at the current `jti` per client type, `login_retry:*` stores failure counts | Long-term; retained for revocation and the online list even after tokens become self-contained; the legacy `online_token:<userId>` key is only cleaned for compatibility |
 | Authorization protocol | OAuth2 authorization code + PKCE, standard endpoints `/oauth2/**`, `/.well-known/**`, `/connect/**`; the login page is rendered by this service | Done |
 | Legacy login endpoint | `/api/auth/login` removed; `/api/auth/logout` (revoke current session) and `/api/auth/register` (self-registration) kept as features | Done |
 | Authorization records | In-memory: refresh tokens invalid on restart and require a new login; signature verification of already-issued access tokens is unaffected | Move to Redis when cross-restart renewal is needed |
@@ -1292,7 +1301,7 @@ before.
 | Same-database read-only | `SysConfigReader` (monitoring thresholds, operations console addresses), `DictLabelLookup` (monitoring status/type, Redis category), `DeptNameReader` (department name for online sessions), reading `sys_config` / `sys_dict_data` / `sys_dept` | Accepted long-term; contract in §11.12 |
 | Data scope | Calls admin `GET /api/auth/scope` with the caller's token, caches 60 seconds, fails closed (same as file/job) | Same as above |
 | Runtime logs | Reads Elasticsearch only; the collection pipeline (Logstash) is unchanged | Long-term |
-| Online sessions | Reads shared Redis `login_tokens:*`; forced logout deletes that key and the corresponding `online_token:<userId>` | Long-term: the session key space is the existing contract shared by the auth service and resource services |
+| Online sessions | Reads shared Redis `login_tokens:*` and `clientType` (defaulting to `web`); the online user count is deduplicated by `userId`; forced logout deletes the target session and its same-type online mapping (cleaning the legacy key for `web`) without affecting other client types of the same user | Long-term: the session key space is the existing contract shared by the auth service and resource services |
 | Service resource check | Oshi reports the **monitoring service's own** process and host metrics; `sbaUrl` still comes from parameter configuration | Multi-instance views are provided by `iboot-ops`; the monitoring service still reports only itself |
 | Gateway routes | `/api/log/**`, `/api/online/**`, `/api/monitor/{server,redis,silo}/**`, order 27; backup paths remain with job | Long-term |
 | Old admin implementation | ✅ Deleted (`remove-monitor-from-admin`): 5 controllers, 7 application services, 7 DTO/VOs, 2 repository interfaces and implementations, `ElasticsearchConfig`; the admin side also removed Elasticsearch and OSHI dependencies | Done |

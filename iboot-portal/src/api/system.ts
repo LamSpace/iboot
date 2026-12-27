@@ -994,6 +994,7 @@ export interface OnlineUser {
   userId?: number;
   username?: string;
   nickname?: string;
+  clientType?: string;
   deptId?: number;
   deptName?: string;
   loginIp?: string;

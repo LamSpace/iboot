@@ -3,7 +3,7 @@
 > 本文只保留**尚未完成**的路线与**仍然生效**的约束；已完成能力见五条 Native 线的「已完成」与 [§3 业务能力基线](#3-业务能力基线)，
 > 用户视角的功能清单与启动方式见 [README](README.md)，每次交付的完整过程见 `openspec/changes/archive/`。
 > 项目性质：技术栈练习项目，在可运行的管理系统之上把 **Agent / Cloud / Security / Micro Service / SRE Native** 五种能力做成系统默认属性。
-> 每个条目都带验收判据，判据不成立的条目不进路线图。最近更新：2026-12-26
+> 每个条目都带验收判据，判据不成立的条目不进路线图。最近更新：2026-12-27
 
 ## 目录
 
@@ -52,7 +52,7 @@
 |---|---|---|
 | **Agent Native** | AI 是系统的一等执行单元 | 对话、RAG、编排、图谱、技能库、MCP、图编排与跨服务触发已落地；知识编译未开始 |
 | **Cloud Native** | 运行环境由声明式配置定义，可复现、可审计 | 本地 Compose 与 Kind/Helm 全栈基线（C2/C3，含门户唯一入口）、本地 CPU HPA/PDB/资源调优（C6 本地）与 PR 镜像/Helm 清单门禁（C5 本地）已就位；所有运行期镜像非 root；网关 native 可行性验证完成（Conditional，B 类门禁未通过）；ACR 推送、ACK 发布与自定义 QPS 指标未开始 |
-| **Security Native** | 每次调用都被验证 | B0–B6 与 Token Exchange 已完成；多客户端会话未开始 |
+| **Security Native** | 每次调用都被验证 | B0–B6、Token Exchange 与多客户端会话已完成 |
 | **Micro Service Native** | 边界由领域模型驱动且可验证 | 拆分与治理已完成；契约测试已收口（额度、数据权限范围、AI 工具、JWKS、PAT 与划转边）；边界复盘已完成（两条链路，报告 docs/zh/30），两个边界变更单已实施并归档 |
 | **SRE Native** | 告警和运维动作由 SLO/错误预算驱动 | 可观测栈、SLO 基线、燃烧率告警/Runbook 与 Trace-Log 关联已完成；上云与成本观测未开始 |
 
@@ -226,6 +226,7 @@ A4 的 A4a/A4b 已于 2026-12-06 分三次变更完成并归档，见 §4.2；�
 | 能力 | 一句话 | 归属服务 | 文档 |
 |---|---|---|---|
 | 认证与授权 | OAuth2 / OIDC 授权码 + PKCE、JWK 验签、RBAC 与五级数据权限 | `iboot-auth`、`iboot-kernel`、`iboot-system` | [docs/zh/23](<./docs/zh/23-微服务底座操作指南.md>) |
+| 多客户端会话 | 在线映射按 `userId + clientType` 隔离；门户/CLI 互不驱逐；在线列表与导出展示客户端类型并按用户去重，按会话强退覆盖交互式类型（PAT 除外） | `iboot-auth`、`iboot-monitor`、`iboot-kernel`、`iboot-cli` | [docs/zh/23](<./docs/zh/23-微服务底座操作指南.md>)、[docs/zh/25](<./docs/zh/25-开发者 CLI 操作指南.md>) |
 | 本地 TLS 与零信任基线 | 全链路 HTTPS/mTLS、每服务证书与 SPIFFE 身份、路径级授权、证书轮换、表/键级最小权限、OPA 与 SPIRE 演示 | 全部服务与中间件 | [docs/zh/27](<./docs/zh/27-TLS 与零信任操作指南.md>)、[docs/zh/23 §19](<./docs/zh/23-微服务底座操作指南.md>) |
 | 开发者 CLI 与 PAT | 登录、只读/写命令、PAT、scope、`authType`、审计认证方式 | `iboot-cli`、`iboot-auth` | [docs/zh/25](<./docs/zh/25-开发者 CLI 操作指南.md>)、[docs/zh/26](<./docs/zh/26-CI 与个人访问令牌.md>) |
 | 审计与在线会话 | 操作/登录/运行日志、在线会话 | `iboot-monitor` | [docs/zh/11](<./docs/zh/11-可观测性设计.md>) |
@@ -244,14 +245,16 @@ v0–v4 已完成：登录与只读查询（v1）、运维写命令（v2，含�
 
 - 体验打磨（低风险，不单独立项）：shell completion、预构建 jar/安装脚本、`iboot api -d @file`、`token list --expiring-in`、`job logs --follow`。
 - 属于其他能力域：门户 PAT 管理页、管理员查看/撤销他人 PAT、scope 预设、PAT 权限实时同步。
-- 明确不做：管理类 CRUD、`backup restore` 等破坏性操作、消息/审批/AI 命令、MCP 通道、`add-multi-client-sessions`。
+- 明确不做：管理类 CRUD、`backup restore` 等破坏性操作、消息/审批/AI 命令、MCP 通道。
 
 **非目标**：不做门户替代；不做 Web 智能体的执行通道；不覆盖全部 206 个接口；不做离线缓存；不引入密码授权。
 
-**过渡期限制（已知限制，暂不改造）**：CLI 会话与 PAT 都不写入在线名单，管理员按用户强制下线不覆盖它们。
-PAT 通过 `token revoke` 或用户停用/删除撤销。当前阶段保留该限制，不启动 `add-multi-client-sessions`；
-需要管理员强制下线覆盖 CLI/PAT，或需要多客户端会话管理时再单独立项。契约见
-`openspec/specs/auth-service/spec.md` 与 `openspec/specs/personal-access-token/spec.md`，变更记录见
+**多客户端会话**：在线映射按 `userId + clientType` 隔离，门户与 CLI 会话互不驱逐；CLI 会话写入
+在线名单并显示客户端类型，管理员按会话强制下线覆盖所有交互式客户端类型（门户、CLI 与预留小程序）。
+PAT 仍不写入在线名单，也不被会话级强制下线覆盖；PAT 通过 `token revoke` 或用户停用/删除撤销。
+契约见 `openspec/specs/auth-service/spec.md`、`openspec/specs/developer-cli/spec.md` 与
+`openspec/specs/personal-access-token/spec.md`；`add-multi-client-sessions` 已实施并归档（本地验收），
+归档见 `openspec/changes/archive/2026-12-27-add-multi-client-sessions/`；开发者 CLI 的历史变更记录见
 `openspec/changes/archive/2026-11-18-add-developer-cli/`、
 `openspec/changes/archive/2026-11-18-add-personal-access-token/` 与
 `openspec/changes/archive/2026-11-19-harden-pat-and-extend-cli/`。
@@ -284,7 +287,7 @@ S3/S4 来自 2026-11-13 的微信小程序可行性分析：只做员工轻量�
 |---|---|---|---|---|
 | S2 | Secret 管理 | K8s Secret 走 KMS/ACK Secret；CI Secrets 不入仓；与 C3 同步 | 下一步（C3 同步） | 仓库无明文密钥；轮换流程可执行 |
 | S3 | 微信小程序身份接入 | `/api/auth/wechat/token` 与 `/bind`；`auth_wechat_binding` 表；wx.login → jscode2session；未绑定返回 5 分钟一次性 bindTicket；绑定必须验证既有凭据并复用失败计数/锁定；appsecret 只在服务端；session_key 不下发；openid 按 PII 脱敏；网关 auth 白名单加新端点；登录端点限流；审计写 `browser=WeChat MiniProgram`、`os=WeChat` | 后续（C3/C4 提供公网 HTTPS 后） | 首次进入返回未绑定且不签发业务令牌；正确凭据绑定成功并静默登录；错误密码计入锁定；未绑定 openid 调业务接口 401；A 用户只见自己的数据；令牌过期静默重登一次不死循环；审批通过/驳回审计有操作人；客户端与日志无 appsecret/session_key；生产域名 HTTPS + 443 + 备案 + 白名单；v3 下载不暴露 MinIO 内网地址；v3 订阅消息仅授权后发送 |
-| S4 | 多客户端会话模型 | 会话键改为 `userId + clientType`；驱逐只在同类型内发生；在线列表显示客户端类型；涉及 `online_token` 键设计与在线列表 | 下一步（S3 前置） | 门户登录不驱逐小程序会话；管理员强制下线覆盖所有类型；在线列表可区分客户端类型 |
+| S4 | 多客户端会话模型 | 会话键改为 `userId + clientType`；驱逐只在同类型内发生；在线列表显示客户端类型；预留 `miniapp` 类型（登录端点与绑定属 S3） | 已完成（本地验收，2026-12-27） | 门户与 CLI 登录互不驱逐（预留小程序类型）；管理员按会话强制下线覆盖所有交互式类型；在线列表与导出可区分客户端类型并按用户去重 |
 | S5 | 服务网格零信任 | ACK ASM 或 Istio；mTLS 全链路 + 服务间授权策略；改变运维模型，必须在服务稳定后 | 后续（Cloud Native 后） | 未授权服务间调用被拒；sidecar 开销与虚拟线程/native 有数据 |
 | S6 | Spring LDAP | 企业目录接入 | 触发条件 | 有真实 LDAP 环境后再定判据 |
 | S7 | Vault | 动态凭据/租约 | 触发条件 | 当前 KMS/ACK Secret 不足时再评估 |

@@ -163,7 +163,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         Long userId = Long.valueOf(loginUser.get(Constants.USER_ID).toString());
-        slideSession(redisKey, userId);
+        slideSession(redisKey, userId, loginUser);
         List<String> permissions = (List<String>) loginUser.get(Constants.PERMISSIONS);
         applyAuthentication(loginUser, permissions);
     }
@@ -181,11 +181,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         String redisKey = Constants.LOGIN_TOKEN_KEY + tokenId;
-        if (redisTemplate.opsForValue().get(redisKey) == null) {
+        Object session = redisTemplate.opsForValue().get(redisKey);
+        if (session == null) {
             return;
         }
         Long userId = Long.valueOf(subject);
-        slideSession(redisKey, userId);
+        slideSession(redisKey, userId, session instanceof Map<?, ?> sessionMap ? sessionMap : Map.of());
         Object permissionsClaim = claims.get(Constants.PERMISSIONS);
         List<String> permissions = permissionsClaim instanceof List<?> list
                 ? list.stream().map(String::valueOf).toList()
@@ -197,7 +198,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * 按个人访问令牌的规则建立认证上下文。
      *
      * <p>PAT 只以 {@code pat_tokens:<jti>} 是否存在判定有效性，并要求令牌自身未过期；
-     * 与交互式会话不同，这里不滑动 TTL，也不写入或延长 {@code online_token:<userId>}。
+     * 与交互式会话不同，这里不滑动 TTL，也不写入或延长任何在线映射
+     * （{@code online_token:<userId>:<clientType>} 或兼容旧键）。
      * 最近使用时间写入 {@code pat_last_used:<jti>}，失败只记录调试日志，不影响认证。
      *
      * @param claims 令牌声明
@@ -383,13 +385,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     /**
      * 刷新会话与在线映射的过期时间。
      *
+     * <p>只续期当前会话按客户端类型对应的在线映射；历史 {@code web} 会话的旧键
+     * {@code online_token:<userId>} 在仍指向当前会话时同步续期，不创建、不改写映射。
+     *
      * @param redisKey 会话键
      * @param userId 用户 ID
+     * @param session 共享会话记录
      */
-    private void slideSession(String redisKey, Long userId) {
+    private void slideSession(String redisKey, Long userId, Map<?, ?> session) {
         long sessionTimeoutMinutes = jwtSecurityConfig.getSessionTimeout();
         redisTemplate.expire(redisKey, sessionTimeoutMinutes, TimeUnit.MINUTES);
-        redisTemplate.expire(Constants.ONLINE_TOKEN_KEY + userId, sessionTimeoutMinutes, TimeUnit.MINUTES);
+        String sessionId = redisKey.substring(Constants.LOGIN_TOKEN_KEY.length());
+        String clientType = SessionKeys.sessionClientType(session);
+        String onlineKey = SessionKeys.onlineTokenKey(userId, clientType);
+        if (sessionId.equals(redisTemplate.opsForValue().get(onlineKey))) {
+            redisTemplate.expire(onlineKey, sessionTimeoutMinutes, TimeUnit.MINUTES);
+        }
+        if (SessionKeys.WEB.equals(clientType)) {
+            String legacyKey = SessionKeys.legacyOnlineTokenKey(userId);
+            if (sessionId.equals(redisTemplate.opsForValue().get(legacyKey))) {
+                redisTemplate.expire(legacyKey, sessionTimeoutMinutes, TimeUnit.MINUTES);
+            }
+        }
     }
 
     /**

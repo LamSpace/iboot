@@ -83,6 +83,21 @@
           width="120"
         />
         <el-table-column
+          prop="clientType"
+          :label="t('monitor.onlineUser.clientType')"
+          width="120"
+        >
+          <template #default="{ row }">
+            <el-tag
+              v-if="row.clientType"
+              :type="clientTypeTagType(row.clientType)"
+              size="small"
+            >
+              {{ clientTypeLabel(row.clientType) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column
           prop="deptName"
           :label="t('monitor.onlineUser.dept')"
           width="120"
@@ -260,6 +275,24 @@ const handleForceLogout = (row: OnlineUser) => {
 
 const formatTime = (timeStr?: string) => {
   return formatDateTime(timeStr);
+};
+
+const clientTypeKeys = new Set(["web", "cli", "miniapp", "other"]);
+
+const clientTypeLabel = (type?: string) => {
+  if (!type) return "";
+  return clientTypeKeys.has(type)
+    ? t(`monitor.onlineUser.client_types.${type}`)
+    : type;
+};
+
+const clientTypeTagType = (
+  type?: string,
+): "primary" | "success" | "warning" | "info" => {
+  if (type === "web") return "primary";
+  if (type === "cli") return "success";
+  if (type === "miniapp") return "warning";
+  return "info";
 };
 
 const toggleAutoRefresh = (val: boolean | string | number) => {
