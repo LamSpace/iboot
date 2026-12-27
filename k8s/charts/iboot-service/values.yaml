@@ -76,6 +76,11 @@ hpa:
   minReplicas: 2
   maxReplicas: 4
   targetCPUUtilizationPercentage: 70
+  # 可选的自定义 QPS Pods 指标；默认关闭，仅对暴露 Actuator Prometheus 指标的入口链服务开启。
+  qps:
+    enabled: false
+    metricName: http_requests_per_second
+    targetAverageValue: "8"
 
 ingress:
   enabled: false
@@ -92,6 +97,8 @@ networkPolicy:
   allowFromIngress: false
   allowFromGateway: false
   allowFromPortal: false
+  # 允许 monitoring 命名空间的 Prometheus 抓取本服务指标端口。
+  allowFromMonitoring: false
   allowToSystem: false
   ingressSources: []
   egressTargets: []

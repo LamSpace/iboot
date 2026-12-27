@@ -4,7 +4,7 @@
 
 > 适用：在本地 Docker 上验证 Cloud Native 的 C2/C3 基线——用 Kind 拉起 Kubernetes 集群、用 Helmfile 发布
 > 全部业务服务、网关、运维控制台与门户，验证滚动升级、Pod 自愈、NetworkPolicy、门户唯一入口、Ingress mTLS
-> 与 C6 本地弹性验证（CPU HPA 扩缩容、PDB 驱逐保护与资源配额调优）。
+> 与 C6 本地弹性验证（CPU + QPS 自定义指标 HPA 扩缩容、PDB 驱逐保护与资源配额调优；集群内 Prometheus / Prometheus Adapter）。
 > 这是显式启用的可选路径，不替代 `dev-init.sh` 与 Compose 全栈部署。
 
 ## 1. 范围
@@ -17,6 +17,7 @@
   以及启用图谱时的 Neo4j）继续运行在宿主机，由 Compose 提供；Pod 经 `host.docker.internal` 访问。
 - 副本策略：`iboot-portal`、`iboot-gateway`、`iboot-system`、`iboot-auth` 各 2 副本，其余服务各 1 副本。
 - 证书复用 `scripts/tls-init.sh` 生成的 `docker/certs/runtime/`，集群内继续使用 mTLS。
+- 集群内 `monitoring` 命名空间由 `kind-cluster.sh up` 安装 Prometheus 与 Prometheus Adapter，提供 mTLS 指标抓取与 `custom.metrics.k8s.io` 自定义指标 API，供入口链 QPS HPA 使用；不增加公开入口。
 - 不把中间件迁入集群（C4）、不接入 CI/CD（C5），不修改业务代码与默认 Compose。
 
 ## 2. 前置条件
@@ -32,13 +33,17 @@
 | helmfile | v1.9.0 | release 编排 |
 | python3 | 3.x | 凭据生成（含 `cryptography` 生成认证 JWK）与 `host-loopback-relay.py` |
 
-`bash scripts/kind-cluster.sh preflight` 会检查以上工具、证书目录与 `kindest/node:v1.37.0` 镜像。
+`bash scripts/kind-cluster.sh preflight` 会检查以上工具、证书目录（含 `clients/prometheus.pem` 监控抓取客户端证书）
+与 `kindest/node:v1.37.0` 镜像。
 
 ### 2.2 镜像拉取
 
 宿主机必须能拉取 `kindest/node:v1.37.0`；若无法直连 Docker Hub，修复 Docker Desktop 代理或配置
-`registry-mirrors`（例如 `https://docker.m.daocloud.io`）。Calico、ingress-nginx、metrics-server 与
-local-path-provisioner 的镜像由脚本在宿主机拉取后装载进节点，不依赖节点内 containerd 访问仓库。
+`registry-mirrors`（例如 `https://docker.m.daocloud.io`）。Calico、ingress-nginx、metrics-server、Prometheus、
+Prometheus Adapter 与 local-path-provisioner 的镜像由脚本在宿主机拉取后装载进节点，不依赖节点内 containerd 访问仓库。
+Prometheus 使用本地已有的 `prom/prometheus:v3.16.0`，Prometheus Adapter 使用
+`registry.k8s.io/prometheus-adapter/prometheus-adapter:v0.12.0`；首次拉取 Adapter 镜像需要能访问
+`registry.k8s.io`（必要时启用网络代理）。
 
 ### 2.3 证书与宿主机中间件
 
@@ -96,6 +101,7 @@ k8s/
     generated-values.yaml    # 宿主访问通道与网段（gitignore）
     generated-images.yaml    # 本次构建的镜像 tag（gitignore）
     .auth-jwk.json           # 认证签名密钥（首次生成，gitignore）
+    addons/monitoring/       # 集群内 Prometheus、Prometheus Adapter 与自定义指标 API 清单
 
 scripts/
   kind-cluster.sh            # preflight / up / down / status / relay / secrets
@@ -109,7 +115,7 @@ scripts/
 # 1. 前置检查（首次会拉取 kindest/node）
 bash scripts/kind-cluster.sh preflight
 
-# 2. 创建集群并安装 Calico、ingress-nginx、metrics-server、local-path 与宿主访问通道
+# 2. 创建集群并安装 Calico、ingress-nginx、metrics-server、Prometheus、Prometheus Adapter、local-path 与宿主访问通道
 bash scripts/kind-cluster.sh up
 
 # 3. 按服务生成凭据与认证签名 JWK（首次生成 k8s/kind/.auth-jwk.json）
@@ -219,13 +225,14 @@ ss -ltn | grep -E ':(3306|6379|8848|9200|9000|18081|8181|8443)\b'
 
 ## 7. 弹性验证（C6 本地）
 
-本地验收覆盖 C6 的 CPU 维度弹性：压测触发入口链 HPA 扩缩容、PDB 驱逐保护，以及基于实测数据的资源配额调优。
-自定义 QPS 指标、云上 ECI/ASK 与成本账单观测不在本地范围内。
+本地验收覆盖 C6 的 CPU 与 QPS 自定义指标两个弹性维度：入口链 HPA 同时按 CPU 与每 Pod 请求速率扩缩容、PDB 驱逐保护，以及基于实测数据的资源配额调优。集群内 Prometheus 与 Prometheus Adapter 的安装、mTLS 抓取与指标规则见第 8 节“监控组件”；云上 ECI/ASK 与成本账单观测不在本地范围内。
 
 ### 7.1 前置条件
 
 - 宿主机中间件与 Kind 全栈已按第 2、4 节启动并全部就绪，`metrics-server` 可用且 `kubectl -n iboot-dev top pods` 有数据。
-- `kubectl -n iboot-dev get hpa` 的 `TARGETS` 显示 CPU 百分比而不是 `<unknown>`。
+- `kubectl -n monitoring get pods` 中 Prometheus 与 Prometheus Adapter 均为 Running，`kubectl get apiservice v1beta1.custom.metrics.k8s.io` 为 `Available=True`；
+  `kubectl get --raw "/api/v1/namespaces/monitoring/services/prometheus:9090/proxy/api/v1/targets"` 显示 `iboot-gateway`、`iboot-system`、`iboot-auth` 的 Pod 抓取目标全部 `up`（mTLS）。
+- `kubectl -n iboot-dev get hpa` 对 `iboot-gateway` 与 `iboot-system` 同时显示 CPU 百分比与 `http_requests_per_second` 目标（空闲时 QPS 可为 0 或刚启动时的 `<unknown>`，产生业务流量后出现数值）；`iboot-portal` 与 `iboot-auth` 只显示 CPU。
 - 入口链 `iboot-portal`、`iboot-gateway`、`iboot-system`、`iboot-auth` 启用 HPA（`iboot-portal` 为 2→3，其余为 2→4），
   单副本服务 `iboot-ai`、`iboot-file`、`iboot-notify`、`iboot-job`、`iboot-workflow`、`iboot-monitor`、`iboot-ops` 不启用 HPA。
 
@@ -248,14 +255,38 @@ kubectl -n iboot-dev get hpa -w
 kubectl -n iboot-dev top pods
 ```
 
-本机实测（调优后配额）：
+本机实测（CPU + QPS 自定义指标联合验收，2026-12-27，并发 16，300 秒，监控组件运行中）：
 
-- 扩容：压测开始约 20–40 秒内，`iboot-gateway` 与 `iboot-system` 从 2 副本扩到 4 副本，`iboot-portal` 随后扩到 3 副本，
-  `iboot-auth` 保持 2 副本；新 Pod 就绪后分担流量，压测脚本 10918 次请求全部 2xx、零传输错误、退出码为 0。
-- 缩容：负载停止约 5 分钟稳定窗口后，`iboot-gateway`、`iboot-system`、`iboot-portal` 回到 2 副本（实测 5 分 38 秒至 5 分 53 秒完成），全部 Pod 就绪，入口 `/` 与 `/iboot/api/**` 正常。
+- 压测结果：`requests=9739`、`2xx=9739`、`non2xx=0`、`errors=0`、`rps=32.44`，p50/p95/p99 = `415.06 / 1009.16 / 1383.67 ms`，退出码 0。
+- 扩容：压测开始于 `08:57:26 UTC`，`iboot-gateway`/`iboot-system` 新 Pod 分别于 `08:57:55`/`08:57:52` 创建（约 26–29 秒），两者从 2 副本扩到 4 副本；`iboot-portal` 的 CPU HPA 随后扩到 3 副本，`iboot-auth` 保持 2 副本；新 Pod 通过就绪探针后接收流量，扩容期间没有 401 或非 2xx。
+- QPS 指标：负载期间 `http_requests_per_second` 每 Pod 峰值 `iboot-gateway` 为 11.04–11.73 rps、`iboot-system` 为 8.64–15.87 rps；HPA 快照分别显示 gateway `8541m/8`、system `9671m/8`（平均每 Pod 目标 8），同时 CPU 为 `116%/70%` 与 `156%/70%`（峰值约 11.3 QPS/8）。
+- 资源：负载期间 `top pods` 单 Pod CPU 峰值 `iboot-gateway` 734m、`iboot-system` 1858m（limits 分别为 1 与 2 核），内存峰值 404Mi/1009Mi，未触发限流或传输错误。
+- 缩容：负载停止后约 5 分 43 秒（实测从 09:02:26 到 09:08:09 UTC），`iboot-gateway` 与 `iboot-system` 回到 2 副本，`iboot-portal` 同步回到 2 副本，全部 Pod 就绪，入口 `/` 与 `/iboot/api/**` 均返回 200。
 - 冷启动：新扩容 Pod 的首次并发验签等待 `iboot-kernel` 的 JWKS 首次回源完成（`JwkSetProvider` 同步刷新），扩容期间无 401。
 
-### 7.3 资源配额实测与调优
+### 7.3 Prometheus 与 QPS 自定义指标验证
+
+`k8s/kind/addons/monitoring/` 中的清单由 `kind-cluster.sh up` 安装到 `monitoring` 命名空间。Prometheus 每 5 秒通过 EndpointSlice 发现三个入口链服务 Pod 的 HTTPS `/actuator/prometheus`，使用 `/certs/clients/prometheus.pem` 客户端证书并只保留业务请求计数；Prometheus Adapter 将 `http_server_requests_seconds_count` 的 1 分钟速率映射为按 Pod 的 `http_requests_per_second`。
+
+```bash
+# 监控组件与抓取目标（三个服务各 2 个 Pod，全部应为 up）
+kubectl -n monitoring get pods,deploy,svc
+kubectl get apiservice v1beta1.custom.metrics.k8s.io
+kubectl get --raw "/api/v1/namespaces/monitoring/services/prometheus:9090/proxy/api/v1/targets" \
+  | jq -r '.data.activeTargets[] | "\(.labels.job)\t\(.labels.pod)\t\(.health)"'
+
+# 有业务流量时查询按 Pod QPS（Prometheus 数值格式，如 8541m = 8.541）
+kubectl get --raw "/apis/custom.metrics.k8s.io/v1beta1/namespaces/iboot-dev/pods/*/http_requests_per_second" \
+  | jq '.items[] | {pod: .describedObject.name, qps: .value}'
+
+# HPA 的 spec.metrics 与 status.currentMetrics 同时包含 cpu 与 http_requests_per_second
+kubectl -n iboot-dev get hpa iboot-gateway iboot-system
+kubectl -n iboot-dev describe hpa iboot-gateway iboot-system
+```
+
+`http_requests_per_second` 随业务流量变化，无流量时为 0；Prometheus/Adapter 异常时 APIService 不再 Available 或 HPA 中对应指标显示 `<unknown>`，不会被当作 0 成功验收。
+
+### 7.4 资源配额实测与调优
 
 负载期间 `kubectl top pods` 峰值与调优结论如下（稳态为 3 次采样的区间）：
 
@@ -276,7 +307,9 @@ kubectl -n iboot-dev top pods
 | 吞吐（rps） | 29.98 | 36.38 |
 | p50 / p95 / p99（ms） | 425.85 / 1057.01 / 1445.75 | 370.82 / 909.19 / 1216.80 |
 
-### 7.4 PDB 驱逐演练
+上表为资源调优阶段的 CPU 压测对比；引入集群内 Prometheus/Prometheus Adapter 与 QPS 自定义指标后的联合验收为 9739 请求全部 2xx、32.44 rps（见 7.2）。
+
+### 7.5 PDB 驱逐演练
 
 ```bash
 # 演练前确认网关 2 副本且 PDB 允许 1 个中断
@@ -299,12 +332,13 @@ kubectl uncordon iboot-control-plane
 `iboot-gateway` 保持 1 个就绪副本、`ALLOWED DISRUPTIONS` 为 0，入口探测全部 2xx（实测 69 次）；`uncordon` 后网关
 恢复到 2 个就绪副本、`ALLOWED DISRUPTIONS` 回到 1，其余服务无重启、业务接口返回 200。
 
-### 7.5 本地边界
+### 7.6 本地边界
 
-- 仅验证 CPU 利用率的 HPA；自定义 QPS 指标需要集群内 Prometheus 与 Prometheus Adapter，另立项。
+- 本地同时验证 CPU 与 QPS 自定义指标 HPA：QPS 指标只对 `iboot-gateway`、`iboot-system` 启用；`iboot-portal` 无 Actuator 指标、`iboot-auth` 保持仅 CPU，单副本服务不启用 HPA。
 - 云上 ECI/ASK、成本与账单观测（R5）不在本地范围；本地 HPA 最大副本数为 `iboot-portal` 3、其余入口链服务 4。
 - 并发 32 会在单 Pod CPU limit 下产生超时，本地验收使用并发 16；修改 CPU requests 会改变 HPA 阈值，需复测。
 - 单节点 Kind 不覆盖节点级故障与多节点调度。
+- 集群内 Prometheus/Prometheus Adapter 为单副本并使用 `emptyDir`（保留 6 小时），`kind-cluster.sh down` 会随集群一起删除，不保留历史指标，也不覆盖云上托管可观测与成本看板。
 
 ## 8. 配置说明
 
@@ -320,7 +354,13 @@ kubectl uncordon iboot-control-plane
 - **NetworkPolicy**：`iboot-default-deny` 默认拒绝命名空间入站/出站；各服务按调用边最小放行：
   Ingress→门户；门户→网关/系统/ops；网关→全部业务服务；各服务→认证（公钥集/令牌交换）；
   `ai`→系统/调度/工作流/监控；`file`→系统；`job`→系统/ai；`workflow`→系统/ai；`monitor`→系统；
-  以及各服务实际使用的宿主机中间件端口。
+  各服务实际使用的宿主机中间件端口；`monitoring` 命名空间→网关/系统/认证的指标端口（仅 `monitoring`
+  命名空间内，Prometheus 抓取与 Adapter 通信另有最小放行）。
+- **监控组件**：`scripts/kind-cluster.sh up` 在 `monitoring` 命名空间安装单副本 Prometheus 与 Prometheus
+  Adapter（均非 root、无公开入口、有限资源，Prometheus 使用 `emptyDir` 与 6 小时保留）。Prometheus 以
+  `hostPath /certs` 只读挂载本地 CA 与 `clients/prometheus.pem` 客户端证书，通过 mTLS 抓取 `iboot-gateway`、
+  `iboot-system` 与 `iboot-auth` 的 `/actuator/prometheus`；Adapter 暴露 `custom.metrics.k8s.io/
+  v1beta1` 的按 Pod 指标 `http_requests_per_second`，供 QPS HPA 使用。
 - **HPA/PDB**：入口与登录链（门户、网关、系统、认证）双副本并启用 PDB/HPA；单副本服务关闭 PDB/HPA。
 
 ## 9. 清理与回滚
@@ -345,6 +385,9 @@ bash scripts/kind-cluster.sh down
 | 认证 Pod 报签名密钥失败 | 确认 `secrets` 已生成 `.auth-jwk.json` 且 `iboot-auth-files` Secret 存在 |
 | 服务被 NetworkPolicy 拒绝 | 对照第 8 节边表检查 `ingressSources`/`egressTargets`/`hostPorts` |
 | `kind load docker-image` 报 `content digest ... not found` | 脚本已改用 `docker save` + `ctr images import` 规避多平台 manifest 问题 |
+| 拉取 Prometheus Adapter 镜像失败 | 宿主机需要访问 `registry.k8s.io`；启用网络代理或配置 `registry-mirrors` 后重跑 `kind-cluster.sh up` |
+| `monitoring` Pod 未就绪或 `custom.metrics.k8s.io` 不可用 | `kubectl -n monitoring get pods,deploy`、`kubectl describe apiservice v1beta1.custom.metrics.k8s.io` 与 `kubectl -n monitoring logs deploy/prometheus-adapter` 定位；确认 `/certs/clients/prometheus.pem` 存在且已预载镜像 |
+| Prometheus 抓取目标为 DOWN | 检查 `monitoring` 命名空间 NetworkPolicy、目标服务 Pod 是否就绪，以及 `prometheus` 客户端证书与服务授权日志（`/actuator/**` 仅允许 `prometheus` 等调用方） |
 
 ## 11. 已知边界
 

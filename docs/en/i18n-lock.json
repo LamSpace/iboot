@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "05c7eb0857778173f14d49b5b17a467e09f4c678153a413981f6450a5cac6c0d",
-      "enSha256": "65369c848a9764574bd6d44afb67142d34290199566e8810a34f81f662c994ce"
+      "sourceSha256": "061aa1c3adeada1149fc18dd466fc2da1ff15779bf1fa8a676cfb8621c6e3c0e",
+      "enSha256": "ed4cc5647c88a7d3daa3504c2c527f6ec67cf05a730eebcd22c6e3c87b586823"
     },
     {
       "source": "docs/zh/05-快速开始.md",
@@ -250,8 +250,8 @@
     {
       "source": "scripts/README.md",
       "en": "scripts/README.en.md",
-      "sourceSha256": "c36abb87204814c8998c124f78a6290f0a27c71b5b3eaca6d26901ec695607a5",
-      "enSha256": "7c1411054ab65e69ed8687f56e855f79382a1865eca9868772dda5949893f361"
+      "sourceSha256": "af6015398bd076edeb90caeebe016fc7035833d8e77ff7a9e6f1fddd1defd38a",
+      "enSha256": "50f0655f9b7ee496e7906fe0c241c452d7a76c88c086c86a3facf2cd6d6b93f3"
     },
     {
       "source": "docs/zh/30-微服务边界复盘.md",
@@ -292,8 +292,8 @@
     {
       "source": "docs/zh/33-本地 Kind 与 Helm 部署.md",
       "en": "docs/en/33-local-kind-helm-deployment.md",
-      "sourceSha256": "478e1c11b6dda6f647ac3e5e496080d50a8727ee39a82a5d039c19ed113c4350",
-      "enSha256": "682ee887a75a670e54ae1855a554b6638d4be8eef9c475caac3aa893601b39e3"
+      "sourceSha256": "ff3f83e44ca0b1ef24af84279a135e41e953a1162b965ec985721aa343dab71b",
+      "enSha256": "e8b420dc0602e68cc7e52016595e9370bf5f4267d52ecf98a55b7fb7450ea8f9"
     }
   ],
   "pending": [],

@@ -26,6 +26,7 @@ KIND_CONFIG_GENERATED="$ROOT/k8s/kind/.generated-config.yaml"
 GENERATED_VALUES="$ROOT/k8s/kind/generated-values.yaml"
 GENERATED_IMAGES="$ROOT/k8s/kind/generated-images.yaml"
 CACHE_DIR="$ROOT/k8s/kind/.cache"
+MONITORING_DIR="$ROOT/k8s/kind/addons/monitoring"
 SECRETS_FILE="$ROOT/k8s/values/secrets.local.yaml"
 CERT_DIR="$ROOT/docker/certs/runtime"
 LOG_DIR="$ROOT/logs"
@@ -107,6 +108,9 @@ EOF
     if [ ! -f "$CERT_DIR/ca/rootCA.pem" ]; then
         fail "缺少证书目录 $CERT_DIR，请先执行 scripts/tls-init.sh"
     fi
+    if [ ! -f "$CERT_DIR/clients/prometheus.pem" ] || [ ! -f "$CERT_DIR/clients/prometheus-key.pem" ]; then
+        fail "缺少 Prometheus 客户端证书 $CERT_DIR/clients/prometheus.pem，请先执行 scripts/tls-init.sh"
+    fi
     log "preflight 通过"
 }
 
@@ -114,6 +118,8 @@ ensure_certs() {
     [ -f "$CERT_DIR/ca/rootCA.pem" ] || fail "缺少证书目录 $CERT_DIR，请先执行 scripts/tls-init.sh"
     [ -f "$CERT_DIR/services/iboot-gateway.pem" ] || fail "缺少服务证书 $CERT_DIR/services/iboot-gateway.pem"
     [ -f "$CERT_DIR/services/iboot-system.pem" ] || fail "缺少服务证书 $CERT_DIR/services/iboot-system.pem"
+    [ -f "$CERT_DIR/clients/prometheus.pem" ] || fail "缺少 Prometheus 客户端证书 $CERT_DIR/clients/prometheus.pem，请先执行 scripts/tls-init.sh"
+    [ -f "$CERT_DIR/clients/prometheus-key.pem" ] || fail "缺少 Prometheus 客户端私钥 $CERT_DIR/clients/prometheus-key.pem，请先执行 scripts/tls-init.sh"
 }
 
 # 读取 kind 节点视角下 host.docker.internal 的地址；原生 Docker 通常无法解析。
@@ -260,7 +266,7 @@ preload_images_from() {
         # 需要补齐 name:tag 再 save，否则 ctr import 只会得到匿名 import-<date> 镜像。
         base="${img%%@*}"
         log "预载镜像（$label）：$img"
-        pull_image "$img" || fail "宿主机拉取镜像失败：$img"
+        pull_image "$img" || fail "宿主机拉取镜像失败：$img（如需访问 Docker Hub/registry.k8s.io，请启用网络代理或配置 registry-mirrors 后重试）"
         if [ "$base" != "$img" ]; then
             docker tag "$img" "$base" >/dev/null
         fi
@@ -336,6 +342,33 @@ install_metrics_server() {
     log "metrics-server 就绪"
 }
 
+install_monitoring() {
+    [ -d "$MONITORING_DIR" ] || fail "缺少监控组件清单目录 $MONITORING_DIR"
+    local file
+    for file in "$MONITORING_DIR"/*.yaml; do
+        preload_images_from monitoring "$file"
+    done
+    kubectl apply -f "$MONITORING_DIR/namespace.yaml" >/dev/null
+    kubectl apply -f "$MONITORING_DIR/rbac.yaml" >/dev/null
+    kubectl apply -f "$MONITORING_DIR/prometheus-config.yaml" >/dev/null
+    kubectl apply -f "$MONITORING_DIR/prometheus.yaml" >/dev/null
+    kubectl apply -f "$MONITORING_DIR/adapter-config.yaml" >/dev/null
+    kubectl apply -f "$MONITORING_DIR/adapter.yaml" >/dev/null
+    kubectl apply -f "$MONITORING_DIR/networkpolicy.yaml" >/dev/null
+    kubectl apply -f "$MONITORING_DIR/apiservice.yaml" >/dev/null
+    kubectl -n monitoring rollout status deploy/prometheus --timeout=240s >/dev/null
+    kubectl -n monitoring rollout status deploy/prometheus-adapter --timeout=240s >/dev/null
+    local i available=""
+    for i in $(seq 1 60); do
+        available="$(kubectl get apiservice v1beta1.custom.metrics.k8s.io \
+            -o jsonpath='{range .status.conditions[?(@.type=="Available")]}{.status}{end}' 2>/dev/null || true)"
+        [ "$available" = "True" ] && break
+        sleep 2
+    done
+    [ "$available" = "True" ] || fail "custom.metrics.k8s.io API 未就绪，请检查 monitoring 命名空间 Pod 日志"
+    log "Prometheus 与 Prometheus Adapter 就绪"
+}
+
 install_local_path() {
     local manifest="$CACHE_DIR/local-path-provisioner-${LOCAL_PATH_VERSION}.yaml"
     mkdir -p "$CACHE_DIR"
@@ -368,6 +401,7 @@ cmd_up() {
     install_calico
     install_ingress_nginx
     install_metrics_server
+    install_monitoring
     install_local_path
     configure_host_access
     kubectl wait --for=condition=Ready nodes --all --timeout=180s >/dev/null
@@ -415,6 +449,7 @@ cmd_status() {
         kubectl get pods -n kube-system -l k8s-app=calico-node 2>/dev/null || true
         kubectl get pods -n ingress-nginx 2>/dev/null || true
         kubectl get pods -n local-path-storage 2>/dev/null || true
+        kubectl -n monitoring get pods 2>/dev/null || echo "命名空间 monitoring 尚未安装"
     else
         printf 'cluster %s 不存在\n' "$CLUSTER_NAME"
     fi
@@ -676,7 +711,7 @@ usage() {
 
 命令：
   preflight   检查工具、证书与 kindest/node 镜像是否可获取
-  up          创建 Kind 集群，安装 Calico / ingress-nginx / metrics-server / local-path 并检测宿主通道
+  up          创建 Kind 集群，安装 Calico / ingress-nginx / metrics-server / Prometheus / Prometheus Adapter / local-path 并检测宿主通道
   down        销毁 Kind 集群并停止 relay
   status      查看工具、集群、Pod、宿主通道与 relay 状态
   relay       按当前环境启动或停止宿主回环 relay

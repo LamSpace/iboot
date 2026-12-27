@@ -48,6 +48,15 @@ spec:
         - protocol: TCP
           port: {{ .Values.containerPort }}
     {{- end }}
+    {{- if .Values.networkPolicy.allowFromMonitoring }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: {{ .Values.containerPort }}
+    {{- end }}
     {{- range .Values.networkPolicy.ingressSources }}
     - from:
         - podSelector:

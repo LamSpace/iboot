@@ -45,6 +45,7 @@ networkPolicy:
   enabled: true
   defaultDeny: false
   allowFromGateway: true
+  allowFromMonitoring: true
   ingressSources:
     - name: iboot-system
     - name: iboot-ai

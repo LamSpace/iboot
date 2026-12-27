@@ -20,4 +20,13 @@ spec:
         target:
           type: Utilization
           averageUtilization: {{ .Values.hpa.targetCPUUtilizationPercentage }}
+    {{- if and .Values.hpa.qps .Values.hpa.qps.enabled }}
+    - type: Pods
+      pods:
+        metric:
+          name: {{ .Values.hpa.qps.metricName | default "http_requests_per_second" }}
+        target:
+          type: AverageValue
+          averageValue: {{ .Values.hpa.qps.targetAverageValue | default "8" | quote }}
+    {{- end }}
 {{- end }}
