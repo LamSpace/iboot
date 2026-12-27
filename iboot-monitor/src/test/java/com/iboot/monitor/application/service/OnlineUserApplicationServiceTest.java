@@ -17,6 +17,7 @@
 package com.iboot.monitor.application.service;
 
 import com.iboot.kernel.security.Constants;
+import com.iboot.kernel.security.SessionKeys;
 import com.iboot.kernel.web.BusinessException;
 import com.iboot.monitor.infrastructure.directory.DeptNameReader;
 import com.iboot.monitor.interfaces.dto.response.OnlineUserResponse;
@@ -41,8 +42,8 @@ import static org.mockito.Mockito.when;
 /**
  * {@link OnlineUserApplicationService} 的行为测试。
  *
- * <p>覆盖在线列表的字段补全与强制下线的作用范围：只删除目标会话，
- * 不误伤同一用户的其它会话，也不误删他人的在线映射。
+ * <p>覆盖在线列表的字段补全、客户端类型缺省与展示、按用户去重计数，以及强制下线的作用范围：
+ * 只删除目标会话与其同类型在线映射，不误伤同一用户的其它客户端类型会话，也不误删他人的在线映射。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -73,37 +74,94 @@ class OnlineUserApplicationServiceTest {
     }
 
     /**
-     * 在线列表补齐部门名称并按登录时间倒序。
+     * 在线列表补齐部门名称，缺少客户端类型的历史会话按 web 展示。
      */
     @Test
-    void listFillsDeptName() {
+    void listFillsDeptNameAndDefaultsClientTypeToWeb() {
         when(redisTemplate.keys(Constants.LOGIN_TOKEN_KEY + "*"))
                 .thenReturn(Set.of(Constants.LOGIN_TOKEN_KEY + TOKEN_A));
-        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A)).thenReturn(session(1L, TOKEN_A, 2L));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A))
+                .thenReturn(session(1L, null, 2L));
 
         List<OnlineUserResponse> users = service.getOnlineUsers(null, null);
 
         assertThat(users).hasSize(1);
         assertThat(users.get(0).getDeptName()).isEqualTo("研发部");
         assertThat(users.get(0).getUsername()).isEqualTo("admin");
+        assertThat(users.get(0).getClientType()).isEqualTo("web");
     }
 
     /**
-     * 强制下线只删除目标会话；同一用户的其它会话不受影响。
+     * 同一用户的门户与 CLI 会话在列表中返回两条不同客户端类型的记录。
+     */
+    @Test
+    void listDistinguishesClientTypes() {
+        when(redisTemplate.keys(Constants.LOGIN_TOKEN_KEY + "*"))
+                .thenReturn(Set.of(Constants.LOGIN_TOKEN_KEY + TOKEN_A, Constants.LOGIN_TOKEN_KEY + TOKEN_B));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A)).thenReturn(session(1L, "web", 2L));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_B)).thenReturn(session(1L, "cli", 2L));
+
+        List<OnlineUserResponse> users = service.getOnlineUsers(null, null);
+
+        assertThat(users).extracting(OnlineUserResponse::getClientType)
+                .containsExactlyInAnyOrder("web", "cli");
+    }
+
+    /**
+     * 强制下线 web 会话只删除目标会话；旧键指向其他会话时不被删除。
      */
     @Test
     void forceLogoutDeletesOnlyTargetSession() {
         when(redisTemplate.keys(Constants.LOGIN_TOKEN_KEY + "*"))
                 .thenReturn(Set.of(Constants.LOGIN_TOKEN_KEY + TOKEN_A, Constants.LOGIN_TOKEN_KEY + TOKEN_B));
-        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A)).thenReturn(session(1L, TOKEN_A, 2L));
-        when(valueOperations.get(Constants.ONLINE_TOKEN_KEY + 1L)).thenReturn(TOKEN_B);
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A)).thenReturn(session(1L, "web", 2L));
+        when(valueOperations.get(SessionKeys.legacyOnlineTokenKey(1L))).thenReturn(TOKEN_B);
 
         service.forceLogout(mask(TOKEN_A));
 
         verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + TOKEN_A);
         verify(redisTemplate, never()).delete(Constants.LOGIN_TOKEN_KEY + TOKEN_B);
-        // 在线映射指向的是另一个会话，不应被删除
-        verify(redisTemplate, never()).delete(Constants.ONLINE_TOKEN_KEY + 1L);
+        // 旧键指向的是另一个会话，不应被删除
+        verify(redisTemplate, never()).delete(SessionKeys.legacyOnlineTokenKey(1L));
+    }
+
+    /**
+     * 强退 CLI 会话只清理 cli 在线映射，门户会话与映射保持有效。
+     */
+    @Test
+    void forceLogoutCliSessionDeletesOnlyCliMapping() {
+        when(redisTemplate.keys(Constants.LOGIN_TOKEN_KEY + "*"))
+                .thenReturn(Set.of(Constants.LOGIN_TOKEN_KEY + TOKEN_A, Constants.LOGIN_TOKEN_KEY + TOKEN_B));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A)).thenReturn(session(1L, "web", 2L));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_B)).thenReturn(session(1L, "cli", 2L));
+        when(valueOperations.get(SessionKeys.onlineTokenKey(1L, "cli"))).thenReturn(TOKEN_B);
+        when(valueOperations.get(SessionKeys.onlineTokenKey(1L, "web"))).thenReturn(TOKEN_A);
+
+        service.forceLogout(mask(TOKEN_B));
+
+        verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + TOKEN_B);
+        verify(redisTemplate).delete(SessionKeys.onlineTokenKey(1L, "cli"));
+        verify(redisTemplate, never()).delete(Constants.LOGIN_TOKEN_KEY + TOKEN_A);
+        verify(redisTemplate, never()).delete(SessionKeys.onlineTokenKey(1L, "web"));
+        verify(redisTemplate, never()).delete(SessionKeys.legacyOnlineTokenKey(1L));
+    }
+
+    /**
+     * 强退 web 会话同时清理匹配的旧版在线映射。
+     */
+    @Test
+    void forceLogoutWebSessionCleansLegacyMapping() {
+        when(redisTemplate.keys(Constants.LOGIN_TOKEN_KEY + "*"))
+                .thenReturn(Set.of(Constants.LOGIN_TOKEN_KEY + TOKEN_A));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A)).thenReturn(session(1L, "web", 2L));
+        when(valueOperations.get(SessionKeys.onlineTokenKey(1L, "web"))).thenReturn(TOKEN_A);
+        when(valueOperations.get(SessionKeys.legacyOnlineTokenKey(1L))).thenReturn(TOKEN_A);
+
+        service.forceLogout(mask(TOKEN_A));
+
+        verify(redisTemplate).delete(Constants.LOGIN_TOKEN_KEY + TOKEN_A);
+        verify(redisTemplate).delete(SessionKeys.onlineTokenKey(1L, "web"));
+        verify(redisTemplate).delete(SessionKeys.legacyOnlineTokenKey(1L));
     }
 
     /**
@@ -119,19 +177,37 @@ class OnlineUserApplicationServiceTest {
     }
 
     /**
-     * 在线人数按会话键数量统计。
+     * 在线人数按 userId 去重：同一用户的门户与 CLI 会话计为 1。
      */
     @Test
-    void countReflectsSessionKeys() {
+    void countDeduplicatesByUserId() {
         when(redisTemplate.keys(Constants.LOGIN_TOKEN_KEY + "*"))
                 .thenReturn(Set.of(Constants.LOGIN_TOKEN_KEY + TOKEN_A, Constants.LOGIN_TOKEN_KEY + TOKEN_B));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A)).thenReturn(session(1L, "web", 2L));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_B)).thenReturn(session(1L, "cli", 2L));
+
+        assertThat(service.getOnlineUserCount()).isEqualTo(1);
+    }
+
+    /**
+     * 不同用户的多个会话按用户分别计数。
+     */
+    @Test
+    void countCountsDistinctUsers() {
+        when(redisTemplate.keys(Constants.LOGIN_TOKEN_KEY + "*"))
+                .thenReturn(Set.of(Constants.LOGIN_TOKEN_KEY + TOKEN_A, Constants.LOGIN_TOKEN_KEY + TOKEN_B));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_A)).thenReturn(session(1L, "web", 2L));
+        when(valueOperations.get(Constants.LOGIN_TOKEN_KEY + TOKEN_B)).thenReturn(session(2L, "cli", 2L));
 
         assertThat(service.getOnlineUserCount()).isEqualTo(2);
     }
 
-    private Map<String, Object> session(Long userId, String token, Long deptId) {
+    private Map<String, Object> session(Long userId, String clientType, Long deptId) {
         Map<String, Object> map = new HashMap<>();
         map.put(Constants.USER_ID, userId);
+        if (clientType != null) {
+            map.put(Constants.CLIENT_TYPE, clientType);
+        }
         map.put("username", "admin");
         map.put("nickname", "管理员");
         map.put("deptId", deptId);

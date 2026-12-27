@@ -56,6 +56,12 @@ public class OnlineUserResponse {
     private String nickname;
 
     /**
+     * 客户端类型。
+     */
+    @Schema(description = "客户端类型")
+    private String clientType;
+
+    /**
      * 部门ID。
      */
     @Schema(description = "部门ID")
@@ -99,12 +105,13 @@ public class OnlineUserResponse {
 
     @SuppressWarnings("all")
     OnlineUserResponse(final String tokenId, final Long userId, final String username, final String nickname,
-                       final Long deptId, final String deptName, final String loginIp, final String browser, final String os,
-                       final String loginTime, final List<String> roles) {
+                       final String clientType, final Long deptId, final String deptName, final String loginIp,
+                       final String browser, final String os, final String loginTime, final List<String> roles) {
         this.tokenId = tokenId;
         this.userId = userId;
         this.username = username;
         this.nickname = nickname;
+        this.clientType = clientType;
         this.deptId = deptId;
         this.deptName = deptName;
         this.loginIp = loginIp;
@@ -157,6 +164,16 @@ public class OnlineUserResponse {
     @SuppressWarnings("all")
     public void setNickname(final String nickname) {
         this.nickname = nickname;
+    }
+
+    @SuppressWarnings("all")
+    public String getClientType() {
+        return this.clientType;
+    }
+
+    @SuppressWarnings("all")
+    public void setClientType(final String clientType) {
+        this.clientType = clientType;
     }
 
     @SuppressWarnings("all")
@@ -259,6 +276,10 @@ public class OnlineUserResponse {
         final java.lang.Object other$nickname = other.getNickname();
         if (this$nickname == null ? other$nickname != null : !this$nickname.equals(other$nickname))
             return false;
+        final java.lang.Object this$clientType = this.getClientType();
+        final java.lang.Object other$clientType = other.getClientType();
+        if (this$clientType == null ? other$clientType != null : !this$clientType.equals(other$clientType))
+            return false;
         final java.lang.Object this$deptName = this.getDeptName();
         final java.lang.Object other$deptName = other.getDeptName();
         if (this$deptName == null ? other$deptName != null : !this$deptName.equals(other$deptName))
@@ -306,6 +327,8 @@ public class OnlineUserResponse {
         result = result * PRIME + ($username == null ? 43 : $username.hashCode());
         final java.lang.Object $nickname = this.getNickname();
         result = result * PRIME + ($nickname == null ? 43 : $nickname.hashCode());
+        final java.lang.Object $clientType = this.getClientType();
+        result = result * PRIME + ($clientType == null ? 43 : $clientType.hashCode());
         final java.lang.Object $deptName = this.getDeptName();
         result = result * PRIME + ($deptName == null ? 43 : $deptName.hashCode());
         final java.lang.Object $loginIp = this.getLoginIp();
@@ -325,7 +348,8 @@ public class OnlineUserResponse {
     @SuppressWarnings("all")
     public java.lang.String toString() {
         return "OnlineUserResponse(tokenId=" + this.getTokenId() + ", userId=" + this.getUserId() + ", username="
-                + this.getUsername() + ", nickname=" + this.getNickname() + ", deptId=" + this.getDeptId()
+                + this.getUsername() + ", nickname=" + this.getNickname() + ", clientType=" + this.getClientType()
+                + ", deptId=" + this.getDeptId()
                 + ", deptName=" + this.getDeptName() + ", loginIp=" + this.getLoginIp() + ", browser="
                 + this.getBrowser() + ", os=" + this.getOs() + ", loginTime=" + this.getLoginTime() + ", roles="
                 + this.getRoles() + ")";
@@ -345,6 +369,9 @@ public class OnlineUserResponse {
 
         @SuppressWarnings("all")
         private String nickname;
+
+        @SuppressWarnings("all")
+        private String clientType;
 
         @SuppressWarnings("all")
         private Long deptId;
@@ -404,6 +431,15 @@ public class OnlineUserResponse {
         @SuppressWarnings("all")
         public OnlineUserResponse.OnlineUserResponseBuilder nickname(final String nickname) {
             this.nickname = nickname;
+            return this;
+        }
+
+        /**
+         * @return {@code this}.
+         */
+        @SuppressWarnings("all")
+        public OnlineUserResponse.OnlineUserResponseBuilder clientType(final String clientType) {
+            this.clientType = clientType;
             return this;
         }
 
@@ -472,15 +508,17 @@ public class OnlineUserResponse {
 
         @SuppressWarnings("all")
         public OnlineUserResponse build() {
-            return new OnlineUserResponse(this.tokenId, this.userId, this.username, this.nickname, this.deptId,
-                    this.deptName, this.loginIp, this.browser, this.os, this.loginTime, this.roles);
+            return new OnlineUserResponse(this.tokenId, this.userId, this.username, this.nickname,
+                    this.clientType, this.deptId, this.deptName, this.loginIp, this.browser, this.os,
+                    this.loginTime, this.roles);
         }
 
         @java.lang.Override
         @SuppressWarnings("all")
         public java.lang.String toString() {
             return "OnlineUserResponse.OnlineUserResponseBuilder(tokenId=" + this.tokenId + ", userId=" + this.userId
-                    + ", username=" + this.username + ", nickname=" + this.nickname + ", deptId=" + this.deptId
+                    + ", username=" + this.username + ", nickname=" + this.nickname
+                    + ", clientType=" + this.clientType + ", deptId=" + this.deptId
                     + ", deptName=" + this.deptName + ", loginIp=" + this.loginIp + ", browser=" + this.browser
                     + ", os=" + this.os + ", loginTime=" + this.loginTime + ", roles=" + this.roles + ")";
         }

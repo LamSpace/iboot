@@ -20,6 +20,7 @@ import com.iboot.auth.infrastructure.metrics.LoginMetrics;
 import com.iboot.auth.infrastructure.persistence.AuthDirectory;
 import com.iboot.kernel.security.Constants;
 import com.iboot.kernel.security.JwtTokenVerifier;
+import com.iboot.kernel.security.SessionKeys;
 import com.iboot.kernel.web.BusinessException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -79,8 +80,9 @@ public class AuthApplicationService {
      * 用户登出。
      *
      * <p>兼容两种令牌：旧的对称签名令牌以原文作为会话键；自包含令牌先解析 {@code jti}，
-     * 再删除对应的会话。仅当在线映射仍指向该会话时才一并清理，避免误删新会话。
-     * 未携带令牌或令牌无法解析时按成功处理。
+     * 再删除对应的会话。仅当按会话客户端类型对应的在线映射仍指向该会话时才一并清理
+     * （{@code web} 同时兼容旧键），避免误删其他客户端类型或新登录的会话。未携带令牌或
+     * 令牌无法解析时按成功处理。
      *
      * @param token 访问令牌，可为 {@code null}
      */
@@ -92,7 +94,8 @@ public class AuthApplicationService {
         @SuppressWarnings("unchecked")
         Map<String, Object> loginUser = (Map<String, Object>) redisTemplate.opsForValue().get(redisKey);
         if (loginUser != null && loginUser.get(Constants.USER_ID) != null) {
-            revokeOnlineMapping(loginUser.get(Constants.USER_ID), token);
+            revokeOnlineMapping(loginUser.get(Constants.USER_ID), token,
+                    SessionKeys.sessionClientType(loginUser));
             redisTemplate.delete(redisKey);
             return;
         }
@@ -104,7 +107,8 @@ public class AuthApplicationService {
         @SuppressWarnings("unchecked")
         Map<String, Object> session = (Map<String, Object>) redisTemplate.opsForValue().get(sessionKey);
         if (session != null && session.get(Constants.USER_ID) != null) {
-            revokeOnlineMapping(session.get(Constants.USER_ID), sessionId);
+            revokeOnlineMapping(session.get(Constants.USER_ID), sessionId,
+                    SessionKeys.sessionClientType(session));
         }
         redisTemplate.delete(sessionKey);
     }
@@ -125,16 +129,30 @@ public class AuthApplicationService {
     }
 
     /**
-     * 在线映射仍指向该会话时清理，避免把新登录的会话误删。
+     * 按客户端类型清理仍指向该会话的在线映射，避免误删其他类型或新登录的会话。
      *
      * @param userId 用户 ID
      * @param sessionId 会话标识
+     * @param clientType 会话客户端类型
      */
-    private void revokeOnlineMapping(Object userId, String sessionId) {
-        String onlineKey = Constants.ONLINE_TOKEN_KEY + userId;
+    private void revokeOnlineMapping(Object userId, String sessionId, String clientType) {
+        String normalizedType = SessionKeys.clientTypeOrDefault(clientType);
+        String onlineKey = SessionKeys.onlineTokenKey(userId, normalizedType);
+        boolean revoked = false;
         Object mappedToken = redisTemplate.opsForValue().get(onlineKey);
         if (sessionId.equals(mappedToken)) {
             redisTemplate.delete(onlineKey);
+            revoked = true;
+        }
+        if (SessionKeys.WEB.equals(normalizedType)) {
+            String legacyKey = SessionKeys.legacyOnlineTokenKey(userId);
+            Object legacyToken = redisTemplate.opsForValue().get(legacyKey);
+            if (sessionId.equals(legacyToken)) {
+                redisTemplate.delete(legacyKey);
+                revoked = true;
+            }
+        }
+        if (revoked) {
             loginMetrics.recordLogout();
         }
     }

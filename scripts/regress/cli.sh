@@ -2,9 +2,10 @@
 # 开发者 CLI 端到端回归。
 #
 # 覆盖：浏览器授权码登录、user list 与网关数据一致、数据范围、403 退出码、
-# 运维写命令（任务/备份/在线强退）、context 增删、--dry-run、logout 撤销与凭据权限，
-# 以及个人访问令牌（签发、标准输入注入、在线名单隔离、撤销、PAT 不能管理 PAT、
-# 用户停用后失效与重新启用不恢复）。
+# 运维写命令（任务/备份/在线强退）、context 增删、--dry-run、logout 撤销与凭据权限、
+# 多客户端会话（同一用户门户与 CLI 同时在线互不驱逐、在线列表客户端类型、按用户去重计数、
+# 按会话强退与 CLI 登出隔离），以及个人访问令牌（签发、标准输入注入、在线名单隔离、撤销、
+# PAT 不能管理 PAT、用户停用后失效与重新启用不恢复）。
 #
 # 前置：九个业务服务与网关已启动；CLI jar 已构建（mvn -pl iboot-cli package）。
 # 环境变量：REG_BASE、REG_GATEWAY、REG_USER、REG_PASS、REG_CACERT、IBOOT_CLI。
@@ -24,6 +25,9 @@ REG_GATEWAY="${REG_GATEWAY:-https://localhost:5173}"
 CLI="${IBOOT_CLI:-$ROOT/bin/iboot}"
 CLI_CONFIG_DIR="$(mktemp -d)"
 CONFIG_TEST_DIR="$(mktemp -d)"
+MULTI_CONFIG_DIR=""
+MULTI_COOKIE_JAR=""
+MULTI_LOGIN_LOG=""
 REG_CLI_ROLE_ID=""
 REG_CLI_USER_ID=""
 REG_CLI_JOB_ID=""
@@ -50,6 +54,7 @@ cleanup() {
     if [ -n "$REG_CLI_USER_ID" ]; then reg_del "/api/user/$REG_CLI_USER_ID" >/dev/null 2>&1 || true; fi
     if [ -n "$REG_CLI_ROLE_ID" ]; then reg_del "/api/role/$REG_CLI_ROLE_ID" >/dev/null 2>&1 || true; fi
     rm -rf "$CLI_CONFIG_DIR" "$CONFIG_TEST_DIR"
+    if [ -n "$MULTI_CONFIG_DIR" ]; then rm -rf "$MULTI_CONFIG_DIR"; fi
 }
 trap cleanup EXIT
 
@@ -64,35 +69,46 @@ cli_exec() {
     fi
 }
 
-# 在后台启动 CLI 登录，等待它打印授权地址后，用 curl 完成授权码流程。
+# 在指定配置目录下启动 CLI 登录，等待它打印授权地址后，用 curl 完成授权码流程。
 #
-# @param $1 用户名
-# @param $2 密码
-cli_login() {
-    local user="$1" pass="$2" url="" pid
-    : > "$CLI_LOGIN_LOG"
-    cli_exec login --no-browser >"$CLI_LOGIN_LOG" 2>&1 &
+# @param $1 CLI 配置目录
+# @param $2 cookie 罐路径
+# @param $3 登录日志路径
+# @param $4 用户名
+# @param $5 密码
+cli_login_in() {
+    local cfg_dir="$1" cookie_jar="$2" log_file="$3" user="$4" pass="$5" url="" pid
+    : > "$log_file"
+    IBOOT_CONFIG_DIR="$cfg_dir" cli_exec login --no-browser >"$log_file" 2>&1 &
     pid=$!
     for _ in $(seq 1 100); do
-        url="$(sed -n 's/^\(http[^ ]*\)$/\1/p' "$CLI_LOGIN_LOG" | head -1)"
+        url="$(sed -n 's/^\(http[^ ]*\)$/\1/p' "$log_file" | head -1)"
         [ -n "$url" ] && break
         sleep 0.1
     done
     if [ -z "$url" ]; then
         kill "$pid" 2>/dev/null || true
         wait "$pid" 2>/dev/null || true
-        reg_die "CLI 未输出授权地址：$(cat "$CLI_LOGIN_LOG")"
+        reg_die "CLI 未输出授权地址：$(cat "$log_file")"
     fi
-    rm -f "$CLI_COOKIE_JAR"
-    reg_curl -c "$CLI_COOKIE_JAR" -b "$CLI_COOKIE_JAR" -o /dev/null "$url" \
+    rm -f "$cookie_jar"
+    reg_curl -c "$cookie_jar" -b "$cookie_jar" -o /dev/null "$url" \
         || { kill "$pid" 2>/dev/null || true; reg_die "授权请求失败"; }
-    reg_curl -c "$CLI_COOKIE_JAR" -b "$CLI_COOKIE_JAR" -o /dev/null -X POST \
+    reg_curl -c "$cookie_jar" -b "$cookie_jar" -o /dev/null -X POST \
         --data-urlencode "username=$user" --data-urlencode "password=$pass" \
         "$REG_GATEWAY/login" \
         || { kill "$pid" 2>/dev/null || true; reg_die "提交登录表单失败"; }
-    reg_curl -c "$CLI_COOKIE_JAR" -b "$CLI_COOKIE_JAR" -L -o /dev/null "$url" \
+    reg_curl -c "$cookie_jar" -b "$cookie_jar" -L -o /dev/null "$url" \
         || { kill "$pid" 2>/dev/null || true; reg_die "回调 CLI 失败"; }
-    wait "$pid" || reg_die "CLI 登录失败：$(cat "$CLI_LOGIN_LOG")"
+    wait "$pid" || reg_die "CLI 登录失败：$(cat "$log_file")"
+}
+
+# 在默认开发配置目录下完成 CLI 登录。
+#
+# @param $1 用户名
+# @param $2 密码
+cli_login() {
+    cli_login_in "$CLI_CONFIG_DIR" "$CLI_COOKIE_JAR" "$CLI_LOGIN_LOG" "$1" "$2"
 }
 
 # 运行 CLI 并返回退出码。
@@ -312,6 +328,136 @@ if [ -n "$token_id" ]; then
     fi
 else
     reg_fail "在线列表未找到受限用户会话"
+fi
+
+reg_log "== 多客户端会话（门户与 CLI 独立） =="
+MULTI_CONFIG_DIR="$(mktemp -d)"
+MULTI_COOKIE_JAR="$MULTI_CONFIG_DIR/cookies.jar"
+MULTI_LOGIN_LOG="$MULTI_CONFIG_DIR/login.log"
+IBOOT_CONFIG_DIR="$MULTI_CONFIG_DIR" cli_exec config add dev --base-url "$REG_GATEWAY" \
+    --issuer "${REG_AUTH_BASE:-$REG_GATEWAY}" --use >/dev/null \
+    || reg_die "多客户端 CLI context 初始化失败"
+multi_cli() { IBOOT_CONFIG_DIR="$MULTI_CONFIG_DIR" cli_exec "$@"; }
+multi_cli_login() {
+    cli_login_in "$MULTI_CONFIG_DIR" "$MULTI_COOKIE_JAR" "$MULTI_LOGIN_LOG" "$1" "$2"
+}
+
+admin_cli_token="$(jq -r '.dev.accessToken // empty' "$CLI_CONFIG_DIR/credentials.json")"
+[ -n "$admin_cli_token" ] || reg_die "无法读取管理员 CLI 访问令牌"
+stale_online="$(cli_run online list --json --size 100)"
+stale_ids="$(printf '%s' "$stale_online" | jq -r --arg u "$USER_NAME" \
+    '.data[]? | select(.username==$u) | .tokenId')"
+for stale_id in $stale_ids; do
+    cli_run online kick "$stale_id" --yes >/dev/null 2>&1 || true
+done
+
+reg_login "$USER_NAME" "$USER_PASS"
+web_token="$REG_TOKEN"
+multi_cli_login "$USER_NAME" "$USER_PASS"
+cli_token="$(jq -r '.dev.accessToken // empty' "$MULTI_CONFIG_DIR/credentials.json")"
+[ -n "$cli_token" ] || reg_die "无法读取受限用户 CLI 凭据中的访问令牌"
+reg_pass "同一用户门户与 CLI 同时登录完成"
+
+portal_status="$(reg_curl -o /dev/null -w '%{http_code}' \
+    -H "Authorization: Bearer $web_token" \
+    "$REG_GATEWAY/api/user/list?pageNum=1&pageSize=1")"
+if [ "$portal_status" = "200" ]; then
+    reg_pass "CLI 登录不驱逐门户会话"
+else
+    reg_fail "CLI 登录后门户会话不可用（HTTP $portal_status）"
+fi
+cli_status="$(reg_curl -o /dev/null -w '%{http_code}' \
+    -H "Authorization: Bearer $cli_token" \
+    "$REG_GATEWAY/api/user/list?pageNum=1&pageSize=1")"
+if [ "$cli_status" = "200" ]; then
+    reg_pass "CLI 会话令牌可用"
+else
+    reg_fail "CLI 会话令牌不可用（HTTP $cli_status）"
+fi
+
+multi_pat_json="$(IBOOT_TOKEN="$web_token" cli_exec token create regress-multi --expires-days 1 --yes --json)" \
+    || reg_fail "多客户端回归签发 PAT 失败"
+multi_pat="$(printf '%s' "$multi_pat_json" | jq -r '.token // empty')"
+multi_pat_id="$(printf '%s' "$multi_pat_json" | jq -r '.id // empty')"
+
+online_multi="$(cli_run online list --json --size 100)"
+user_types="$(printf '%s' "$online_multi" | jq -r --arg u "$USER_NAME" \
+    '[.data[]? | select(.username==$u) | .clientType] | sort | join(",")')"
+if [ "$user_types" = "cli,web" ]; then
+    reg_pass "在线列表区分 web 与 cli 客户端类型"
+else
+    reg_fail "在线列表客户端类型不符合预期：$user_types"
+fi
+if printf '%s' "$online_multi" | jq -e --arg u "$USER_NAME" \
+    '[.data[]? | select(.username==$u)] | length == 2' >/dev/null 2>&1; then
+    reg_pass "在线列表返回同一用户两条不同客户端类型会话"
+else
+    reg_fail "在线列表未返回同一用户两条会话"
+fi
+online_distinct="$(printf '%s' "$online_multi" | jq -r \
+    '[.data[]? | select(.userId != null) | .userId] | unique | length')"
+online_count="$(reg_curl -H "Authorization: Bearer $admin_cli_token" \
+    "$REG_GATEWAY/api/online/count" | reg_unwrap | jq -r '.data // 0')"
+if [ -n "$online_count" ] && [ "$online_count" = "$online_distinct" ]; then
+    reg_pass "在线用户总数按 userId 去重（同一用户多客户端会话计为 1）"
+else
+    reg_fail "在线用户总数未按用户去重（count=$online_count, distinct=$online_distinct）"
+fi
+if [ -n "$multi_pat" ]; then
+    if IBOOT_TOKEN="$multi_pat" cli_exec user list --json --size 1 >/dev/null 2>&1; then
+        reg_pass "同一用户 PAT 可调用只读接口"
+    else
+        reg_fail "同一用户 PAT 调用只读接口失败"
+    fi
+else
+    reg_fail "多客户端回归 PAT 未返回明文"
+fi
+
+cli_token_id="$(printf '%s' "$online_multi" | jq -r --arg u "$USER_NAME" \
+    '[.data[]? | select(.username==$u and .clientType=="cli")][0].tokenId // empty')"
+if [ -n "$cli_token_id" ]; then
+    cli_run online kick "$cli_token_id" --yes >/dev/null || reg_fail "强退 CLI 会话失败"
+    cli_kicked_status="$(reg_curl -o /dev/null -w '%{http_code}' \
+        -H "Authorization: Bearer $cli_token" \
+        "$REG_GATEWAY/api/user/list?pageNum=1&pageSize=1")"
+    if [ "$cli_kicked_status" = "401" ]; then
+        reg_pass "强退 CLI 会话后 CLI 令牌被拒绝"
+    else
+        reg_fail "强退 CLI 会话后 CLI 令牌仍可用（HTTP $cli_kicked_status）"
+    fi
+    portal_after_kick="$(reg_curl -o /dev/null -w '%{http_code}' \
+        -H "Authorization: Bearer $web_token" \
+        "$REG_GATEWAY/api/user/list?pageNum=1&pageSize=1")"
+    if [ "$portal_after_kick" = "200" ]; then
+        reg_pass "强退 CLI 会话不影响门户会话"
+    else
+        reg_fail "强退 CLI 后门户会话不可用（HTTP $portal_after_kick）"
+    fi
+    if [ -n "$multi_pat" ] && IBOOT_TOKEN="$multi_pat" cli_exec user list --json --size 1 >/dev/null 2>&1; then
+        reg_pass "强退会话不影响同一用户 PAT"
+    else
+        reg_fail "强退会话影响了同一用户 PAT"
+    fi
+else
+    reg_fail "在线列表未找到 CLI 会话"
+fi
+
+multi_cli_login "$USER_NAME" "$USER_PASS"
+cli_token_logout="$(jq -r '.dev.accessToken // empty' "$MULTI_CONFIG_DIR/credentials.json")"
+multi_cli logout >/dev/null || reg_fail "CLI logout 失败"
+cli_logout_status="$(reg_curl -o /dev/null -w '%{http_code}' \
+    -H "Authorization: Bearer $cli_token_logout" \
+    "$REG_GATEWAY/api/user/list?pageNum=1&pageSize=1")"
+portal_after_logout="$(reg_curl -o /dev/null -w '%{http_code}' \
+    -H "Authorization: Bearer $web_token" \
+    "$REG_GATEWAY/api/user/list?pageNum=1&pageSize=1")"
+if [ "$cli_logout_status" = "401" ] && [ "$portal_after_logout" = "200" ]; then
+    reg_pass "CLI 登出只清理 CLI 会话，门户保持可用"
+else
+    reg_fail "CLI 登出隔离异常（CLI=$cli_logout_status, 门户=$portal_after_logout）"
+fi
+if [ -n "$multi_pat_id" ]; then
+    IBOOT_TOKEN="$web_token" cli_exec token revoke "$multi_pat_id" --yes >/dev/null 2>&1 || true
 fi
 
 reg_log "== 个人访问令牌 =="

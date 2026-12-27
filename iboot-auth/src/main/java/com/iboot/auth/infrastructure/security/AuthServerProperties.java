@@ -16,6 +16,7 @@
 
 package com.iboot.auth.infrastructure.security;
 
+import com.iboot.kernel.security.SessionKeys;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.ArrayList;
@@ -53,10 +54,19 @@ public class AuthServerProperties {
     /**
      * 开发者 CLI 的客户端标识。
      *
-     * <p>该客户端同样使用授权码 + PKCE；过渡期内其会话不写入在线名单，也不参与
-     * 独占会话驱逐。
+     * <p>该客户端同样使用授权码 + PKCE；其会话通过独立的 {@code cli} 客户端类型
+     * 在线映射参与在线名单，不驱逐门户会话。
      */
     private String cliClientId = "iboot-cli";
+
+    /**
+     * 注册客户端标识到客户端类型的映射。
+     *
+     * <p>默认映射门户为 {@code web}、CLI 为 {@code cli}，并预留小程序 {@code miniapp}；
+     * 可通过 {@code iboot.auth.server.client-types.*} 覆盖或追加。未登记的客户端回退为
+     * 清洗后的客户端标识。
+     */
+    private Map<String, String> clientTypes = defaultClientTypes();
 
     /**
      * 开发者 CLI 的展示名称。
@@ -200,6 +210,51 @@ public class AuthServerProperties {
      */
     public void setCliClientName(String cliClientName) {
         this.cliClientName = cliClientName;
+    }
+
+    /**
+     * 获取注册客户端到客户端类型的映射。
+     *
+     * @return 客户端标识到客户端类型的映射
+     */
+    public Map<String, String> getClientTypes() {
+        return clientTypes;
+    }
+
+    /**
+     * 设置注册客户端到客户端类型的映射。
+     *
+     * @param clientTypes 客户端标识到客户端类型的映射；为 {@code null} 时恢复默认映射
+     */
+    public void setClientTypes(Map<String, String> clientTypes) {
+        this.clientTypes = clientTypes != null ? clientTypes : defaultClientTypes();
+    }
+
+    /**
+     * 解析注册客户端对应的客户端类型。
+     *
+     * <p>命中 {@link #getClientTypes()} 时取映射值；未命中或未登记客户端标识时回退为
+     * 清洗后的客户端标识，非法字符或空白统一归一为 {@code other}。
+     *
+     * @param clientId 注册客户端标识，可为 {@code null}
+     * @return 客户端类型
+     */
+    public String clientTypeOf(String clientId) {
+        if (clientId != null && clientTypes != null) {
+            String mapped = clientTypes.get(clientId);
+            if (mapped != null) {
+                return SessionKeys.normalizeClientType(mapped);
+            }
+        }
+        return SessionKeys.normalizeClientType(clientId);
+    }
+
+    private static Map<String, String> defaultClientTypes() {
+        Map<String, String> defaults = new LinkedHashMap<>();
+        defaults.put("iboot-portal", SessionKeys.WEB);
+        defaults.put("iboot-cli", SessionKeys.CLI);
+        defaults.put("iboot-miniapp", SessionKeys.MINIAPP);
+        return defaults;
     }
 
     /**

@@ -166,9 +166,14 @@ public class Constants {
     public static final String LOGIN_RETRY_KEY = "login_retry:";
 
     /**
-     * 在线用户 Token 映射 Redis Key 前缀（userId -> token）
+     * 在线用户 Token 映射 Redis Key 前缀（userId:clientType -> token）
      */
     public static final String ONLINE_TOKEN_KEY = "online_token:";
+
+    /**
+     * 共享会话记录与在线列表中客户端类型的字段键。
+     */
+    public static final String CLIENT_TYPE = "clientType";
 
     /**
      * 个人访问令牌撤销记录 Redis Key 前缀（jti -> 会话快照）

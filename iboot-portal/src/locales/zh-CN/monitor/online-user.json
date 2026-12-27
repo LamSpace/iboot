@@ -12,6 +12,13 @@
   "loginIp": "登录 IP",
   "tokenId": "会话 ID",
   "nickname": "昵称",
+  "clientType": "客户端类型",
+  "client_types": {
+    "web": "Web 门户",
+    "cli": "CLI",
+    "miniapp": "小程序",
+    "other": "其他"
+  },
   "dept": "部门",
   "browser": "浏览器",
   "os": "操作系统",

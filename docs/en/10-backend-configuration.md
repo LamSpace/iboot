@@ -439,6 +439,10 @@ iboot:
         - ${IBOOT_AUTH_LOGOUT_REDIRECT_URI:https://localhost:5173/login}
       cli-client-id: ${IBOOT_AUTH_CLI_CLIENT_ID:iboot-cli}
       cli-client-name: iBoot CLI
+      client-types:
+        iboot-portal: web
+        iboot-cli: cli
+        iboot-miniapp: miniapp
       cli-redirect-uris:
         - ${IBOOT_AUTH_CLI_REDIRECT_URI:http://127.0.0.1:8765/callback}
       access-token-minutes: ${IBOOT_AUTH_ACCESS_TOKEN_MINUTES:30}
@@ -451,6 +455,7 @@ iboot:
 | `client-id` / `redirect-uris` | Portal public client and HTTPS callback address |
 | `post-logout-redirect-uris` | Public origin to return to after logout |
 | `cli-client-id` / `cli-redirect-uris` | Developer CLI public client and loopback callback; loopback may use HTTP |
+| `client-types` | Registered-client to client-type mapping: portal `web`, CLI `cli` and reserved mini-program `miniapp` by default; unknown clients fall back to the sanitized client ID (invalid characters normalize to `other`) |
 | `access-token-minutes` | Access token validity, 30 minutes by default |
 | `refresh-token-minutes` | Refresh token configuration, 30 minutes by default; public clients with the authorization code flow are not issued refresh tokens currently |
 
@@ -467,10 +472,13 @@ servers do not reject requests still within a session because the JWT's own `exp
 frontend and CLI only renew when they actually receive a refresh token; otherwise a 401 prompts a new
 login.
 
-Developer CLI sessions are not written to `online_token:<userId>` during the transition, so they do not
-appear in the online list and are not part of per-user forced logout. This limitation is registered as a
-known limitation; the `add-multi-client-sessions` change is not started at this stage and will be
-proposed separately when multi-client session management is needed.
+Portal and CLI sessions are isolated by `online_token:<userId>:<clientType>`: CLI login does not evict the
+portal session, CLI sessions appear in the online list and export with client type `cli`, and an
+administrator can force-logout them per session; exclusive-session eviction and refresh apply only to the
+same client type. Historical sessions without `clientType` are treated as `web`, and the legacy
+`online_token:<userId>` key is cleaned during eviction, logout or forced logout; the online user count is
+deduplicated by `userId`. PATs still never appear in the online list and are unaffected by session-level
+forced logout.
 
 ### 10.13.2 Internal TLS Configuration
 

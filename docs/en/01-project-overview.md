@@ -23,10 +23,10 @@ engineering capabilities with acceptance criteria, one by one.
   Nacos, RocketMQ, Kafka, Seata, Flowable, Neo4j.
 - **Security baseline**: OAuth2/OIDC + PKCE, service-to-service mTLS, SPIFFE, OPA, per-service
   database accounts, three-phase CA rotation and automatic SVID refresh.
-- **Current focus**: the Security Native B0–B6 baseline and token exchange are complete; the Agent Native chat, RAG,
-  orchestration, knowledge graph, skill library, MCP client and cross-service triggers are complete; the Cloud Native
-  local Kind/Helm baseline, local elasticity validation and PR image/Helm gates are in place; multi-client sessions,
-  WeChat Mini Program identity, ACK productionization and LLM Wiki knowledge compilation are next.
+- **Current focus**: the Security Native B0–B6 baseline, token exchange and multi-client sessions are complete; the
+  Agent Native chat, RAG, orchestration, knowledge graph, skill library, MCP client and cross-service triggers are
+  complete; the Cloud Native local Kind/Helm baseline, local elasticity validation and PR image/Helm gates are in
+  place; WeChat Mini Program identity, ACK productionization and LLM Wiki knowledge compilation are next.
 
 > The project is not a production-grade product. It pursues reproducible, verifiable engineering
 > criteria; capability boundaries, trigger conditions and trade-offs are recorded in
@@ -38,7 +38,7 @@ engineering capabilities with acceptance criteria, one by one.
 |---|---|---|---|
 | **Agent Native** | AI is a first-class execution unit of the system, not an add-on | Chat, RAG, governed tool orchestration, the knowledge graph, the skill library, the MCP client, graph orchestration and cross-service triggers are in place; knowledge compilation has not started | LLM Wiki knowledge compilation (after a RAG evaluation baseline) |
 | **Cloud Native** | The runtime environment is defined by declarative configuration, reproducible and auditable | The local Compose and Kind/Helm full-stack baseline, local CPU HPA/PDB/resource tuning and PR image/Helm manifest gates are in place; all runtime images are non-root; gateway native feasibility validation is complete (Conditional, not promoted) | ACR push and ACK release, custom QPS metrics, Argo CD |
-| **Security Native** | Every call is verified; being on the internal network grants no trust | B0–B6, OAuth2/OIDC, mTLS/SPIFFE, OPA, certificate rotation and RFC 8693 token exchange are complete; multi-client sessions have not started | Multi-client sessions, WeChat Mini Program identity |
+| **Security Native** | Every call is verified; being on the internal network grants no trust | B0–B6, OAuth2/OIDC, mTLS/SPIFFE, OPA, certificate rotation, RFC 8693 token exchange and multi-client sessions are complete | WeChat Mini Program identity |
 | **Micro Service Native** | Service boundaries are driven by the domain model, and boundary quality is verifiable | The split, governance, Seata AT/TCC, outbox, contract tests and the EventStorming boundary review are complete; audit-log sharding (M3b-2) is implemented and passed the maintenance-window/rollback rehearsal | Shard expansion and legacy cleanup |
 | **SRE Native** | Alerts and operations are driven by SLOs and error budgets | Metrics, logs, tracing, alerting, backup drills, the SLI/SLO baseline, burn-rate alerts/Runbooks and trace-log correlation are complete; cloud and cost observability have not started | Cloud observability and cost observability (R4/R5) |
 

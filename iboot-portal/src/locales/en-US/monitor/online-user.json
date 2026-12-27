@@ -12,6 +12,13 @@
   "loginIp": "Login IP",
   "tokenId": "Session ID",
   "nickname": "Nickname",
+  "clientType": "Client Type",
+  "client_types": {
+    "web": "Web Portal",
+    "cli": "CLI",
+    "miniapp": "Mini Program",
+    "other": "Other"
+  },
   "dept": "Department",
   "browser": "Browser",
   "os": "Operating System",

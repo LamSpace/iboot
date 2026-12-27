@@ -17,10 +17,13 @@
 package com.iboot.auth.infrastructure.security;
 
 import com.iboot.kernel.security.Constants;
+import com.iboot.kernel.security.SessionKeys;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.oauth2.server.authorization.OAuth2Authorization;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
+
+import java.util.Map;
 
 /**
  * 带会话撤销的授权记录服务。
@@ -114,27 +117,43 @@ public class SessionAwareAuthorizationService implements OAuth2AuthorizationServ
     }
 
     /**
-     * 删除会话与在线映射。
+     * 删除会话与按客户端类型对应的在线映射。
+     *
+     * <p>先从共享会话记录读取 {@code clientType}（缺失按 {@code web} 处理）与用户 ID，
+     * 仅删除同类型的在线映射；{@code web} 会话同时兼容清理旧键
+     * {@code online_token:<userId>}。会话记录不存在时按 {@code web} 兼容清理旧键。
      *
      * @param authorization 授权记录
      */
     @SuppressWarnings("unchecked")
     private void revokeSession(OAuth2Authorization authorization) {
         String sessionId = authorization.getId();
+        Object sessionValue = redisTemplate.opsForValue().get(Constants.LOGIN_TOKEN_KEY + sessionId);
+        Map<?, ?> session = sessionValue instanceof Map<?, ?> map ? map : null;
+        Object userId = session != null ? session.get(Constants.USER_ID) : null;
+        String clientType = SessionKeys.sessionClientType(session);
+
         redisTemplate.delete(Constants.LOGIN_TOKEN_KEY + sessionId);
 
-        OAuth2Authorization.Token<?> accessToken = authorization.getAccessToken();
-        if (accessToken == null) {
-            return;
+        if (userId == null) {
+            OAuth2Authorization.Token<?> accessToken = authorization.getAccessToken();
+            if (accessToken == null) {
+                return;
+            }
+            userId = accessToken.getClaims().get("userId");
         }
-        Object userId = accessToken.getClaims().get("userId");
         if (userId == null) {
             return;
         }
-        String onlineKey = Constants.ONLINE_TOKEN_KEY + userId;
-        Object mapped = redisTemplate.opsForValue().get(onlineKey);
-        if (sessionId.equals(mapped)) {
+        String onlineKey = SessionKeys.onlineTokenKey(userId, clientType);
+        if (sessionId.equals(redisTemplate.opsForValue().get(onlineKey))) {
             redisTemplate.delete(onlineKey);
+        }
+        if (SessionKeys.WEB.equals(clientType)) {
+            String legacyKey = SessionKeys.legacyOnlineTokenKey(userId);
+            if (sessionId.equals(redisTemplate.opsForValue().get(legacyKey))) {
+                redisTemplate.delete(legacyKey);
+            }
         }
     }
 }

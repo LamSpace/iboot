@@ -17,6 +17,7 @@
 package com.iboot.auth.infrastructure.security;
 
 import com.iboot.kernel.security.Constants;
+import com.iboot.kernel.security.SessionKeys;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -27,8 +28,9 @@ import org.springframework.stereotype.Component;
 /**
  * 登出时的会话撤销处理器。
  *
- * <p>删除当前用户在线映射指向的会话，使自包含令牌在下一次请求时立即失效——令牌本身无法撤销，
- * 撤销名单是唯一的即时失效手段。
+ * <p>只撤销当前用户 {@code web} 客户端类型在线映射指向的会话（兼容旧键
+ * {@code online_token:<userId>}），使自包含令牌在下一次请求时立即失效；CLI、小程序等其他
+ * 客户端类型会话保持有效。令牌本身无法撤销，撤销名单是唯一的即时失效手段。
  *
  * @author iBoot Team
  * @since 1.0.0
@@ -48,7 +50,7 @@ public class SessionRevocationLogoutHandler implements LogoutHandler {
     }
 
     /**
-     * 撤销当前会话。
+     * 撤销当前用户的 {@code web} 会话。
      *
      * @param request HTTP 请求
      * @param response HTTP 响应
@@ -61,11 +63,23 @@ public class SessionRevocationLogoutHandler implements LogoutHandler {
             return;
         }
         Long userId = principal.user().id();
-        String onlineKey = Constants.ONLINE_TOKEN_KEY + userId;
-        Object sessionId = redisTemplate.opsForValue().get(onlineKey);
-        if (sessionId != null) {
-            redisTemplate.delete(Constants.LOGIN_TOKEN_KEY + sessionId);
-            redisTemplate.delete(onlineKey);
+        String webKey = SessionKeys.onlineTokenKey(userId, SessionKeys.WEB);
+        String mappingKey = webKey;
+        Object sessionId = redisTemplate.opsForValue().get(mappingKey);
+        if (sessionId == null) {
+            mappingKey = SessionKeys.legacyOnlineTokenKey(userId);
+            sessionId = redisTemplate.opsForValue().get(mappingKey);
+        }
+        if (sessionId == null) {
+            return;
+        }
+        redisTemplate.delete(Constants.LOGIN_TOKEN_KEY + sessionId);
+        redisTemplate.delete(mappingKey);
+        if (webKey.equals(mappingKey)) {
+            String legacyKey = SessionKeys.legacyOnlineTokenKey(userId);
+            if (sessionId.equals(redisTemplate.opsForValue().get(legacyKey))) {
+                redisTemplate.delete(legacyKey);
+            }
         }
     }
 
