@@ -67,6 +67,7 @@ jobs:
           python3 -m pip install --quiet pyyaml
           helmfile -f k8s/helmfile.yaml template > /tmp/rendered.yaml
           python3 - <<'PY'
+          import glob
           import sys
           from collections import Counter
 
@@ -136,12 +137,63 @@ jobs:
           check('runAsUser: 0' not in rendered_text and 'runAsUser: "0"' not in rendered_text,
                 '渲染结果中不应出现 runAsUser: 0')
 
+          hpas = {doc['metadata']['name']: doc for doc in docs if doc.get('kind') == 'HorizontalPodAutoscaler'}
+          for name in ('iboot-gateway', 'iboot-system'):
+              hpa = hpas.get(name)
+              check(hpa is not None, f"缺少 {name} HPA")
+              if hpa is not None:
+                  metrics = hpa['spec'].get('metrics', [])
+                  has_cpu = any(m.get('type') == 'Resource'
+                                and m.get('resource', {}).get('name') == 'cpu' for m in metrics)
+                  has_qps = any(m.get('type') == 'Pods'
+                                and m.get('pods', {}).get('metric', {}).get('name') == 'http_requests_per_second'
+                                for m in metrics)
+                  check(has_cpu, f"{name}: HPA 缺少 CPU 资源指标")
+                  check(has_qps, f"{name}: HPA 缺少 Pods 指标 http_requests_per_second")
+          for name in ('iboot-portal', 'iboot-auth'):
+              hpa = hpas.get(name)
+              check(hpa is not None, f"缺少 {name} HPA")
+              if hpa is not None:
+                  metrics = hpa['spec'].get('metrics', [])
+                  check(len(metrics) == 1 and metrics[0].get('type') == 'Resource'
+                        and metrics[0].get('resource', {}).get('name') == 'cpu',
+                        f"{name}: HPA 应仅有 CPU 资源指标，实际 {metrics}")
+          for name in ('iboot-ai', 'iboot-file', 'iboot-notify', 'iboot-job', 'iboot-workflow',
+                       'iboot-monitor', 'iboot-ops'):
+              check(name not in hpas, f"{name}: 单副本服务不应配置 HPA")
+
+          monitoring_docs = []
+          for path in sorted(glob.glob('k8s/kind/addons/monitoring/*.yaml')):
+              try:
+                  with open(path, encoding='utf-8') as handle:
+                      monitoring_docs.extend(doc for doc in yaml.safe_load_all(handle) if isinstance(doc, dict))
+              except Exception as exc:
+                  failures.append(f"监控清单解析失败 {path}: {exc}")
+          monitoring_entries = {(doc.get('kind'), doc.get('metadata', {}).get('name')) for doc in monitoring_docs}
+          for kind, name in (
+              ('Namespace', 'monitoring'),
+              ('Deployment', 'prometheus'),
+              ('Deployment', 'prometheus-adapter'),
+              ('Service', 'prometheus'),
+              ('Service', 'prometheus-adapter'),
+              ('APIService', 'v1beta1.custom.metrics.k8s.io'),
+          ):
+              check((kind, name) in monitoring_entries, f"监控清单缺少 {kind}/{name}")
+          for doc in monitoring_docs:
+              if doc.get('kind') == 'Deployment':
+                  name = doc.get('metadata', {}).get('name', '<unknown>')
+                  pod_spec = doc.get('spec', {}).get('template', {}).get('spec', {})
+                  sc = pod_spec.get('securityContext', {})
+                  check(sc.get('runAsNonRoot') is True, f"monitoring/{name}: runAsNonRoot 应为 true")
+                  check(sc.get('runAsUser') not in (None, 0),
+                        f"monitoring/{name}: runAsUser 应为非 root，实际 {sc.get('runAsUser')}")
+
           if failures:
               print('清单断言失败：', file=sys.stderr)
               for item in failures:
                   print(f' - {item}', file=sys.stderr)
               sys.exit(1)
-          print(f"清单断言通过：{len(docs)} 个资源，{dict(kinds)}")
+          print(f"清单断言通过：{len(docs)} 个资源，{dict(kinds)}；监控清单 {len(monitoring_docs)} 个资源")
           PY
 
   images:

@@ -47,6 +47,11 @@ env:
     -Dnacos.remote.client.rpc.tls.certChainFile=file:/certs/services/iboot-gateway.pem
     -Dnacos.remote.client.rpc.tls.certPrivateKey=file:/certs/services/iboot-gateway-key.pem
 
+# 网关 HPA 同时使用 CPU 与 QPS 自定义指标：压测时按请求速率提前扩容，CPU 指标继续兜底。
+hpa:
+  qps:
+    enabled: true
+
 # 门户是唯一公开入口，网关不再单独暴露 Ingress。
 ingress:
   enabled: false
@@ -55,6 +60,7 @@ networkPolicy:
   enabled: true
   defaultDeny: true
   allowFromPortal: true
+  allowFromMonitoring: true
   hostPorts:
     - 8848
     - 9848

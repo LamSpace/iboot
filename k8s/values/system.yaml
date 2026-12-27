@@ -24,6 +24,11 @@ resources:
     cpu: "2"
     memory: 2Gi
 
+# 系统服务 HPA 同时使用 CPU 与 QPS 自定义指标；其余服务保持默认的仅 CPU（或关闭 HPA）。
+hpa:
+  qps:
+    enabled: true
+
 env:
   MYSQL_SSL_PARAMS: >-
     sslMode=VERIFY_IDENTITY&requireSSL=true&serverTimezone=UTC&characterEncoding=utf8&clientCertificateKeyStoreUrl=file:/certs/services/iboot-system.p12&clientCertificateKeyStorePassword=changeit&clientCertificateKeyStoreType=PKCS12
@@ -46,6 +51,7 @@ networkPolicy:
   defaultDeny: false
   allowFromGateway: true
   allowFromPortal: true
+  allowFromMonitoring: true
   hostPorts:
     - 3306
     - 6379
