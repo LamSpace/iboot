@@ -375,6 +375,35 @@ panels; Alertmanager adds alerts for RAG error rate, empty results, OCR daily pa
 `security_exception`; therefore BM25 and kNN are queried separately and fused in the application layer by
 `1/(60+rank)`, with identical permission filtering on both paths.
 
+### 11.8 RAG Evaluation Baseline
+
+RAG evaluation has two layers, both run manually and neither belongs to the default build; the default `mvn -pl iboot-ai test` excludes the `cloud` group and makes no cloud model calls.
+
+| Evaluation | Corpus / Baseline | Report Artifact | Gate |
+|---|---|---|---|
+| Recall evaluation (existing) | `src/test/resources/rag/eval-corpus.json` | `target/rag-recall-report.json` | 50 documents and 50 single-fact questions, Recall@5 ≥ 80% |
+| Cross-document synthesis evaluation (baseline) | `src/test/resources/rag/synthesis-eval-corpus.json`, `src/test/resources/rag/rag-eval-baseline.json` | `target/rag-eval-baseline-report.json` | Single-fact Recall@5 ≥ 80%, single-fact key-point coverage and citation correct rate ≥ baseline thresholds, zero permission leaks |
+
+The cross-document synthesis corpus is versioned synthetic data: 24 documents cover 4 departments and 6 topics, with 12 cross-document synthesis questions, 12 single-fact control questions and 4 permission isolation cases; changing the corpus requires incrementing `version`. The baseline file records `corpusVersion`, `minSingleFactRecallAt5` (0.80), single-fact degradation thresholds (`minSingleFactKeyPointCoverage` and `minSingleFactCitationCorrectRate`) and `pureRagReference` (key-point coverage, citation correct rate/source coverage, token usage and retrieval/answer p95 latency for synthesis and single-fact questions), so the later LLM Wiki knowledge compilation layer can compare against the same evaluation set.
+
+Metric definitions:
+
+- Key-point coverage: a fact is hit when any acceptable term appears in the normalized answer; per-question coverage is hits / expected facts, aggregated as an arithmetic mean;
+- Citation correct rate: a `[n]` citation is correct only when it resolves to an expected source document; out-of-range or unparsable references are recorded as invalid, counted in the denominator, and never counted as correct sources;
+- Citation source coverage: expected source documents cited effectively at least once / expected source documents;
+- Permission isolation: the allowed scope must retrieve expected visible documents; the denied scope is checked so retrieval results, citation lists and prompts contain no protected documents; permission leaks must be 0;
+- Tokens and latency: cumulative input, output and total tokens; retrieval and answer latency p95 are computed separately.
+
+Run the real-model evaluation manually (requires Docker and Bailian keys; default model `qwen3.8-flash`, embedding `text-embedding-v4`, thinking disabled with a fixed corpus and prompt):
+
+```bash
+set -a; source .env; set +a
+mvn -s /home/lam/repo/settings.xml -pl iboot-ai test \
+  -Dtest=RagSynthesisEvaluationCloudTest -Dsurefire.excludedGroups=disabled
+```
+
+The existing recall evaluation uses `RagRecallEvaluationTest` (`rag/eval-corpus.json`); this baseline does not change its corpus or gates. Cloud evaluation really consumes tokens (currently 24 answer-generation calls plus 1 ingestion embedding batch; permission cases make no chat calls) and is a manual pre-release check only. The report is written to `target/rag-eval-baseline-report.json` (not committed) with `metadata`, `thresholds`, `metrics`, per-question `results` and `permissionResults`.
+
 ## 12. Agent Orchestration (1.3)
 
 ### 12.1 Capability Overview

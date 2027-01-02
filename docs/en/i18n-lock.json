@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "061aa1c3adeada1149fc18dd466fc2da1ff15779bf1fa8a676cfb8621c6e3c0e",
-      "enSha256": "ed4cc5647c88a7d3daa3504c2c527f6ec67cf05a730eebcd22c6e3c87b586823"
+      "sourceSha256": "3a29edb37d0a4e856b55558ae8e40d956401e4053e3b5dee7af3ae1a994f224b",
+      "enSha256": "eddeff9671f94ea703116514119532f6d648e5d92b4eb63f4bfcfc1bfc4ca239"
     },
     {
       "source": "docs/zh/05-快速开始.md",
@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "703bdfc2b68c5ad5a0651fe6c933796a5e1b91757eeaf4bac09d7b4d031c0b1d",
-      "enSha256": "d363a47335ef86270ad22d083c95b1f04bd967c1d748e758e88b0beff5fc0cf3"
+      "sourceSha256": "1e5364ef2963ebf1d26ee9b1e3198d54d33a708f5201cfa92c44850cdc12afb8",
+      "enSha256": "d7805a03bd2bd120759512c98048596a70698397df5bd32722b7e2eec02f0860"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",

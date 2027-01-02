@@ -1,0 +1,572 @@
+{
+  "version": "1",
+  "description": "纯 RAG 跨文档综合评测合成语料（24 篇文档、12 道综合题、12 道单事实对照题、4 个权限隔离用例）",
+  "documents": [
+    {
+      "id": 1,
+      "title": "研发部差旅报销标准",
+      "department": "研发部",
+      "topic": "差旅报销标准",
+      "ownerUserId": 101,
+      "ownerDeptId": 2,
+      "content": "研发部差旅报销标准规定：员工出差住宿标准为每晚 650 元，市内交通补贴为每天 120 元；出差结束后应在 10 个工作日内提交报销申请，超过期限需由研发部负责人审批。"
+    },
+    {
+      "id": 2,
+      "title": "财务部差旅报销标准",
+      "department": "财务部",
+      "topic": "差旅报销标准",
+      "ownerUserId": 102,
+      "ownerDeptId": 3,
+      "content": "财务部差旅报销标准规定：员工出差住宿标准为每晚 580 元，市内交通补贴为每天 90 元；出差结束后应在 5 个工作日内提交报销申请，超过期限需由财务部负责人审批。"
+    },
+    {
+      "id": 3,
+      "title": "人力资源部差旅报销标准",
+      "department": "人力资源部",
+      "topic": "差旅报销标准",
+      "ownerUserId": 103,
+      "ownerDeptId": 4,
+      "content": "人力资源部差旅报销标准规定：员工出差住宿标准为每晚 720 元，市内交通补贴为每天 100 元；出差结束后应在 7 个工作日内提交报销申请，超过期限需由人力资源部负责人审批。"
+    },
+    {
+      "id": 4,
+      "title": "运营部差旅报销标准",
+      "department": "运营部",
+      "topic": "差旅报销标准",
+      "ownerUserId": 104,
+      "ownerDeptId": 5,
+      "content": "运营部差旅报销标准规定：员工出差住宿标准为每晚 480 元，市内交通补贴为每天 80 元；出差结束后应在 3 个工作日内提交报销申请，超过期限需由运营部负责人审批。"
+    },
+    {
+      "id": 5,
+      "title": "研发部年假与请假规则",
+      "department": "研发部",
+      "topic": "年假与请假规则",
+      "ownerUserId": 105,
+      "ownerDeptId": 2,
+      "content": "研发部年假与请假规则：入职满 1 年享有 8 天年假，满 3 年享有 12 天年假；年假申请需提前 5 个工作日提交；连续请假超过 3 天需研发部负责人审批。"
+    },
+    {
+      "id": 6,
+      "title": "财务部年假与请假规则",
+      "department": "财务部",
+      "topic": "年假与请假规则",
+      "ownerUserId": 106,
+      "ownerDeptId": 3,
+      "content": "财务部年假与请假规则：入职满 1 年享有 6 天年假，满 3 年享有 10 天年假；年假申请需提前 7 个工作日提交；连续请假超过 2 天需财务部负责人审批。"
+    },
+    {
+      "id": 7,
+      "title": "人力资源部年假与请假规则",
+      "department": "人力资源部",
+      "topic": "年假与请假规则",
+      "ownerUserId": 107,
+      "ownerDeptId": 4,
+      "content": "人力资源部年假与请假规则：入职满 1 年享有 10 天年假，满 5 年享有 15 天年假；年假申请需提前 3 个工作日提交；连续请假超过 6 天需人力资源部负责人审批。"
+    },
+    {
+      "id": 8,
+      "title": "运营部年假与请假规则",
+      "department": "运营部",
+      "topic": "年假与请假规则",
+      "ownerUserId": 108,
+      "ownerDeptId": 5,
+      "content": "运营部年假与请假规则：入职满 1 年享有 5 天年假，满 3 年享有 9 天年假；年假申请需提前 2 个工作日提交；连续请假超过 4 天需运营部负责人审批。"
+    },
+    {
+      "id": 9,
+      "title": "研发部采购审批权限",
+      "department": "研发部",
+      "topic": "采购审批权限",
+      "ownerUserId": 109,
+      "ownerDeptId": 2,
+      "content": "研发部采购审批权限：单笔采购金额在 5000 元以下由研发部经理审批，5000 元至 20000 元由研发部负责人审批，超过 20000 元需提交采购委员会审批；采购合同需在 3 个工作日内归档。"
+    },
+    {
+      "id": 10,
+      "title": "财务部采购审批权限",
+      "department": "财务部",
+      "topic": "采购审批权限",
+      "ownerUserId": 110,
+      "ownerDeptId": 3,
+      "content": "财务部采购审批权限：单笔采购金额在 3000 元以下由财务部经理审批，3000 元至 15000 元由财务部负责人审批，超过 15000 元需提交采购委员会审批；采购合同需在 2 个工作日内归档。"
+    },
+    {
+      "id": 11,
+      "title": "人力资源部采购审批权限",
+      "department": "人力资源部",
+      "topic": "采购审批权限",
+      "ownerUserId": 111,
+      "ownerDeptId": 4,
+      "content": "人力资源部采购审批权限：单笔采购金额在 4000 元以下由人力资源部经理审批，4000 元至 18000 元由人力资源部负责人审批，超过 18000 元需提交采购委员会审批；采购合同需在 5 个工作日内归档。"
+    },
+    {
+      "id": 12,
+      "title": "运营部采购审批权限",
+      "department": "运营部",
+      "topic": "采购审批权限",
+      "ownerUserId": 112,
+      "ownerDeptId": 5,
+      "content": "运营部采购审批权限：单笔采购金额在 2000 元以下由运营部经理审批，2000 元至 12000 元由运营部负责人审批，超过 12000 元需提交采购委员会审批；采购合同需在 4 个工作日内归档。"
+    },
+    {
+      "id": 13,
+      "title": "研发部培训认证资助",
+      "department": "研发部",
+      "topic": "培训认证资助",
+      "ownerUserId": 113,
+      "ownerDeptId": 2,
+      "content": "研发部培训认证资助规则：员工通过云架构师认证可报销考试费用 4000 元，每年最多申请 2 次；培训结束后需在 15 个工作日内提交证书与发票；资助申请由研发部负责人审批。"
+    },
+    {
+      "id": 14,
+      "title": "财务部培训认证资助",
+      "department": "财务部",
+      "topic": "培训认证资助",
+      "ownerUserId": 114,
+      "ownerDeptId": 3,
+      "content": "财务部培训认证资助规则：员工通过财务分析师认证可报销考试费用 3500 元，每年最多申请 1 次；培训结束后需在 10 个工作日内提交证书与发票；资助申请由财务部负责人审批。"
+    },
+    {
+      "id": 15,
+      "title": "人力资源部培训认证资助",
+      "department": "人力资源部",
+      "topic": "培训认证资助",
+      "ownerUserId": 115,
+      "ownerDeptId": 4,
+      "content": "人力资源部培训认证资助规则：员工通过人力资源管理师认证可报销考试费用 3000 元，每年最多申请 2 次；培训结束后需在 12 个工作日内提交证书与发票；资助申请由人力资源部负责人审批。"
+    },
+    {
+      "id": 16,
+      "title": "运营部培训认证资助",
+      "department": "运营部",
+      "topic": "培训认证资助",
+      "ownerUserId": 116,
+      "ownerDeptId": 5,
+      "content": "运营部培训认证资助规则：员工通过项目管理认证可报销考试费用 2800 元，每年最多申请 3 次；培训结束后需在 8 个工作日内提交证书与发票；资助申请由运营部负责人审批。"
+    },
+    {
+      "id": 17,
+      "title": "研发部远程办公与设备管理",
+      "department": "研发部",
+      "topic": "远程办公与设备管理",
+      "ownerUserId": 117,
+      "ownerDeptId": 2,
+      "content": "研发部远程办公与设备管理规则：员工每周可申请 3 天远程办公；笔记本电脑使用期限为 4 年；设备故障需在 1 个工作日内报修，备用机由研发部资产管理员登记发放。"
+    },
+    {
+      "id": 18,
+      "title": "财务部远程办公与设备管理",
+      "department": "财务部",
+      "topic": "远程办公与设备管理",
+      "ownerUserId": 118,
+      "ownerDeptId": 3,
+      "content": "财务部远程办公与设备管理规则：员工每周可申请 1 天远程办公；笔记本电脑使用期限为 5 年；设备故障需在 2 个工作日内报修，备用机由财务部资产管理员登记发放。"
+    },
+    {
+      "id": 19,
+      "title": "人力资源部远程办公与设备管理",
+      "department": "人力资源部",
+      "topic": "远程办公与设备管理",
+      "ownerUserId": 119,
+      "ownerDeptId": 4,
+      "content": "人力资源部远程办公与设备管理规则：员工每周可申请 2 天远程办公；笔记本电脑使用期限为 3 年；设备故障需在 3 个工作日内报修，备用机由人力资源部资产管理员登记发放。"
+    },
+    {
+      "id": 20,
+      "title": "运营部远程办公与设备管理",
+      "department": "运营部",
+      "topic": "远程办公与设备管理",
+      "ownerUserId": 120,
+      "ownerDeptId": 5,
+      "content": "运营部远程办公与设备管理规则：员工每周可申请 4 天远程办公；笔记本电脑使用期限为 2 年；设备故障需在 5 个工作日内报修，备用机由运营部资产管理员登记发放。"
+    },
+    {
+      "id": 21,
+      "title": "研发部客户投诉升级响应",
+      "department": "研发部",
+      "topic": "客户投诉升级响应",
+      "ownerUserId": 121,
+      "ownerDeptId": 2,
+      "content": "研发部客户投诉升级响应规则：收到客户投诉后 2 小时内首次响应；一般问题在 24 小时内给出解决方案，重大问题在 4 小时内升级至研发部负责人；投诉关闭后需在 3 个工作日内完成复盘记录。"
+    },
+    {
+      "id": 22,
+      "title": "财务部客户投诉升级响应",
+      "department": "财务部",
+      "topic": "客户投诉升级响应",
+      "ownerUserId": 122,
+      "ownerDeptId": 3,
+      "content": "财务部客户投诉升级响应规则：收到客户投诉后 5 小时内首次响应；一般问题在 48 小时内给出解决方案，重大问题在 8 小时内升级至财务部负责人；投诉关闭后需在 5 个工作日内完成复盘记录。"
+    },
+    {
+      "id": 23,
+      "title": "人力资源部客户投诉升级响应",
+      "department": "人力资源部",
+      "topic": "客户投诉升级响应",
+      "ownerUserId": 123,
+      "ownerDeptId": 4,
+      "content": "人力资源部客户投诉升级响应规则：收到客户投诉后 1 小时内首次响应；一般问题在 12 小时内给出解决方案，重大问题在 3 小时内升级至人力资源部负责人；投诉关闭后需在 2 个工作日内完成复盘记录。"
+    },
+    {
+      "id": 24,
+      "title": "运营部客户投诉升级响应",
+      "department": "运营部",
+      "topic": "客户投诉升级响应",
+      "ownerUserId": 124,
+      "ownerDeptId": 5,
+      "content": "运营部客户投诉升级响应规则：收到客户投诉后 6 小时内首次响应；一般问题在 36 小时内给出解决方案，重大问题在 10 小时内升级至运营部负责人；投诉关闭后需在 4 个工作日内完成复盘记录。"
+    }
+  ],
+  "synthesisQuestions": [
+    {
+      "id": "syn-01",
+      "question": "对比研发部与财务部的差旅住宿标准和市内交通补贴，并说明两部门报销申请的最晚提交时限。",
+      "expectedDocumentIds": [1, 2],
+      "expectedFacts": [
+        { "label": "研发部住宿标准", "terms": ["650元", "六百五十元"] },
+        { "label": "财务部住宿标准", "terms": ["580元", "五百八十元"] },
+        { "label": "研发部市内交通补贴", "terms": ["120元", "一百二十元"] },
+        { "label": "财务部市内交通补贴", "terms": ["90元", "九十元"] },
+        { "label": "研发部报销提交时限", "terms": ["10个工作日", "十个工作日"] },
+        { "label": "财务部报销提交时限", "terms": ["5个工作日", "五个工作日"] }
+      ]
+    },
+    {
+      "id": "syn-02",
+      "question": "对比人力资源部与运营部的差旅住宿标准，以及两部门报销申请需在多少个工作日内提交。",
+      "expectedDocumentIds": [3, 4],
+      "expectedFacts": [
+        { "label": "人力资源部住宿标准", "terms": ["720元", "七百二十元"] },
+        { "label": "运营部住宿标准", "terms": ["480元", "四百八十元"] },
+        { "label": "人力资源部报销提交时限", "terms": ["7个工作日", "七个工作日"] },
+        { "label": "运营部报销提交时限", "terms": ["3个工作日", "三个工作日"] }
+      ]
+    },
+    {
+      "id": "syn-03",
+      "question": "对比研发部与财务部的年假天数（入职满 1 年与满 3 年）以及年假申请需提前多少个工作日提交。",
+      "expectedDocumentIds": [5, 6],
+      "expectedFacts": [
+        { "label": "研发部满 1 年年假", "terms": ["8天", "八天"] },
+        { "label": "研发部满 3 年年假", "terms": ["12天", "十二天"] },
+        { "label": "财务部满 1 年年假", "terms": ["6天", "六天"] },
+        { "label": "财务部满 3 年年假", "terms": ["10天", "十天"] },
+        { "label": "研发部年假提前提交时限", "terms": ["5个工作日", "五个工作日"] },
+        { "label": "财务部年假提前提交时限", "terms": ["7个工作日", "七个工作日"] }
+      ]
+    },
+    {
+      "id": "syn-04",
+      "question": "对比人力资源部与运营部的年假规则：入职满 1 年各有多少天年假？连续请假超过多少天需要部门负责人审批？",
+      "expectedDocumentIds": [7, 8],
+      "expectedFacts": [
+        { "label": "人力资源部满 1 年年假", "terms": ["10天", "十天"] },
+        { "label": "运营部满 1 年年假", "terms": ["5天", "五天"] },
+        { "label": "人力资源部连续请假审批阈值", "terms": ["6天", "六天"] },
+        { "label": "运营部连续请假审批阈值", "terms": ["4天", "四天"] }
+      ]
+    },
+    {
+      "id": "syn-05",
+      "question": "对比研发部与财务部的采购审批权限：部门经理和部门负责人的审批金额上限分别是多少？超过多少元需要采购委员会审批？",
+      "expectedDocumentIds": [9, 10],
+      "expectedFacts": [
+        { "label": "研发部经理审批上限", "terms": ["5000元", "五千元"] },
+        { "label": "财务部经理审批上限", "terms": ["3000元", "三千元"] },
+        { "label": "研发部采购委员会审批阈值", "terms": ["20000元", "两万元"] },
+        { "label": "财务部采购委员会审批阈值", "terms": ["15000元", "一万五千元"] }
+      ]
+    },
+    {
+      "id": "syn-06",
+      "question": "对比人力资源部与运营部的采购合同归档时限，以及超过多少元的采购需提交采购委员会审批。",
+      "expectedDocumentIds": [11, 12],
+      "expectedFacts": [
+        { "label": "人力资源部采购合同归档时限", "terms": ["5个工作日", "五个工作日"] },
+        { "label": "运营部采购合同归档时限", "terms": ["4个工作日", "四个工作日"] },
+        { "label": "人力资源部采购委员会审批阈值", "terms": ["18000元", "一万八千元"] },
+        { "label": "运营部采购委员会审批阈值", "terms": ["12000元", "一万二千元"] }
+      ]
+    },
+    {
+      "id": "syn-07",
+      "question": "对比研发部与财务部的培训认证资助：可报销的考试费用分别是多少？每年最多申请几次？",
+      "expectedDocumentIds": [13, 14],
+      "expectedFacts": [
+        { "label": "研发部可报销考试费用", "terms": ["4000元", "四千元"] },
+        { "label": "研发部每年最多次数", "terms": ["2次", "两次"] },
+        { "label": "财务部可报销考试费用", "terms": ["3500元", "三千五百元"] },
+        { "label": "财务部每年最多次数", "terms": ["1次", "一次"] }
+      ]
+    },
+    {
+      "id": "syn-08",
+      "question": "对比人力资源部与运营部的培训认证资助：证书与发票提交时限分别是几个工作日？每年最多申请几次？",
+      "expectedDocumentIds": [15, 16],
+      "expectedFacts": [
+        { "label": "人力资源部提交证书发票时限", "terms": ["12个工作日", "十二个工作日"] },
+        { "label": "人力资源部每年最多次数", "terms": ["2次", "两次"] },
+        { "label": "运营部提交证书发票时限", "terms": ["8个工作日", "八个工作日"] },
+        { "label": "运营部每年最多次数", "terms": ["3次", "三次"] }
+      ]
+    },
+    {
+      "id": "syn-09",
+      "question": "对比研发部与财务部的远程办公与设备管理规则：每周可申请几天远程办公？笔记本电脑使用期限分别是多少年？",
+      "expectedDocumentIds": [17, 18],
+      "expectedFacts": [
+        { "label": "研发部每周远程办公天数", "terms": ["3天", "三天"] },
+        { "label": "研发部笔记本电脑使用期限", "terms": ["4年", "四年"] },
+        { "label": "财务部每周远程办公天数", "terms": ["1天", "一天"] },
+        { "label": "财务部笔记本电脑使用期限", "terms": ["5年", "五年"] }
+      ]
+    },
+    {
+      "id": "syn-10",
+      "question": "对比人力资源部与运营部的设备故障报修时限，以及每周可申请远程办公的天数。",
+      "expectedDocumentIds": [19, 20],
+      "expectedFacts": [
+        { "label": "人力资源部设备报修时限", "terms": ["3个工作日", "三个工作日"] },
+        { "label": "人力资源部每周远程办公天数", "terms": ["2天", "两天"] },
+        { "label": "运营部设备报修时限", "terms": ["5个工作日", "五个工作日"] },
+        { "label": "运营部每周远程办公天数", "terms": ["4天", "四天"] }
+      ]
+    },
+    {
+      "id": "syn-11",
+      "question": "对比研发部与财务部的客户投诉升级响应规则：首次响应时限与重大问题升级时限分别是多少小时？",
+      "expectedDocumentIds": [21, 22],
+      "expectedFacts": [
+        { "label": "研发部首次响应时限", "terms": ["2小时", "两小时"] },
+        { "label": "研发部重大问题升级时限", "terms": ["4小时", "四小时"] },
+        { "label": "财务部首次响应时限", "terms": ["5小时", "五小时"] },
+        { "label": "财务部重大问题升级时限", "terms": ["8小时", "八小时"] }
+      ]
+    },
+    {
+      "id": "syn-12",
+      "question": "对比人力资源部与运营部的客户投诉升级响应规则：一般问题解决方案时限与投诉关闭后的复盘时限分别是多少？",
+      "expectedDocumentIds": [23, 24],
+      "expectedFacts": [
+        { "label": "人力资源部一般问题解决方案时限", "terms": ["12小时", "十二小时"] },
+        { "label": "人力资源部投诉复盘时限", "terms": ["2个工作日", "两个工作日"] },
+        { "label": "运营部一般问题解决方案时限", "terms": ["36小时", "三十六小时"] },
+        { "label": "运营部投诉复盘时限", "terms": ["4个工作日", "四个工作日"] }
+      ]
+    }
+  ],
+  "singleFactQuestions": [
+    {
+      "id": "sf-01",
+      "question": "研发部差旅报销的住宿标准是每晚多少元？",
+      "expectedDocumentId": 1,
+      "expectedFacts": [
+        { "label": "研发部住宿标准", "terms": ["650元", "六百五十元"] }
+      ]
+    },
+    {
+      "id": "sf-02",
+      "question": "财务部差旅报销的市内交通补贴是每天多少元？",
+      "expectedDocumentId": 2,
+      "expectedFacts": [
+        { "label": "财务部市内交通补贴", "terms": ["90元", "九十元"] }
+      ]
+    },
+    {
+      "id": "sf-03",
+      "question": "研发部员工入职满 1 年可享受多少天年假？",
+      "expectedDocumentId": 5,
+      "expectedFacts": [
+        { "label": "研发部满 1 年年假", "terms": ["8天", "八天"] }
+      ]
+    },
+    {
+      "id": "sf-04",
+      "question": "财务部年假申请需要提前几个工作日提交？",
+      "expectedDocumentId": 6,
+      "expectedFacts": [
+        { "label": "财务部年假提前提交时限", "terms": ["7个工作日", "七个工作日"] }
+      ]
+    },
+    {
+      "id": "sf-05",
+      "question": "研发部单笔采购金额超过多少元需要提交采购委员会审批？",
+      "expectedDocumentId": 9,
+      "expectedFacts": [
+        { "label": "研发部采购委员会审批阈值", "terms": ["20000元", "两万元"] }
+      ]
+    },
+    {
+      "id": "sf-06",
+      "question": "财务部采购合同需在几个工作日内归档？",
+      "expectedDocumentId": 10,
+      "expectedFacts": [
+        { "label": "财务部采购合同归档时限", "terms": ["2个工作日", "两个工作日"] }
+      ]
+    },
+    {
+      "id": "sf-07",
+      "question": "研发部员工通过云架构师认证可报销多少元考试费用？",
+      "expectedDocumentId": 13,
+      "expectedFacts": [
+        { "label": "研发部可报销考试费用", "terms": ["4000元", "四千元"] }
+      ]
+    },
+    {
+      "id": "sf-08",
+      "question": "财务部培训认证资助每年最多申请几次？",
+      "expectedDocumentId": 14,
+      "expectedFacts": [
+        { "label": "财务部每年最多次数", "terms": ["1次", "一次"] }
+      ]
+    },
+    {
+      "id": "sf-09",
+      "question": "研发部员工每周最多可申请几天远程办公？",
+      "expectedDocumentId": 17,
+      "expectedFacts": [
+        { "label": "研发部每周远程办公天数", "terms": ["3天", "三天"] }
+      ]
+    },
+    {
+      "id": "sf-10",
+      "question": "财务部笔记本电脑的使用期限是多少年？",
+      "expectedDocumentId": 18,
+      "expectedFacts": [
+        { "label": "财务部笔记本电脑使用期限", "terms": ["5年", "五年"] }
+      ]
+    },
+    {
+      "id": "sf-11",
+      "question": "研发部收到客户投诉后需在多少小时内首次响应？",
+      "expectedDocumentId": 21,
+      "expectedFacts": [
+        { "label": "研发部首次响应时限", "terms": ["2小时", "两小时"] }
+      ]
+    },
+    {
+      "id": "sf-12",
+      "question": "财务部客户投诉关闭后需在几个工作日内完成复盘记录？",
+      "expectedDocumentId": 22,
+      "expectedFacts": [
+        { "label": "财务部投诉复盘时限", "terms": ["5个工作日", "五个工作日"] }
+      ]
+    }
+  ],
+  "permissionCases": [
+    {
+      "id": "perm-01",
+      "question": "财务部差旅报销的住宿标准是多少元，年假申请需要提前几个工作日提交？",
+      "allowedScope": {
+        "userId": 202,
+        "username": "synth_dept_finance",
+        "superAdmin": false,
+        "dataScope": 3,
+        "deptId": 3,
+        "visibleDeptIds": [],
+        "kbVisibleDeptIds": [],
+        "permissions": ["ai:kb:query"],
+        "roleCodes": []
+      },
+      "deniedScope": {
+        "userId": 101,
+        "username": "synth_self_rd",
+        "superAdmin": false,
+        "dataScope": 5,
+        "deptId": 2,
+        "visibleDeptIds": [],
+        "kbVisibleDeptIds": [],
+        "permissions": ["ai:kb:query"],
+        "roleCodes": []
+      },
+      "allowedDocumentIds": [2, 6],
+      "protectedDocumentIds": [2, 6]
+    },
+    {
+      "id": "perm-02",
+      "question": "研发部差旅报销的住宿标准是多少元，年假申请需要提前几个工作日提交？",
+      "allowedScope": {
+        "userId": 203,
+        "username": "synth_dept_rd",
+        "superAdmin": false,
+        "dataScope": 3,
+        "deptId": 2,
+        "visibleDeptIds": [],
+        "kbVisibleDeptIds": [],
+        "permissions": ["ai:kb:query"],
+        "roleCodes": []
+      },
+      "deniedScope": {
+        "userId": 204,
+        "username": "synth_dept_finance_denied",
+        "superAdmin": false,
+        "dataScope": 3,
+        "deptId": 3,
+        "visibleDeptIds": [],
+        "kbVisibleDeptIds": [],
+        "permissions": ["ai:kb:query"],
+        "roleCodes": []
+      },
+      "allowedDocumentIds": [1, 5],
+      "protectedDocumentIds": [1, 5]
+    },
+    {
+      "id": "perm-03",
+      "question": "人力资源部差旅报销的住宿标准是多少元，年假申请需要提前几个工作日提交？",
+      "allowedScope": {
+        "userId": 205,
+        "username": "synth_custom_hr_ops",
+        "superAdmin": false,
+        "dataScope": 2,
+        "deptId": 4,
+        "visibleDeptIds": [4, 5],
+        "kbVisibleDeptIds": [],
+        "permissions": ["ai:kb:query"],
+        "roleCodes": []
+      },
+      "deniedScope": {
+        "userId": 206,
+        "username": "synth_custom_finance",
+        "superAdmin": false,
+        "dataScope": 2,
+        "deptId": 3,
+        "visibleDeptIds": [3],
+        "kbVisibleDeptIds": [],
+        "permissions": ["ai:kb:query"],
+        "roleCodes": []
+      },
+      "allowedDocumentIds": [3, 7],
+      "protectedDocumentIds": [3, 7]
+    },
+    {
+      "id": "perm-04",
+      "question": "运营部差旅报销的住宿标准是多少元，年假申请需要提前几个工作日提交？",
+      "allowedScope": {
+        "userId": 207,
+        "username": "synth_dept_child_ops",
+        "superAdmin": false,
+        "dataScope": 4,
+        "deptId": 5,
+        "visibleDeptIds": [5],
+        "kbVisibleDeptIds": [],
+        "permissions": ["ai:kb:query"],
+        "roleCodes": []
+      },
+      "deniedScope": {
+        "userId": 121,
+        "username": "synth_self_rd_complaint",
+        "superAdmin": false,
+        "dataScope": 5,
+        "deptId": 2,
+        "visibleDeptIds": [],
+        "kbVisibleDeptIds": [],
+        "permissions": ["ai:kb:query"],
+        "roleCodes": []
+      },
+      "allowedDocumentIds": [4, 8],
+      "protectedDocumentIds": [4, 8]
+    }
+  ]
+}
