@@ -58,7 +58,7 @@ services share **one database `iboot`**, and write boundaries are expressed by t
 | Approval | `iboot-workflow` | `ACT_*`, `FLW_RU_*`, `biz_leave_application` |
 | Approval quota | `iboot-system` | `sys_user_leave_quota`, `sys_leave_quota_log`, `sys_leave_quota_transfer` |
 | Distributed transactions | Written jointly by all Seata participants | `undo_log` (single-database transition form; one per schema after splitting) |
-| AI workbench | `iboot-ai` | `ai_knowledge_base`, `ai_document*`, `ai_agent*`, `ai_skill`, `ai_mcp_server`, `ai_agent_graph_run` |
+| AI workbench | `iboot-ai` | `ai_knowledge_base`, `ai_document*`, `ai_wiki*`, `ai_agent*`, `ai_skill`, `ai_mcp_server`, `ai_agent_graph_run` |
 
 Rules:
 
@@ -925,6 +925,20 @@ by the `iboot-db-init` baseline.
 Document status is `PENDING / PROCESSING / READY / FAILED`; workers claim work with
 `FOR UPDATE SKIP LOCKED` and retry failures with backoff. Chunk content is also written to the
 Elasticsearch index `iboot-kb-chunk-v1`, while MySQL keeps the source chunks for rebuilds and auditing.
+
+## Wiki Knowledge Compilation Tables (ai_wiki*)
+
+The V27 migration creates Wiki pages, append-only revisions, sources, links and document-level compile jobs; MySQL is the source of truth and ES holds only a rebuildable retrieval copy.
+
+| Table | Key columns / constraints | Purpose |
+|---|---|---|
+| `ai_wiki_page` | `id`, `kb_id`, `slug`, `title`, `status(DRAFT/PUBLISHED/STALE)`, `latest_revision_no`, `published_revision_no`, `published_by`, `published_at`, `deleted`; `uk_wiki_page_slug(kb_id, slug, deleted)` | Page identity, state and publication pointer |
+| `ai_wiki_page_revision` | `id`, `page_id`, `revision_no`, `title`, `summary`, `body`, `claims_json`, `links_json`, `model`, `prompt_version`, `prompt_tokens`, `completion_tokens`, `rollback_from_revision_id`, `created_by`; `uk_wiki_revision_no(page_id, revision_no)` | Append-only page revisions and rollback audit |
+| `ai_wiki_page_source` | `page_id`, `doc_id`, `chunk_index`; primary key `(page_id, doc_id, chunk_index)`, `idx_wiki_source_doc(doc_id)` | Page source documents/chunks for incremental recompilation and permission intersection |
+| `ai_wiki_link` | `id`, `from_page_id`, `target_slug`, `target_page_id`, `relation`; `uk_wiki_link(from_page_id, target_slug, relation)` | Bidirectional links within a knowledge base (outgoing resolution and backlinks) |
+| `ai_wiki_compile_job` | `id`, `kb_id`, `doc_id`, `trigger_type`, `status`, `attempts`, `next_attempt_at`, `error_code`, `error_message`, `prompt_tokens`, `completion_tokens`; `idx_wiki_job_claim(status, next_attempt_at)` | Document-level compile job claiming, retries and usage |
+
+Page states are `DRAFT / PUBLISHED / STALE`; only `PUBLISHED` pages and their current revision are written to the independent ES index `iboot-wiki-page-v1`, and pages move to `STALE` and leave retrieval when source documents change or are deleted.
 
 ## Agent, Skill and MCP Tables (ai_*)
 

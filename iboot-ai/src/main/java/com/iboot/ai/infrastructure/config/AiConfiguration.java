@@ -30,8 +30,8 @@ import org.springframework.context.annotation.Configuration;
  * @since 1.0.0
  */
 @Configuration
-@EnableConfigurationProperties({AiProperties.class, RagProperties.class, GraphProperties.class,
-        McpProperties.class})
+@EnableConfigurationProperties({AiProperties.class, RagProperties.class, WikiProperties.class,
+        GraphProperties.class, McpProperties.class})
 public class AiConfiguration {
 
     /**
@@ -59,5 +59,16 @@ public class AiConfiguration {
     @Bean
     public RagConfigValidator ragConfigValidator(RagProperties properties) {
         return new RagConfigValidator(properties);
+    }
+
+    /**
+     * 注册 Wiki 配置校验器。
+     *
+     * @param properties Wiki 配置
+     * @return 校验器
+     */
+    @Bean
+    public WikiConfigValidator wikiConfigValidator(WikiProperties properties) {
+        return new WikiConfigValidator(properties);
     }
 }

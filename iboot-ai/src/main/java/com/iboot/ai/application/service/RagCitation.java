@@ -16,19 +16,52 @@
 
 package com.iboot.ai.application.service;
 
+import java.util.List;
+
 /**
  * 回答引用。
  *
- * @param index      引用编号，从 1 开始
- * @param kbId       知识库 ID
- * @param docId      文档 ID
- * @param docTitle   文档标题
- * @param pageNo     页码
- * @param chunkIndex 分块序号
- * @param snippet    片段
+ * <p>分块引用保持原有字段与含义；Wiki 页面引用使用相同编号序列，并通过 {@code type} 与
+ * {@code wikiPageId} 标识页面，{@code sources} 列出可回溯的来源文档/分块。
+ *
+ * @param index       引用编号，从 1 开始
+ * @param kbId        知识库 ID
+ * @param docId       文档 ID；Wiki 引用时为空
+ * @param docTitle    文档标题或 Wiki 页面标题
+ * @param pageNo      页码
+ * @param chunkIndex  分块序号
+ * @param snippet     片段
+ * @param type        引用类型：chunk 或 wiki
+ * @param wikiPageId  Wiki 页面 ID
+ * @param sources     来源文档/分块列表
  * @author iBoot Team
  * @since 1.0.0
  */
 public record RagCitation(int index, Long kbId, Long docId, String docTitle, Integer pageNo, Integer chunkIndex,
-                          String snippet) {
+                          String snippet, String type, Long wikiPageId, List<RagCitationSource> sources) {
+
+    /**
+     * 规范化引用字段。
+     */
+    public RagCitation {
+        type = type == null || type.isBlank() ? "chunk" : type;
+        sources = sources == null ? List.of() : List.copyOf(sources);
+    }
+
+    /**
+     * 兼容既有分块引用构造。
+     *
+     * @param index      引用编号
+     * @param kbId       知识库 ID
+     * @param docId      文档 ID
+     * @param docTitle   文档标题
+     * @param pageNo     页码
+     * @param chunkIndex 分块序号
+     * @param snippet    片段
+     */
+    public RagCitation(int index, Long kbId, Long docId, String docTitle, Integer pageNo, Integer chunkIndex,
+                       String snippet) {
+        this(index, kbId, docId, docTitle, pageNo, chunkIndex, snippet, "chunk", null,
+                docId == null ? List.of() : List.of(new RagCitationSource(docId, null, chunkIndex, pageNo)));
+    }
 }

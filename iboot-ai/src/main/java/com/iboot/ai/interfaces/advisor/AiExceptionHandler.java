@@ -34,6 +34,7 @@ import com.iboot.ai.application.service.graph.GraphUnavailableException;
 import com.iboot.ai.application.service.mcp.McpConflictException;
 import com.iboot.ai.application.service.mcp.McpNotFoundException;
 import com.iboot.ai.application.service.skill.SkillException;
+import com.iboot.ai.application.service.wiki.WikiException;
 import com.iboot.ai.infrastructure.parsing.DocumentParseException;
 import com.iboot.ai.infrastructure.security.PermissionScopeUnavailableException;
 import org.springframework.http.HttpStatus;
@@ -177,6 +178,18 @@ public class AiExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleSkill(SkillException exception) {
         return ResponseEntity.status(exception.getStatus())
                 .body(Map.of("code", exception.getCode(), "message", exception.getMessage()));
+    }
+
+    /**
+     * Wiki 管理与审阅异常。
+     *
+     * @param exception Wiki 异常
+     * @return 异常自带的状态码与稳定错误码
+     */
+    @ExceptionHandler(WikiException.class)
+    public ResponseEntity<Map<String, Object>> handleWiki(WikiException exception) {
+        return ResponseEntity.status(exception.status())
+                .body(Map.of("code", exception.code(), "message", exception.getMessage()));
     }
 
     /**

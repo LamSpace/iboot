@@ -954,6 +954,7 @@ blocked by quota.
 | Smart chat | Multi-turn context, SSE streaming output, deep thinking disabled by default |
 | Session management | Session list, history messages, per-user isolation |
 | Knowledge-base RAG | PDF/DOCX/TXT/MD upload, parsing, chunking, Embedding, BM25 + kNN + application-layer RRF, citation tracing |
+| LLM Wiki knowledge compilation | Document-level asynchronous compilation, reviewable/rollback pages, bidirectional links and claim provenance, source-document permission intersection and extra recall source |
 | RAG permission consistency | RBAC + five-level data scope before retrieval; low-privilege users must not recall unauthorized content |
 | Document parsing | Text PDF/DOCX; scanned OCR (`qwen3.5-ocr`) is pluggable and disabled by default |
 | Agent orchestration | Governed tool allow-list, two-phase write confirmation, run audit and deterministic replay |
@@ -971,6 +972,7 @@ blocked by quota.
 - **Streaming**: POST + SSE; normal chat is `meta → token → done`, RAG is `meta → citations → token → done`, and `error` is sent on failure;
 - **Memory**: Spring AI `MessageWindowChatMemory` + a custom Redis repository; retrieval context is not written to memory;
 - **Knowledge-base storage**: `ai_*` tables in the shared MySQL `iboot` database, ES index `iboot-kb-chunk-v1`, Silo bucket `iboot-ai`;
+- **LLM Wiki**: MySQL stores `ai_wiki_page*`, `ai_wiki_link` and `ai_wiki_compile_job`; ES uses the independent index `iboot-wiki-page-v1`; page visibility is the intersection of all source documents' permissions, only published pages participate in Q&A, and document changes trigger incremental recompilation of source pages;
 - **Retrieval**: BM25 + kNN are queried separately with the same permission filter, fused in the application layer by `1/(60+rank)` (the ES basic license has no native RRF);
 - **Skill library**: built-in skills ship on the classpath and user skills live in `ai_skill`; at run time only
   the skill body is appended to the system prompt, without registering tools or executing code, and the tool

@@ -51,6 +51,10 @@ class RagEvaluationCorpusTest {
 
     private static final int EXPECTED_SYNTHESIS_COUNT = 12;
 
+    private static final int EXPECTED_HARD_SYNTHESIS_COUNT = 6;
+
+    private static final int EXPECTED_HARD_SOURCE_DOCUMENTS = 8;
+
     private static final int EXPECTED_SINGLE_FACT_COUNT = 12;
 
     private static final int EXPECTED_PERMISSION_CASE_COUNT = 4;
@@ -69,6 +73,7 @@ class RagEvaluationCorpusTest {
         Map<Integer, JsonNode> documents = validateDocuments(corpus.path("documents"));
         Set<String> questionIds = new HashSet<>();
         validateSynthesisQuestions(corpus.path("synthesisQuestions"), documents, questionIds);
+        validateHardSynthesisQuestions(corpus.path("hardSynthesisQuestions"), documents, questionIds);
         validateSingleFactQuestions(corpus.path("singleFactQuestions"), documents, questionIds);
         validatePermissionCases(corpus.path("permissionCases"), documents);
 
@@ -135,6 +140,40 @@ class RagEvaluationCorpusTest {
             }
             validateExpectedFacts(question.path("expectedFacts"), id);
         }
+    }
+
+    private void validateHardSynthesisQuestions(JsonNode questionsNode, Map<Integer, JsonNode> documents,
+                                                Set<String> questionIds) {
+        assertThat(questionsNode.isArray()).as("语料必须包含 hardSynthesisQuestions 数组").isTrue();
+        List<JsonNode> questions = new ArrayList<>();
+        questionsNode.forEach(questions::add);
+        assertThat(questions).hasSize(EXPECTED_HARD_SYNTHESIS_COUNT);
+
+        for (JsonNode question : questions) {
+            String id = requireUniqueId(question, questionIds);
+            assertThat(question.path("question").asString()).as("硬综合题 %s 题干", id).isNotBlank();
+            List<Integer> expectedDocs = readIdList(question.path("expectedDocumentIds"));
+            assertThat(expectedDocs).as("硬综合题 %s 至少依赖 8 篇文档", id)
+                    .hasSizeGreaterThanOrEqualTo(EXPECTED_HARD_SOURCE_DOCUMENTS)
+                    .doesNotHaveDuplicates();
+            Set<String> departments = new HashSet<>();
+            Set<String> topics = new HashSet<>();
+            for (Integer documentId : expectedDocs) {
+                JsonNode document = documents.get(documentId);
+                assertThat(document).as("硬综合题 %s 引用不存在的文档 %s", id, documentId).isNotNull();
+                departments.add(document.path("department").asString());
+                topics.add(document.path("topic").asString());
+            }
+            assertThat(topics).as("硬综合题 %s 应跨至少两个主题", id).hasSizeGreaterThanOrEqualTo(2);
+            assertThat(departments).as("硬综合题 %s 应覆盖至少四个部门", id).hasSizeGreaterThanOrEqualTo(4);
+            validateExpectedFacts(question.path("expectedFacts"), id);
+        }
+    }
+
+    private List<Integer> readIdList(JsonNode node) {
+        List<Integer> ids = new ArrayList<>();
+        node.forEach(element -> ids.add(element.asInt()));
+        return ids;
     }
 
     private void validateSingleFactQuestions(JsonNode questionsNode, Map<Integer, JsonNode> documents,

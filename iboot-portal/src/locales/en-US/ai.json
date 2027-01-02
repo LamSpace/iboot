@@ -34,7 +34,7 @@
     "fileName": "File name",
     "status": "Status",
     "chunks": "Chunks",
-    "error": "Failure reason",
+    "error": "Operation failed, please try again",
     "retry": "Retry",
     "reindex": "Reindex",
     "cancel": "Cancel",
@@ -46,7 +46,6 @@
     "deleteDocumentConfirm": "Delete document \"{name}\"?",
     "confirm": "Confirm",
     "nameRequired": "Knowledge base name is required",
-    "error": "Operation failed, please try again",
     "sharedDepts": "Shared departments",
     "sharedDeptsHint": "Enter department IDs separated by commas",
     "visibilityValues": {
@@ -217,5 +216,58 @@
     "urlRequired": "Enter the MCP server URL",
     "urlInvalid": "The URL must start with http:// or https://",
     "transportRequired": "Select a transport"
+  },
+  "wiki": {
+    "title": "Knowledge Compilation",
+    "knowledgeBase": "Knowledge base",
+    "knowledgeBaseId": "Knowledge base ID",
+    "documentId": "Document ID",
+    "status": "Status",
+    "jobStatus": "Job status",
+    "refresh": "Refresh",
+    "recompile": "Recompile",
+    "tabs": {
+      "pages": "Wiki pages",
+      "jobs": "Compile jobs"
+    },
+    "pageTitle": "Title",
+    "slug": "Slug",
+    "latestRevision": "Latest revision",
+    "publishedRevision": "Published revision",
+    "actions": "Actions",
+    "detail": "Detail",
+    "publish": "Publish",
+    "rollback": "Rollback",
+    "claims": "Claims and sources",
+    "claimText": "Claim",
+    "sources": "Sources",
+    "chunk": "Chunk",
+    "page": "Page {page}",
+    "links": "Bidirectional links",
+    "noLinks": "No resolved links",
+    "revisions": "Revisions",
+    "revisionNo": "Revision",
+    "model": "Compile model",
+    "createTime": "Created at",
+    "tokens": "Prompt/Completion tokens",
+    "attempts": "Attempts",
+    "errorCode": "Error code",
+    "triggerType": "Trigger",
+    "statusValues": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published",
+      "STALE": "Stale"
+    },
+    "jobStatusValues": {
+      "PENDING": "Pending",
+      "RUNNING": "Running",
+      "COMPLETED": "Completed",
+      "FAILED": "Failed"
+    },
+    "published": "Published",
+    "rolledBack": "Rolled back and published",
+    "documentRequired": "Enter a document ID",
+    "recompiled": "Recompile job submitted",
+    "error": "Operation failed, please retry later"
   }
 }

@@ -16,10 +16,15 @@
 
 package com.iboot.ai.application.service;
 
+import com.iboot.ai.application.service.wiki.CombinedRetrieval;
+import com.iboot.ai.application.service.wiki.WikiRetrievalOrchestrator;
+import com.iboot.ai.application.service.wiki.WikiRetrievedPage;
 import com.iboot.ai.infrastructure.metrics.AiMetrics;
 import com.iboot.ai.infrastructure.security.PermissionScope;
 import com.iboot.ai.interfaces.dto.UsageDto;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,6 +34,8 @@ import reactor.core.publisher.Flux;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.List;
 
 /**
@@ -61,8 +68,10 @@ public class RagChatService {
 
     private final String model;
 
+    private final WikiRetrievalOrchestrator wikiOrchestrator;
+
     /**
-     * 创建 RAG 问答服务。
+     * 创建 RAG 问答服务（不启用 Wiki 增强，供单元测试与默认路径使用）。
      *
      * @param retrievalService    检索服务
      * @param promptBuilder       提示词构造器
@@ -74,12 +83,40 @@ public class RagChatService {
     public RagChatService(KnowledgeRetrievalService retrievalService, RagPromptBuilder promptBuilder,
                           ChatApplicationService chatApplicationService, ChatClient chatClient, AiMetrics metrics,
                           @Value("${spring.ai.openai.chat.options.model}") String model) {
+        this(retrievalService, promptBuilder, chatApplicationService, chatClient, metrics, model,
+                (WikiRetrievalOrchestrator) null);
+    }
+
+    /**
+     * 创建带 Wiki 增强编排器的 RAG 问答服务。
+     *
+     * @param retrievalService      分块检索服务
+     * @param promptBuilder         提示词构造器
+     * @param chatApplicationService 会话与配额服务
+     * @param chatClient            对话客户端
+     * @param metrics               指标
+     * @param model                 模型标识
+     * @param wikiProvider          Wiki 检索编排器提供者
+     */
+    @Autowired
+    public RagChatService(KnowledgeRetrievalService retrievalService, RagPromptBuilder promptBuilder,
+                          ChatApplicationService chatApplicationService, ChatClient chatClient, AiMetrics metrics,
+                          @Value("${spring.ai.openai.chat.options.model}") String model,
+                          ObjectProvider<WikiRetrievalOrchestrator> wikiProvider) {
+        this(retrievalService, promptBuilder, chatApplicationService, chatClient, metrics, model,
+                wikiProvider.getIfAvailable());
+    }
+
+    private RagChatService(KnowledgeRetrievalService retrievalService, RagPromptBuilder promptBuilder,
+                           ChatApplicationService chatApplicationService, ChatClient chatClient, AiMetrics metrics,
+                           String model, WikiRetrievalOrchestrator wikiOrchestrator) {
         this.retrievalService = retrievalService;
         this.promptBuilder = promptBuilder;
         this.chatApplicationService = chatApplicationService;
         this.chatClient = chatClient;
         this.metrics = metrics;
         this.model = model;
+        this.wikiOrchestrator = wikiOrchestrator;
     }
 
     /**
@@ -96,13 +133,33 @@ public class RagChatService {
                                   PermissionScope scope) {
         ChatApplicationService.PreparedChat prepared = chatApplicationService.prepare(userId, conversationId,
                 question);
-        RetrievalResult retrieval = retrievalService.search(question, knowledgeBaseId, scope);
-        if (retrieval.chunks().isEmpty()) {
-            metrics.ragEmptyResults();
+        String systemPrompt;
+        List<RagCitation> citations;
+        boolean degraded;
+        boolean noHit;
+        if (wikiOrchestrator == null) {
+            RetrievalResult retrieval = retrievalService.search(question, knowledgeBaseId, scope);
+            if (retrieval.chunks().isEmpty()) {
+                metrics.ragEmptyResults();
+            }
+            systemPrompt = promptBuilder.build(retrieval.chunks());
+            citations = citations(retrieval.chunks());
+            degraded = retrieval.degraded();
+            noHit = retrieval.chunks().isEmpty();
+        } else {
+            CombinedRetrieval combined = wikiOrchestrator.search(question, knowledgeBaseId, scope);
+            List<RetrievedChunk> chunks = combined.chunks().chunks();
+            List<WikiRetrievedPage> pages = combined.wikiPages();
+            if (chunks.isEmpty() && pages.isEmpty()) {
+                metrics.ragEmptyResults();
+            }
+            systemPrompt = promptBuilder.buildUnified(chunks, pages);
+            citations = citations(chunks, pages);
+            degraded = combined.degraded();
+            noHit = chunks.isEmpty() && pages.isEmpty();
         }
-        return new RagPreparation(prepared.userId(), prepared.conversationId(), question,
-                promptBuilder.build(retrieval.chunks()), citations(retrieval.chunks()), retrieval.degraded(),
-                retrieval.chunks().isEmpty());
+        return new RagPreparation(prepared.userId(), prepared.conversationId(), question, systemPrompt, citations,
+                degraded, noHit);
     }
 
     /**
@@ -171,11 +228,33 @@ public class RagChatService {
     }
 
     private List<RagCitation> citations(List<RetrievedChunk> chunks) {
+        return citations(chunks, List.of());
+    }
+
+    private List<RagCitation> citations(List<RetrievedChunk> chunks, List<WikiRetrievedPage> wikiPages) {
         List<RagCitation> citations = new ArrayList<>();
-        for (int i = 0; i < chunks.size(); i++) {
-            RetrievedChunk chunk = chunks.get(i);
-            citations.add(new RagCitation(i + 1, chunk.kbId(), chunk.docId(), chunk.docTitle(), chunk.pageNo(),
-                    chunk.chunkIndex(), snippet(chunk.content())));
+        int index = 0;
+        for (RetrievedChunk chunk : chunks) {
+            index++;
+            citations.add(new RagCitation(index, chunk.kbId(), chunk.docId(), chunk.docTitle(), chunk.pageNo(),
+                    chunk.chunkIndex(), snippet(chunk.content()), "chunk", null,
+                    List.of(new RagCitationSource(chunk.docId(), null, chunk.chunkIndex(), chunk.pageNo()))));
+        }
+        for (WikiRetrievedPage wikiPage : wikiPages) {
+            index++;
+            Set<String> seen = new LinkedHashSet<>();
+            List<RagCitationSource> sources = new ArrayList<>();
+            for (var claim : wikiPage.claims()) {
+                for (var source : claim.sources()) {
+                    String key = source.docId() + ":" + source.chunkIndex();
+                    if (seen.add(key)) {
+                        sources.add(new RagCitationSource(source.docId(), source.chunkId(), source.chunkIndex(),
+                                source.pageNo()));
+                    }
+                }
+            }
+            citations.add(new RagCitation(index, wikiPage.page().kbId(), null, wikiPage.page().title(), null, null,
+                    snippet(wikiPage.revision().body()), "wiki", wikiPage.page().id(), sources));
         }
         return citations;
     }

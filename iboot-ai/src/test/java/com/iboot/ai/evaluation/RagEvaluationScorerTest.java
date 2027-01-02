@@ -16,12 +16,16 @@
 
 package com.iboot.ai.evaluation;
 
+import com.iboot.ai.domain.wiki.WikiClaim;
+import com.iboot.ai.domain.wiki.WikiClaimSource;
 import com.iboot.ai.evaluation.RagEvaluationScorer.CitationScore;
 import com.iboot.ai.evaluation.RagEvaluationScorer.ExpectedFact;
 import com.iboot.ai.evaluation.RagEvaluationScorer.FactMatch;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -170,5 +174,56 @@ class RagEvaluationScorerTest {
         assertThat(RagEvaluationScorer.mean(List.of())).isEqualTo(0.0);
         assertThat(RagEvaluationScorer.mean(null)).isEqualTo(0.0);
         assertThat(RagEvaluationScorer.mean(java.util.Arrays.asList(1.0, null))).isEqualTo(0.5);
+    }
+
+    /**
+     * 多来源引用（Wiki 页面）按来源集合计算精度与来源覆盖率。
+     */
+    @Test
+    void scoreCitationsWithSourcesHandlesWikiPageSourceSets() {
+        CitationScore full = RagEvaluationScorer.scoreCitationsWithSources(
+                List.of(1, 2),
+                List.of(Set.of(101L, 102L), Set.of(103L)),
+                List.of(101L, 102L, 103L));
+        assertThat(full.referenceCount()).isEqualTo(2);
+        assertThat(full.correctReferenceCount()).isEqualTo(2);
+        assertThat(full.invalidReferences()).isEmpty();
+        assertThat(full.citationCorrectRate()).isEqualTo(1.0);
+        assertThat(full.citationSourceCoverage()).isEqualTo(1.0);
+        assertThat(full.coveredExpectedDocumentCount()).isEqualTo(3);
+
+        CitationScore partial = RagEvaluationScorer.scoreCitationsWithSources(
+                List.of(1, 2, 9),
+                List.of(Set.of(101L), Set.of(999L), Set.of(102L)),
+                List.of(101L, 102L));
+        assertThat(partial.referenceCount()).isEqualTo(3);
+        assertThat(partial.correctReferenceCount()).isEqualTo(1);
+        assertThat(partial.invalidReferences()).containsExactly(9);
+        assertThat(partial.citationCorrectRate()).isCloseTo(1.0 / 3.0,
+                org.assertj.core.data.Offset.offset(1e-9));
+        assertThat(partial.citationSourceCoverage()).isEqualTo(0.5);
+
+        CitationScore emptySources = RagEvaluationScorer.scoreCitationsWithSources(
+                List.of(1), java.util.Arrays.asList((Set<Long>) null), List.of(101L));
+        assertThat(emptySources.invalidReferences()).containsExactly(1);
+        assertThat(emptySources.citationCorrectRate()).isEqualTo(0.0);
+    }
+
+    /**
+     * 断链主张统计覆盖空来源、未知文档与未知分块。
+     */
+    @Test
+    void countBrokenClaimsDetectsMissingOrInvalidSources() {
+        Map<Long, Set<Integer>> chunks = Map.of(10L, Set.of(0, 1), 11L, Set.of(0));
+        List<WikiClaim> claims = List.of(
+                new WikiClaim("ok", "有效主张",
+                        List.of(new WikiClaimSource(10L, 1L, 0, 1, "正文"))),
+                new WikiClaim("empty", "无来源", List.of()),
+                new WikiClaim("unknown-doc", "未知文档",
+                        List.of(new WikiClaimSource(99L, 1L, 0, 1, "正文"))),
+                new WikiClaim("unknown-chunk", "未知分块",
+                        List.of(new WikiClaimSource(11L, 2L, 2, 1, "正文"))));
+        assertThat(RagEvaluationScorer.countBrokenClaims(claims, chunks)).isEqualTo(3);
+        assertThat(RagEvaluationScorer.countBrokenClaims(List.of(), chunks)).isZero();
     }
 }

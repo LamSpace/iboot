@@ -23,6 +23,8 @@ import com.iboot.ai.domain.knowledge.KnowledgeStorage;
 import com.iboot.ai.domain.knowledge.OcrParser;
 import com.iboot.ai.domain.knowledge.ParsedBlock;
 import com.iboot.ai.domain.knowledge.ParsedDocument;
+import com.iboot.ai.application.service.wiki.WikiCompilationService;
+import com.iboot.ai.domain.wiki.WikiCompileTrigger;
 import com.iboot.ai.infrastructure.config.RagProperties;
 import com.iboot.ai.infrastructure.metrics.AiMetrics;
 import com.iboot.ai.infrastructure.ocr.OcrException;
@@ -35,6 +37,8 @@ import com.iboot.ai.infrastructure.search.IndexException;
 import com.iboot.ai.infrastructure.search.KnowledgeChunkIndexer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -49,6 +53,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 知识库文档入库应用服务。
@@ -91,6 +96,10 @@ public class KnowledgeIngestionService {
 
     private final AiMetrics metrics;
 
+    private final WikiCompilationService wikiCompilationService;
+
+    private final Set<Long> reindexRequested = ConcurrentHashMap.newKeySet();
+
     /**
      * 创建入库服务。
      *
@@ -111,6 +120,43 @@ public class KnowledgeIngestionService {
                                      ChunkEmbedder chunkEmbedder, KnowledgeChunkIndexer indexer,
                                      PdfPageRenderer pageRenderer, OcrParser ocrParser,
                                      OcrQuotaService ocrQuota, RagProperties properties, AiMetrics metrics) {
+        this(repository, storage, parserRegistry, chunkSplitter, chunkEmbedder, indexer, pageRenderer, ocrParser,
+                ocrQuota, properties, metrics, (WikiCompilationService) null);
+    }
+
+    /**
+     * 创建带 Wiki 钩子的知识库入库服务。
+     *
+     * @param repository          元数据仓储
+     * @param storage             对象存储
+     * @param parserRegistry      解析器注册表
+     * @param chunkSplitter       分块器
+     * @param chunkEmbedder       向量化服务
+     * @param indexer             分块索引器
+     * @param pageRenderer        PDF 页面渲染器
+     * @param ocrParser           OCR 解析器
+     * @param ocrQuota            OCR 配额
+     * @param properties          知识库配置
+     * @param metrics             指标
+     * @param wikiProvider        Wiki 编译服务提供者
+     */
+    @Autowired
+    public KnowledgeIngestionService(KnowledgeRepository repository, KnowledgeStorage storage,
+                                     DocumentParserRegistry parserRegistry, ChunkSplitter chunkSplitter,
+                                     ChunkEmbedder chunkEmbedder, KnowledgeChunkIndexer indexer,
+                                     PdfPageRenderer pageRenderer, OcrParser ocrParser,
+                                     OcrQuotaService ocrQuota, RagProperties properties, AiMetrics metrics,
+                                     ObjectProvider<WikiCompilationService> wikiProvider) {
+        this(repository, storage, parserRegistry, chunkSplitter, chunkEmbedder, indexer, pageRenderer, ocrParser,
+                ocrQuota, properties, metrics, wikiProvider.getIfAvailable());
+    }
+
+    KnowledgeIngestionService(KnowledgeRepository repository, KnowledgeStorage storage,
+                                      DocumentParserRegistry parserRegistry, ChunkSplitter chunkSplitter,
+                                      ChunkEmbedder chunkEmbedder, KnowledgeChunkIndexer indexer,
+                                      PdfPageRenderer pageRenderer, OcrParser ocrParser,
+                                      OcrQuotaService ocrQuota, RagProperties properties, AiMetrics metrics,
+                                      WikiCompilationService wikiCompilationService) {
         this.repository = repository;
         this.storage = storage;
         this.parserRegistry = parserRegistry;
@@ -122,6 +168,7 @@ public class KnowledgeIngestionService {
         this.ocrQuota = ocrQuota;
         this.properties = properties;
         this.metrics = metrics;
+        this.wikiCompilationService = wikiCompilationService;
     }
 
     /**
@@ -177,6 +224,12 @@ public class KnowledgeIngestionService {
         }
         try {
             doProcess(document);
+            if (wikiCompilationService != null) {
+                boolean reindex = reindexRequested.remove(document.id());
+                WikiCompileTrigger trigger = reindex ? WikiCompileTrigger.REINDEX : WikiCompileTrigger.DOCUMENT_READY;
+                KnowledgeDocument ready = repository.findDocument(document.id()).orElse(document);
+                wikiCompilationService.onDocumentReady(ready, trigger);
+            }
         } catch (RuntimeException e) {
             handleFailure(document, e);
         }
@@ -189,6 +242,10 @@ public class KnowledgeIngestionService {
      */
     public void retry(long docId) {
         repository.resetForRetry(docId);
+        if (wikiCompilationService != null) {
+            reindexRequested.add(docId);
+            wikiCompilationService.onDocumentReindexRequested(docId);
+        }
     }
 
     /**
@@ -201,6 +258,9 @@ public class KnowledgeIngestionService {
             deleteIndexQuietly(document);
             deleteObjectQuietly(document.storageKey());
             repository.softDeleteDocument(docId);
+            if (wikiCompilationService != null) {
+                wikiCompilationService.onDocumentDeleted(docId);
+            }
         });
     }
 
@@ -219,6 +279,9 @@ public class KnowledgeIngestionService {
             log.warn("删除知识库索引失败，kbId: {}, 原因: {}", kbId, e.getMessage());
         }
         repository.softDeleteKnowledgeBase(kbId);
+        if (wikiCompilationService != null) {
+            wikiCompilationService.onKnowledgeBaseDeleted(kbId);
+        }
     }
 
     private void doProcess(KnowledgeDocument document) {

@@ -60,12 +60,12 @@ class SchemaMigratorTest {
         MysqlDataSource dataSource = dataSource();
 
         MigrateResult first = migrateWithRetry(dataSource);
-        assertThat(first.migrationsExecuted).isEqualTo(26);
-        assertThat(countTables(dataSource)).isEqualTo(90);
+        assertThat(first.migrationsExecuted).isEqualTo(27);
+        assertThat(countTables(dataSource)).isEqualTo(95);
 
         MigrateResult second = migrateWithRetry(dataSource);
         assertThat(second.migrationsExecuted).isZero();
-        assertThat(countTables(dataSource)).isEqualTo(90);
+        assertThat(countTables(dataSource)).isEqualTo(95);
 
         assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.tables "
                 + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_user_pat'")).isEqualTo(1);
@@ -94,6 +94,18 @@ class SchemaMigratorTest {
                 + "WHERE table_schema = 'iboot_test' AND table_name = 'sys_operate_log_0' "
                 + "AND index_name IN ('idx_operator_name', 'idx_operate_time', "
                 + "'idx_operate_dept_id', 'idx_deleted')")).isEqualTo(4);
+
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM information_schema.tables "
+                + "WHERE table_schema = 'iboot_test' AND table_name IN "
+                + "('ai_wiki_page','ai_wiki_page_revision','ai_wiki_page_source','ai_wiki_link',"
+                + "'ai_wiki_compile_job')")).isEqualTo(5);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_menu "
+                + "WHERE id = 9820 AND parent_id = 9800 AND path = '/ai/wiki' "
+                + "AND permission = 'ai:wiki:query'")).isEqualTo(1);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_menu "
+                + "WHERE parent_id = 9820 AND permission IN ('ai:wiki:query','ai:wiki:manage')")).isEqualTo(3);
+        assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_role_menu "
+                + "WHERE role_id = 1 AND menu_id IN (9820, 9821, 9822, 9823)")).isEqualTo(4);
 
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_user")).isEqualTo(1);
         assertThat(count(dataSource, "SELECT COUNT(*) FROM sys_menu")).isGreaterThan(100);

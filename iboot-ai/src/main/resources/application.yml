@@ -298,3 +298,17 @@ iboot:
         client-cert-enabled: ${IBOOT_AI_SILO_CLIENT_CERT_ENABLED:false}
         client-cert-keystore: ${IBOOT_AI_SILO_CLIENT_CERT_KEYSTORE:/certs/client.p12}
         client-cert-keystore-password: ${IBOOT_AI_SILO_CLIENT_CERT_KEYSTORE_PASSWORD:changeit}
+    wiki:
+      enabled: ${IBOOT_AI_WIKI_ENABLED:false}
+      index-name: ${IBOOT_AI_WIKI_INDEX:iboot-wiki-page-v1}
+      top-k: ${IBOOT_AI_WIKI_TOP_K:3}
+      candidate-k: ${IBOOT_AI_WIKI_CANDIDATE_K:20}
+      rank-constant: ${IBOOT_AI_WIKI_RANK_CONSTANT:60}
+      poll-interval-ms: ${IBOOT_AI_WIKI_POLL_INTERVAL_MS:5000}
+      stale-minutes: ${IBOOT_AI_WIKI_STALE_MINUTES:15}
+      max-attempts: ${IBOOT_AI_WIKI_MAX_ATTEMPTS:3}
+      max-input-chars: ${IBOOT_AI_WIKI_MAX_INPUT_CHARS:12000}
+      max-pages-per-document: ${IBOOT_AI_WIKI_MAX_PAGES_PER_DOCUMENT:12}
+      max-claims-per-page: ${IBOOT_AI_WIKI_MAX_CLAIMS_PER_PAGE:30}
+      max-links-per-page: ${IBOOT_AI_WIKI_MAX_LINKS_PER_PAGE:20}
+      max-claim-chars: ${IBOOT_AI_WIKI_MAX_CLAIM_CHARS:600}

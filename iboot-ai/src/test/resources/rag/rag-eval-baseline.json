@@ -1,20 +1,36 @@
 {
   "version": "1",
-  "corpusVersion": "1",
+  "corpusVersion": "2",
   "chatModel": "qwen3.8-flash",
   "embeddingModel": "text-embedding-v4",
-  "minSingleFactRecallAt5": 0.80,
-  "minSingleFactKeyPointCoverage": 0.90,
-  "minSingleFactCitationCorrectRate": 0.90,
+  "minSingleFactRecallAt5": 0.8,
+  "minSingleFactKeyPointCoverage": 0.9,
+  "minSingleFactCitationCorrectRate": 0.9,
+  "wikiGate": {
+    "minHardSynthesisKeyPointCoverage": 0.8,
+    "minHardSynthesisCitationCorrectRate": 0.8,
+    "minHardSynthesisCitationSourceCoverage": 0.8,
+    "minHardSynthesisImprovement": 0.1,
+    "minExistingSynthesisKeyPointCoverage": 0.95,
+    "minExistingSynthesisCitationCorrectRate": 0.95,
+    "maxPermissionLeakCount": 0,
+    "maxBrokenClaimCount": 0
+  },
   "pureRagReference": {
-    "recordedAt": "2027-01-02T10:50:44Z",
+    "recordedAt": "2027-01-02T12:22:12Z",
     "chatModel": "qwen3.8-flash",
     "embeddingModel": "text-embedding-v4",
-    "corpusVersion": "1",
+    "corpusVersion": "2",
     "synthesis": {
       "keyPointCoverage": 1.0,
       "citationCorrectRate": 1.0,
       "citationSourceCoverage": 1.0,
+      "invalidCitationCount": 0
+    },
+    "hardSynthesis": {
+      "keyPointCoverage": 0.6875,
+      "citationCorrectRate": 1.0,
+      "citationSourceCoverage": 0.6041666666666666,
       "invalidCitationCount": 0
     },
     "singleFact": {
@@ -25,16 +41,64 @@
       "invalidCitationCount": 0
     },
     "tokenUsage": {
-      "promptTokens": 10632,
-      "completionTokens": 2163,
-      "totalTokens": 12795,
-      "calls": 24,
-      "averageTotalTokens": 533.125
+      "promptTokens": 13367,
+      "completionTokens": 3495,
+      "totalTokens": 16862,
+      "calls": 30,
+      "averageTotalTokens": 562.0666666666667
     },
     "latencyMs": {
-      "retrievalP95": 411,
-      "answerP95": 2177
+      "retrievalP95": 397,
+      "answerP95": 2707
     },
     "permissionLeakCount": 0
+  },
+  "wikiReference": {
+    "recordedAt": "2027-01-02T12:57:43Z",
+    "chatModel": "qwen3.8-flash",
+    "compileModel": "qwen3.8-flash",
+    "embeddingModel": "text-embedding-v4",
+    "corpusVersion": "2",
+    "promptVersion": "wiki-v1",
+    "wikiPageCount": 6,
+    "multiSourcePageCount": 6,
+    "synthesis": {
+      "keyPointCoverage": 1.0,
+      "citationCorrectRate": 1.0,
+      "citationSourceCoverage": 1.0,
+      "invalidCitationCount": 0
+    },
+    "hardSynthesis": {
+      "keyPointCoverage": 1.0,
+      "citationCorrectRate": 1.0,
+      "citationSourceCoverage": 0.9166666666666666,
+      "invalidCitationCount": 0
+    },
+    "singleFact": {
+      "recallAt5": 1.0,
+      "keyPointCoverage": 1.0,
+      "citationCorrectRate": 1.0,
+      "citationSourceCoverage": 1.0,
+      "invalidCitationCount": 0
+    },
+    "compileTokenUsage": {
+      "promptTokens": 11142,
+      "completionTokens": 2955,
+      "totalTokens": 14097,
+      "calls": 24
+    },
+    "queryTokenUsage": {
+      "promptTokens": 47212,
+      "completionTokens": 3733,
+      "totalTokens": 50945,
+      "calls": 30
+    },
+    "latencyMs": {
+      "retrievalP95": 499,
+      "answerP95": 2581,
+      "compileP95": 2046
+    },
+    "permissionLeakCount": 0,
+    "brokenClaimCount": 0
   }
 }

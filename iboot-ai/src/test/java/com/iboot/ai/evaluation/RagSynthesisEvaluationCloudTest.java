@@ -274,6 +274,14 @@ class RagSynthesisEvaluationCloudTest {
                     retrievalService, promptBuilder, dbToCorpus, restClient, baseUrl, chatApiKey, chatModel));
         }
 
+        List<QuestionOutcome> hardSynthesisOutcomes = new ArrayList<>();
+        for (JsonNode question : corpus.path("hardSynthesisQuestions")) {
+            List<Integer> expectedDocumentIds = readIdList(question.path("expectedDocumentIds"));
+            hardSynthesisOutcomes.add(evaluateQuestion(question, "hardSynthesis", expectedDocumentIds, kbId,
+                    adminScope, retrievalService, promptBuilder, dbToCorpus, restClient, baseUrl, chatApiKey,
+                    chatModel));
+        }
+
         List<QuestionOutcome> singleFactOutcomes = new ArrayList<>();
         for (JsonNode question : corpus.path("singleFactQuestions")) {
             List<Integer> expectedDocumentIds = List.of(question.path("expectedDocumentId").asInt());
@@ -289,6 +297,7 @@ class RagSynthesisEvaluationCloudTest {
 
         List<QuestionOutcome> allOutcomes = new ArrayList<>();
         allOutcomes.addAll(synthesisOutcomes);
+        allOutcomes.addAll(hardSynthesisOutcomes);
         allOutcomes.addAll(singleFactOutcomes);
 
         double synthesisKeyPointCoverage = mean(synthesisOutcomes.stream()
@@ -300,6 +309,15 @@ class RagSynthesisEvaluationCloudTest {
         int synthesisInvalidCitations = synthesisOutcomes.stream()
                 .mapToInt(outcome -> outcome.invalidReferences().size()).sum();
         int synthesisNoHitCount = (int) synthesisOutcomes.stream().filter(QuestionOutcome::noHit).count();
+        double hardSynthesisKeyPointCoverage = mean(hardSynthesisOutcomes.stream()
+                .map(QuestionOutcome::keyPointCoverage).toList());
+        double hardSynthesisCitationCorrectRate = mean(hardSynthesisOutcomes.stream()
+                .map(QuestionOutcome::citationCorrectRate).toList());
+        double hardSynthesisCitationSourceCoverage = mean(hardSynthesisOutcomes.stream()
+                .map(QuestionOutcome::citationSourceCoverage).toList());
+        int hardSynthesisInvalidCitations = hardSynthesisOutcomes.stream()
+                .mapToInt(outcome -> outcome.invalidReferences().size()).sum();
+        int hardSynthesisNoHitCount = (int) hardSynthesisOutcomes.stream().filter(QuestionOutcome::noHit).count();
         double singleFactRecallAt5 = singleFactOutcomes.isEmpty() ? 0.0
                 : singleFactOutcomes.stream().filter(outcome -> Boolean.TRUE.equals(outcome.recallAt5())).count()
                 / (double) singleFactOutcomes.size();
@@ -355,6 +373,14 @@ class RagSynthesisEvaluationCloudTest {
         synthesisMetrics.put("questionCount", synthesisOutcomes.size());
         synthesisMetrics.put("noHitCount", synthesisNoHitCount);
 
+        Map<String, Object> hardSynthesisMetrics = new LinkedHashMap<>();
+        hardSynthesisMetrics.put("keyPointCoverage", hardSynthesisKeyPointCoverage);
+        hardSynthesisMetrics.put("citationCorrectRate", hardSynthesisCitationCorrectRate);
+        hardSynthesisMetrics.put("citationSourceCoverage", hardSynthesisCitationSourceCoverage);
+        hardSynthesisMetrics.put("invalidCitationCount", hardSynthesisInvalidCitations);
+        hardSynthesisMetrics.put("questionCount", hardSynthesisOutcomes.size());
+        hardSynthesisMetrics.put("noHitCount", hardSynthesisNoHitCount);
+
         Map<String, Object> singleFactMetrics = new LinkedHashMap<>();
         singleFactMetrics.put("recallAt5", singleFactRecallAt5);
         singleFactMetrics.put("keyPointCoverage", singleFactKeyPointCoverage);
@@ -377,6 +403,7 @@ class RagSynthesisEvaluationCloudTest {
 
         Map<String, Object> metricsMap = new LinkedHashMap<>();
         metricsMap.put("synthesis", synthesisMetrics);
+        metricsMap.put("hardSynthesis", hardSynthesisMetrics);
         metricsMap.put("singleFact", singleFactMetrics);
         metricsMap.put("tokenUsage", tokenUsage);
         metricsMap.put("latencyMs", latency);
@@ -400,12 +427,17 @@ class RagSynthesisEvaluationCloudTest {
 
         System.out.printf(
                 "RAG eval: synthesis coverage=%.3f citationCorrect=%.3f sourceCoverage=%.3f; "
+                        + "hardSynthesis coverage=%.3f citationCorrect=%.3f sourceCoverage=%.3f; "
                         + "singleFact recall@5=%.3f coverage=%.3f citationCorrect=%.3f sourceCoverage=%.3f; "
                         + "leak=%d tokens=%d retrievalP95=%dms answerP95=%dms%n",
                 synthesisKeyPointCoverage, synthesisCitationCorrectRate, synthesisCitationSourceCoverage,
-                singleFactRecallAt5, singleFactKeyPointCoverage, singleFactCitationCorrectRate,
-                singleFactCitationSourceCoverage, permissionLeakCount, totalTokens, retrievalP95, answerP95);
+                hardSynthesisKeyPointCoverage, hardSynthesisCitationCorrectRate,
+                hardSynthesisCitationSourceCoverage, singleFactRecallAt5, singleFactKeyPointCoverage,
+                singleFactCitationCorrectRate, singleFactCitationSourceCoverage, permissionLeakCount, totalTokens,
+                retrievalP95, answerP95);
 
+        assertThat(hardSynthesisKeyPointCoverage).as("纯 RAG 硬综合题要点覆盖率应保留提升空间")
+                .isLessThan(0.90);
         assertThat(missingAllowedDocumentIds).as("权限隔离用例允许范围应能看到预期可见文档").isEmpty();
         assertThat(permissionLeakCount).as("权限隔离用例受限文档泄漏数").isZero();
         assertThat(singleFactRecallAt5).as("单事实 Recall@5").isGreaterThanOrEqualTo(minSingleFactRecallAt5);

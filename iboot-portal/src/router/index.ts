@@ -283,6 +283,12 @@ const routes: Array<RouteRecordRaw> = [
         component: () => import("../views/ai/McpServerView.vue"),
         meta: { requiresAuth: true },
       },
+      {
+        path: "wiki",
+        name: "AiWiki",
+        component: () => import("../views/ai/WikiView.vue"),
+        meta: { requiresAuth: true },
+      },
     ],
   },
 ];

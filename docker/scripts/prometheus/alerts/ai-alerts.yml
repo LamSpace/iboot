@@ -95,6 +95,29 @@ groups:
           summary: "OCR 配额拒绝"
           description: "过去 10 分钟出现 OCR 配额拒绝，检查用量与预算"
 
+      # ==================== LLM Wiki 知识编译 ====================
+      - alert: AiWikiCompileFailureRateHigh
+        expr: |
+          sum(rate(iboot_ai_wiki_compile_jobs_total{outcome="failed"}[15m]))
+          /
+          sum(rate(iboot_ai_wiki_compile_jobs_total[15m]))
+          * 100 > 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Wiki 编译失败率过高"
+          description: "15 分钟编译失败率超过 20%，当前值为 {{ $value | printf \"%.1f\" }}%"
+
+      - alert: AiWikiBrokenClaims
+        expr: sum(increase(iboot_ai_wiki_claims_broken_total[10m])) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "检测到无来源 Wiki 主张"
+          description: "过去 10 分钟出现 {{ $value }} 条无有效来源的 Wiki 主张，请立即检查页面与索引"
+
       # ==================== 智能体编排 ====================
       - alert: AiAgentBypassBlocked
         expr: sum(increase(iboot_ai_agent_approval_bypass_blocked_total[5m])) > 0

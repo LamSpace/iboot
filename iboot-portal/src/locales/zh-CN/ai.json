@@ -34,7 +34,7 @@
     "fileName": "文件名",
     "status": "状态",
     "chunks": "分块数",
-    "error": "失败原因",
+    "error": "操作失败，请稍后重试",
     "retry": "重试",
     "reindex": "重建索引",
     "cancel": "取消",
@@ -46,7 +46,6 @@
     "deleteDocumentConfirm": "确认删除文档「{name}」？",
     "confirm": "确认",
     "nameRequired": "知识库名称不能为空",
-    "error": "操作失败，请稍后重试",
     "sharedDepts": "共享部门",
     "sharedDeptsHint": "填写部门 ID，多个用逗号分隔",
     "visibilityValues": {
@@ -217,5 +216,58 @@
     "urlRequired": "请输入 MCP 服务地址",
     "urlInvalid": "地址必须以 http:// 或 https:// 开头",
     "transportRequired": "请选择传输方式"
+  },
+  "wiki": {
+    "title": "知识编译",
+    "knowledgeBase": "知识库",
+    "knowledgeBaseId": "知识库ID",
+    "documentId": "文档ID",
+    "status": "状态",
+    "jobStatus": "任务状态",
+    "refresh": "刷新",
+    "recompile": "重编译",
+    "tabs": {
+      "pages": "Wiki 页面",
+      "jobs": "编译任务"
+    },
+    "pageTitle": "标题",
+    "slug": "Slug",
+    "latestRevision": "最新版本",
+    "publishedRevision": "发布版本",
+    "actions": "操作",
+    "detail": "详情",
+    "publish": "发布",
+    "rollback": "回滚",
+    "claims": "主张与来源",
+    "claimText": "主张",
+    "sources": "来源",
+    "chunk": "分块",
+    "page": "第 {page} 页",
+    "links": "双向链接",
+    "noLinks": "暂无已解析链接",
+    "revisions": "历史版本",
+    "revisionNo": "版本号",
+    "model": "编译模型",
+    "createTime": "创建时间",
+    "tokens": "输入/输出 Token",
+    "attempts": "尝试次数",
+    "errorCode": "错误码",
+    "triggerType": "触发来源",
+    "statusValues": {
+      "DRAFT": "草稿",
+      "PUBLISHED": "已发布",
+      "STALE": "陈旧"
+    },
+    "jobStatusValues": {
+      "PENDING": "待处理",
+      "RUNNING": "处理中",
+      "COMPLETED": "已完成",
+      "FAILED": "失败"
+    },
+    "published": "已发布",
+    "rolledBack": "已回滚并发布",
+    "documentRequired": "请输入文档 ID",
+    "recompiled": "已提交重编译任务",
+    "error": "操作失败，请稍后重试"
   }
 }
