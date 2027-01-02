@@ -1,0 +1,40 @@
+{
+  "version": "1",
+  "corpusVersion": "1",
+  "chatModel": "qwen3.8-flash",
+  "embeddingModel": "text-embedding-v4",
+  "minSingleFactRecallAt5": 0.80,
+  "minSingleFactKeyPointCoverage": 0.90,
+  "minSingleFactCitationCorrectRate": 0.90,
+  "pureRagReference": {
+    "recordedAt": "2027-01-02T10:50:44Z",
+    "chatModel": "qwen3.8-flash",
+    "embeddingModel": "text-embedding-v4",
+    "corpusVersion": "1",
+    "synthesis": {
+      "keyPointCoverage": 1.0,
+      "citationCorrectRate": 1.0,
+      "citationSourceCoverage": 1.0,
+      "invalidCitationCount": 0
+    },
+    "singleFact": {
+      "recallAt5": 1.0,
+      "keyPointCoverage": 1.0,
+      "citationCorrectRate": 1.0,
+      "citationSourceCoverage": 1.0,
+      "invalidCitationCount": 0
+    },
+    "tokenUsage": {
+      "promptTokens": 10632,
+      "completionTokens": 2163,
+      "totalTokens": 12795,
+      "calls": 24,
+      "averageTotalTokens": 533.125
+    },
+    "latencyMs": {
+      "retrievalP95": 411,
+      "answerP95": 2177
+    },
+    "permissionLeakCount": 0
+  }
+}
