@@ -283,6 +283,10 @@
             "description": "浏览器",
             "type": "string"
           },
+          "clientType": {
+            "description": "客户端类型",
+            "type": "string"
+          },
           "deptId": {
             "description": "部门ID",
             "format": "int64",
