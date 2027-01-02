@@ -4,8 +4,8 @@
     {
       "source": "docs/zh/01-项目概述.md",
       "en": "docs/en/01-project-overview.md",
-      "sourceSha256": "3a29edb37d0a4e856b55558ae8e40d956401e4053e3b5dee7af3ae1a994f224b",
-      "enSha256": "eddeff9671f94ea703116514119532f6d648e5d92b4eb63f4bfcfc1bfc4ca239"
+      "sourceSha256": "ad662213fb4bd6a1f1d9fa19f2818f4bc1a0e47b9a5286977274cefe7c707cca",
+      "enSha256": "0e900ab44e9e35198af8172061097b4480e8c70a06a53029907671c15d67a176"
     },
     {
       "source": "docs/zh/05-快速开始.md",
@@ -16,8 +16,8 @@
     {
       "source": "docs/zh/README.md",
       "en": "docs/en/README.md",
-      "sourceSha256": "f70594f87f946ce28ab78e5ba8ea9b929b4248ad186bf34d8bf7ed8608f082d1",
-      "enSha256": "1b71112ec1abf35292bd6487361dbcddc57d52c694d9cde621467967c60f5a05"
+      "sourceSha256": "8a364e2a69c05f9b3bf2a7eb8728ca63589756efbe29494d7a00608396ad5788",
+      "enSha256": "dcd8dca385880a7ca3cf8d2082816f2b8d0bbfb57e71d644708febe7a15fbf25"
     },
     {
       "source": "docs/zh/02-技术栈.md",
@@ -34,8 +34,8 @@
     {
       "source": "docs/zh/04-功能模块.md",
       "en": "docs/en/04-feature-modules.md",
-      "sourceSha256": "c20d7e20500cfd8e0903bb4eff2b568d0e3ca3d4bc4b8ad607f9448e93e82e63",
-      "enSha256": "c4c38f9c6aa43e6d9cdcf7956d92783bd728a12f569d75050b632df36809992d"
+      "sourceSha256": "65e0a05c2343e31931b3eb700f711a6f776298e86740689aa07b614b0d6f3ca0",
+      "enSha256": "140cff358154972b133f0184137866a5743519d6f36df128bb6c0b38ce32f0e4"
     },
     {
       "source": "docs/zh/06-API 集成.md",
@@ -46,8 +46,8 @@
     {
       "source": "docs/zh/07-数据库设计.md",
       "en": "docs/en/07-database-design.md",
-      "sourceSha256": "62cb2d6d07dc378714dfd704d1060af00eb1c0a4dc5ce0abe92317711e3ac37d",
-      "enSha256": "4fd186380c26469d83c5e90e08cfcc5e6ae40b70d4e940d55035761d41f24079"
+      "sourceSha256": "6120344312bbb7f7c6d9360a4d5080eb6c5758244475b23f30a101211a589791",
+      "enSha256": "131c69d5a32e81faac15c7da5968ebfb17db1cbcafe70b20d17e759053952256"
     },
     {
       "source": "docs/zh/09-后端技术架构详解.md",
@@ -118,8 +118,8 @@
     {
       "source": "docs/zh/11-可观测性设计.md",
       "en": "docs/en/11-observability.md",
-      "sourceSha256": "d9fb670af099c06644fb22de3f2c8dd4b0db84f4a89be9b59b6e04a51720ac2b",
-      "enSha256": "e96ed44386f7c988cae3dbde157a77898a716b20b306f3c4dcaff5447b7d591a"
+      "sourceSha256": "9516fc5015737d9515c4d665e6f299fca71a77aeb2da77707fdfab3129233553",
+      "enSha256": "50dfaa7fb1aa62fa8388e90a761bc3b329f6c5765b677860439975173b8a3242"
     },
     {
       "source": "docs/zh/20-多渠道通知操作指南.md",
@@ -136,8 +136,8 @@
     {
       "source": "docs/zh/22-AI 工作台操作指南.md",
       "en": "docs/en/22-ai-workbench-guide.md",
-      "sourceSha256": "1e5364ef2963ebf1d26ee9b1e3198d54d33a708f5201cfa92c44850cdc12afb8",
-      "enSha256": "d7805a03bd2bd120759512c98048596a70698397df5bd32722b7e2eec02f0860"
+      "sourceSha256": "22d8bb48b053ed3df9ca9fced92f05ec5d27cc141f78bdbbafb41bc1482ed89c",
+      "enSha256": "548a834b591841fe60fd5d77da59adb9c4950c1bce8f19bb231e8e0c698565cf"
     },
     {
       "source": "docs/zh/24-SkyWalking 与 Tempo 对比实验.md",

@@ -383,8 +383,9 @@ RAG evaluation has two layers, both run manually and neither belongs to the defa
 |---|---|---|---|
 | Recall evaluation (existing) | `src/test/resources/rag/eval-corpus.json` | `target/rag-recall-report.json` | 50 documents and 50 single-fact questions, Recall@5 ≥ 80% |
 | Cross-document synthesis evaluation (baseline) | `src/test/resources/rag/synthesis-eval-corpus.json`, `src/test/resources/rag/rag-eval-baseline.json` | `target/rag-eval-baseline-report.json` | Single-fact Recall@5 ≥ 80%, single-fact key-point coverage and citation correct rate ≥ baseline thresholds, zero permission leaks |
+| Wiki-augmented evaluation (LLM Wiki) | Same synthesis corpus, `src/test/resources/rag/rag-eval-baseline.json` (`wikiGate`, `pureRagReference.hardSynthesis`, `wikiReference`) | `target/rag-eval-wiki-report.json` | Hard synthesis key-point coverage and citation source coverage ≥ pure RAG + 0.10 and ≥ 0.80, citation correct rate ≥ 0.80 and not below pure RAG; existing synthesis ≥ 0.95; single-fact gates unchanged; zero permission leaks and broken claims |
 
-The cross-document synthesis corpus is versioned synthetic data: 24 documents cover 4 departments and 6 topics, with 12 cross-document synthesis questions, 12 single-fact control questions and 4 permission isolation cases; changing the corpus requires incrementing `version`. The baseline file records `corpusVersion`, `minSingleFactRecallAt5` (0.80), single-fact degradation thresholds (`minSingleFactKeyPointCoverage` and `minSingleFactCitationCorrectRate`) and `pureRagReference` (key-point coverage, citation correct rate/source coverage, token usage and retrieval/answer p95 latency for synthesis and single-fact questions), so the later LLM Wiki knowledge compilation layer can compare against the same evaluation set.
+The cross-document synthesis corpus is versioned synthetic data (current `version` is 2): 24 documents cover 4 departments and 6 topics, with 12 cross-document synthesis questions, 6 hard cross-document synthesis questions each depending on 8 documents, 12 single-fact control questions and 4 permission isolation cases; changing the corpus requires incrementing `version`. The baseline file records `corpusVersion`, `minSingleFactRecallAt5` (0.80), single-fact degradation thresholds (`minSingleFactKeyPointCoverage` and `minSingleFactCitationCorrectRate`), `wikiGate`, `pureRagReference` (synthesis/hard-synthesis/single-fact metrics, tokens and p95 latency) and `wikiReference` (measured LLM Wiki metrics, compile/query tokens and p95 comparison).
 
 Metric definitions:
 
@@ -400,9 +401,42 @@ Run the real-model evaluation manually (requires Docker and Bailian keys; defaul
 set -a; source .env; set +a
 mvn -s /home/lam/repo/settings.xml -pl iboot-ai test \
   -Dtest=RagSynthesisEvaluationCloudTest -Dsurefire.excludedGroups=disabled
+mvn -s /home/lam/repo/settings.xml -pl iboot-ai test \
+  -Dtest=RagWikiSynthesisEvaluationCloudTest -Dsurefire.excludedGroups=disabled
 ```
 
-The existing recall evaluation uses `RagRecallEvaluationTest` (`rag/eval-corpus.json`); this baseline does not change its corpus or gates. Cloud evaluation really consumes tokens (currently 24 answer-generation calls plus 1 ingestion embedding batch; permission cases make no chat calls) and is a manual pre-release check only. The report is written to `target/rag-eval-baseline-report.json` (not committed) with `metadata`, `thresholds`, `metrics`, per-question `results` and `permissionResults`.
+The existing recall evaluation uses `RagRecallEvaluationTest` (`rag/eval-corpus.json`); this baseline does not change its corpus or gates. The pure RAG cloud evaluation currently makes 30 answer-generation calls plus 1 ingestion embedding batch; the Wiki-augmented cloud evaluation currently makes 24 compile calls plus 30 answer-generation calls plus ingestion/page/query embedding; permission cases make no chat calls, and both are manual pre-release checks only. The pure RAG report is written to `target/rag-eval-baseline-report.json` and the Wiki-augmented report to `target/rag-eval-wiki-report.json` (neither committed), with `metadata`, `thresholds`, `metrics`, per-question `results` and `permissionResults`.
+
+### 11.9 LLM Wiki Knowledge Compilation
+
+Wiki is an ingestion-time compilation layer above RAG and is disabled by default. Configuration (`iboot.ai.wiki.*`):
+
+```ini
+IBOOT_AI_WIKI_ENABLED=false
+IBOOT_AI_WIKI_INDEX=iboot-wiki-page-v1
+IBOOT_AI_WIKI_TOP_K=3
+IBOOT_AI_WIKI_POLL_INTERVAL_MS=5000
+IBOOT_AI_WIKI_MAX_ATTEMPTS=3
+```
+
+- Compilation: when a document becomes READY, is reindexed, or is manually recompiled per document, the system creates a document-level compile job, and a background worker polls and retries per configuration. The model outputs only structured JSON pages and claims; every claim must cite real chunk indexes of the current document, and invalid output rejects the whole batch without overwriting a published revision. `iboot.ai.wiki.poll-interval-ms` controls polling.
+- Incremental merge: pages are merged by `kb_id + slug`, preserving existing claims from other source documents and replacing only claims from the current document. Adding, reindexing or deleting a document affects only its source pages, and pages with no remaining sources become `STALE`; no full-library rebuild endpoint exists. Links resolve only within the same knowledge base, and page detail returns outgoing links and backlinks.
+- States and review: page states are `DRAFT / PUBLISHED / STALE`; only `PUBLISHED` pages participate in Q&A. Source-document changes immediately move pages to `STALE` and remove them from retrieval; reviewers can publish or roll back to a historical revision; rollback creates a new revision from the historical snapshot and writes an audit record, while revisions are append-only. The portal "Knowledge Compilation" page (menu `9820`, component `ai/WikiView`) supports listing pages/compile jobs, publishing, rolling back and recompiling.
+- Permissions: page visibility is the intersection of all source documents' visibility and data scope; if any source is invisible, the page is invisible. Retrieval filters by visible published page IDs before the ES query; a missing scope returns 503 without leaking page content. Regular Q&A still uses `ai:kb:query`; review APIs use `ai:wiki:query` and `ai:wiki:manage`.
+- Cost and metrics: compile calls check the document owner and global quota before invocation and count usage toward quota and token metrics afterward; exhausted quota skips the model call and marks `QUOTA_EXCEEDED`; metrics and alerts are documented in docs/en/11. Disabled by default, and the default build makes no external model calls.
+
+Review API:
+
+| Method | Path | Permission |
+|---|---|---|
+| GET | `/api/ai/wiki/pages` | `ai:wiki:query` |
+| GET | `/api/ai/wiki/pages/{id}` | `ai:wiki:query` |
+| POST | `/api/ai/wiki/pages/{id}/publish` | `ai:wiki:manage` |
+| POST | `/api/ai/wiki/pages/{id}/rollback` | `ai:wiki:manage` |
+| GET | `/api/ai/wiki/compile-jobs` | `ai:wiki:query` |
+| POST | `/api/ai/wiki/documents/{docId}/recompile` | `ai:wiki:manage` |
+
+The Q&A citation contract adds `type` (`chunk`/`wiki`), `wikiPageId` and `sources` (source document/chunk list), keeping existing chunk citation fields unchanged; no-hit occurs only when both chunks and Wiki pages are empty. Wiki retrieval uses the independent ES index `iboot-wiki-page-v1` with BM25 + kNN + application-layer RRF, while the chunk path and ordering stay unchanged; the query embedding is reused once and both branches degrade to BM25 when embedding is unavailable.
 
 ## 12. Agent Orchestration (1.3)
 

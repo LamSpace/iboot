@@ -521,4 +521,5 @@ public class RagProperties {
     public void setStorage(Storage storage) {
         this.storage = storage;
     }
+
 }

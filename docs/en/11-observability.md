@@ -486,6 +486,11 @@ public class AuthService {
 | `iboot_ai_graph_sync_duration_seconds` | Timer | Sync duration, by `outcome` |
 | `iboot_ai_graph_queries_total` | Counter | Graph query count, by `template` and `outcome` |
 | `iboot_ai_graph_query_duration_seconds` | Timer | Graph query duration, by `template` |
+| `iboot_ai_wiki_compile_jobs_total` | Counter | Wiki compile job results, by `outcome=completed/failed` |
+| `iboot_ai_wiki_compile_duration_seconds` | Timer | Wiki compile duration, by `outcome` |
+| `iboot_ai_wiki_pages` | Gauge | Wiki page count, by `state=DRAFT/PUBLISHED/STALE` |
+| `iboot_ai_wiki_query_total` | Counter | Wiki page query results, by `outcome=success/error/no_hit` |
+| `iboot_ai_wiki_claims_broken_total` | Counter | Broken Wiki claims (should be 0) |
 
 Alert rules are in `docker/scripts/prometheus/alerts/ai-alerts.yml`: service unavailable, 24-hour token
 over threshold, high chat error rate, first-token p95 over 3 seconds, and a surge in quota rejections;
@@ -493,7 +498,7 @@ RAG adds high error rate, too many empty results, OCR daily pages approaching qu
 rejections; agents add "unconfirmed write attempt" (critical) and high tool failure rate. The Grafana
 dashboard is "iBoot AI Metrics" (uid `iboot-ai-metrics`), covering RAG requests, embedding tokens, empty
 results, OCR pages and quota rejections, plus agent runs, tool calls, confirmation decisions and bypass
-blocking. The 1.4 graph metrics (`iboot_ai_graph_*`) are scraped by the same Prometheus job and are not
+blocking; Wiki adds high compile failure rate and broken-claim alerts, and Grafana adds Wiki compile job, compile duration, page state, query and broken-claim panels. The 1.4 graph metrics (`iboot_ai_graph_*`) are scraped by the same Prometheus job and are not
 yet on a preset dashboard; query them in Grafana by template dimension as needed.
 A3 adds three prebuilt panels: graph runs, graph node p95 duration, and graph retries/confirmations.
 A4a adds no new metrics: cross-service tools reuse the existing tool-call, confirmation and run-outcome

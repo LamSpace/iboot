@@ -17,10 +17,12 @@
 package com.iboot.ai.evaluation;
 
 import java.text.Normalizer;
+import com.iboot.ai.domain.wiki.WikiClaim;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -188,36 +190,103 @@ public final class RagEvaluationScorer {
      */
     public static CitationScore scoreCitations(List<Integer> references, List<Long> retrievedDocumentIds,
                                                Collection<Long> expectedDocumentIds) {
+        List<Set<Long>> sources = new ArrayList<>();
+        if (retrievedDocumentIds != null) {
+            for (Long documentId : retrievedDocumentIds) {
+                sources.add(documentId == null ? null : Set.of(documentId));
+            }
+        }
+        return scoreCitationsWithSources(references, sources, expectedDocumentIds);
+    }
+
+    /**
+     * 计算支持多来源引用的单题引用指标。
+     *
+     * <p>每个引用编号对应一组来源文档（分块引用为单文档，Wiki 页面引用为页面全部来源文档）：
+     * 来源集合非空且与预期来源文档有交集即计为正确引用，来源覆盖取被引用来源并集与预期集合的交集。
+     *
+     * @param references      回答中解析出的引用编号列表
+     * @param citationSources 按引用编号顺序排列的来源文档集合列表；元素为空表示无效引用
+     * @param expectedDocumentIds 预期来源文档集合
+     * @return 引用评分结果
+     */
+    public static CitationScore scoreCitationsWithSources(List<Integer> references,
+                                                          List<? extends Collection<Long>> citationSources,
+                                                          Collection<Long> expectedDocumentIds) {
         List<Integer> safeReferences = references == null ? List.of() : references;
-        List<Long> safeRetrieved = retrievedDocumentIds == null ? List.of() : retrievedDocumentIds;
+        List<? extends Collection<Long>> safeSources = citationSources == null ? List.of() : citationSources;
         Set<Long> expected = expectedDocumentIds == null
                 ? Set.of()
                 : new LinkedHashSet<>(expectedDocumentIds);
         int correct = 0;
         List<Integer> invalid = new ArrayList<>();
-        List<Long> resolved = new ArrayList<>();
+        Set<Long> resolved = new LinkedHashSet<>();
         Set<Long> coveredExpected = new LinkedHashSet<>();
         for (Integer reference : safeReferences) {
-            if (reference == null || reference < 1 || reference > safeRetrieved.size()) {
+            if (reference == null || reference < 1 || reference > safeSources.size()) {
                 invalid.add(reference == null ? 0 : reference);
                 continue;
             }
-            Long documentId = safeRetrieved.get(reference - 1);
-            if (documentId == null) {
+            Collection<Long> sources = safeSources.get(reference - 1);
+            Set<Long> validSources = new LinkedHashSet<>();
+            if (sources != null) {
+                for (Long documentId : sources) {
+                    if (documentId != null) {
+                        validSources.add(documentId);
+                    }
+                }
+            }
+            if (validSources.isEmpty()) {
                 invalid.add(reference);
                 continue;
             }
-            resolved.add(documentId);
-            if (expected.contains(documentId)) {
+            resolved.addAll(validSources);
+            Set<Long> matched = new LinkedHashSet<>(validSources);
+            matched.retainAll(expected);
+            if (!matched.isEmpty()) {
                 correct++;
-                coveredExpected.add(documentId);
+                coveredExpected.addAll(matched);
             }
         }
         int referenceCount = safeReferences.size();
         double correctRate = referenceCount == 0 ? 0.0 : correct / (double) referenceCount;
         double sourceCoverage = expected.isEmpty() ? 0.0 : coveredExpected.size() / (double) expected.size();
-        return new CitationScore(referenceCount, correct, invalid, resolved, expected.size(),
+        return new CitationScore(referenceCount, correct, invalid, new ArrayList<>(resolved), expected.size(),
                 coveredExpected.size(), correctRate, sourceCoverage);
+    }
+
+    /**
+     * 统计无有效来源的断链主张数量。
+     *
+     * @param claims             页面主张集合
+     * @param chunkIndexesByDoc  文档 ID 到真实分块序号集合的映射
+     * @return 至少缺少一个真实来源分块的断链主张数
+     */
+    public static int countBrokenClaims(Collection<WikiClaim> claims,
+                                        Map<Long, ? extends Set<Integer>> chunkIndexesByDoc) {
+        if (claims == null || claims.isEmpty()) {
+            return 0;
+        }
+        Map<Long, ? extends Set<Integer>> chunks = chunkIndexesByDoc == null ? Map.of() : chunkIndexesByDoc;
+        int broken = 0;
+        for (WikiClaim claim : claims) {
+            if (claim == null || claim.sources().isEmpty()) {
+                broken++;
+                continue;
+            }
+            boolean valid = true;
+            for (com.iboot.ai.domain.wiki.WikiClaimSource source : claim.sources()) {
+                Set<Integer> indexes = chunks.get(source.docId());
+                if (indexes == null || !indexes.contains(source.chunkIndex())) {
+                    valid = false;
+                    break;
+                }
+            }
+            if (!valid) {
+                broken++;
+            }
+        }
+        return broken;
     }
 
     /**

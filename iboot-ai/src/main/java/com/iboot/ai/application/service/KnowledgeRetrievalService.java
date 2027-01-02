@@ -92,9 +92,64 @@ public class KnowledgeRetrievalService {
      * @throws RetrievalUnavailableException  检索后端不可用或权限范围缺失时抛出
      */
     public RetrievalResult search(String query, Long selectedKb, PermissionScope scope) {
-        if (query == null || query.isBlank()) {
+        QueryContext context = context(query, selectedKb, scope);
+        if (context == null) {
             return RetrievalResult.empty();
         }
+        float[] queryVector = null;
+        boolean degraded = false;
+        try {
+            queryVector = chunkEmbedder.embed(List.of(query)).getFirst();
+        } catch (EmbeddingException e) {
+            degraded = true;
+        }
+        return execute(query, context, queryVector, degraded);
+    }
+
+    /**
+     * 使用已计算的查询向量检索知识库分块。
+     *
+     * <p>供 Wiki 增强检索复用同一次查询 Embedding，避免重复调用与计费；向量为空时按 BM25 降级。
+     *
+     * @param query       用户问题
+     * @param selectedKb  显式选择的知识库；为空时检索全部可见知识库
+     * @param scope       当前用户权限范围
+     * @param queryVector 已计算的查询向量；为空表示 Embedding 不可用或降级
+     * @param degraded    调用方已确定的降级标记
+     * @return 检索结果
+     */
+    public RetrievalResult searchWithVector(String query, Long selectedKb, PermissionScope scope,
+                                            float[] queryVector, boolean degraded) {
+        QueryContext context = context(query, selectedKb, scope);
+        if (context == null) {
+            return RetrievalResult.empty();
+        }
+        return execute(query, context, queryVector, degraded || queryVector == null);
+    }
+
+    /**
+     * 校验当前权限范围是否存在可见检索空间。
+     *
+     * <p>供 Wiki 增强检索在生成查询向量前完成权限校验，确保越权或空范围请求不触发 Embedding。
+     *
+     * @param selectedKb 显式选择的知识库；为空时检查全部可见知识库
+     * @param scope      当前用户权限范围
+     * @return 存在可检索知识库与数据权限时返回 {@code true}
+     * @throws KnowledgeAccessDeniedException 显式选择不可见知识库时抛出
+     * @throws RetrievalUnavailableException  权限范围缺失时抛出
+     */
+    public boolean hasAccessScope(Long selectedKb, PermissionScope scope) {
+        return resolveContext(selectedKb, scope) != null;
+    }
+
+    private QueryContext context(String query, Long selectedKb, PermissionScope scope) {
+        if (query == null || query.isBlank()) {
+            return null;
+        }
+        return resolveContext(selectedKb, scope);
+    }
+
+    private QueryContext resolveContext(Long selectedKb, PermissionScope scope) {
         if (scope == null) {
             throw new RetrievalUnavailableException("缺少权限范围");
         }
@@ -110,25 +165,21 @@ public class KnowledgeRetrievalService {
             kbIds = visibleKbIds;
         }
         if (kbIds.isEmpty()) {
-            return RetrievalResult.empty();
+            return null;
         }
         DocumentScopeFilter dataFilter = accessService.documentScopeFilter(scope);
         if (dataFilter.mode() == DocumentScopeFilter.Mode.DENY) {
-            return RetrievalResult.empty();
+            return null;
         }
-        List<Query> filters = filters(kbIds, dataFilter);
+        return new QueryContext(kbIds, dataFilter);
+    }
+
+    private RetrievalResult execute(String query, QueryContext context, float[] queryVector, boolean degraded) {
+        List<Query> filters = filters(context.kbIds(), context.dataFilter());
         Query bm25 = Query.of(q -> q.multiMatch(mm -> mm.query(query)
                 .fields("docTitle^2", "headingPath^1.5", "content")));
-
-        float[] queryVector = null;
-        boolean degraded = false;
         try {
-            queryVector = chunkEmbedder.embed(List.of(query)).getFirst();
-        } catch (EmbeddingException e) {
-            degraded = true;
-        }
-        try {
-            if (queryVector == null) {
+            if (queryVector == null || queryVector.length == 0) {
                 return new RetrievalResult(bm25Only(bm25, filters), true, "bm25");
             }
             List<Float> vector = new ArrayList<>(queryVector.length);
@@ -149,10 +200,13 @@ public class KnowledgeRetrievalService {
                             .filter(filters))
                     .size(properties.getCandidateK())
                     .source(src -> src.filter(f -> f.includes(SOURCE_FIELDS))), KnowledgeChunkDocument.class);
-            return new RetrievalResult(fuse(bm25Response, knnResponse), false, "hybrid");
+            return new RetrievalResult(fuse(bm25Response, knnResponse), degraded, "hybrid");
         } catch (IOException | RuntimeException e) {
             throw new RetrievalUnavailableException("知识库检索不可用", e);
         }
+    }
+
+    private record QueryContext(List<Long> kbIds, DocumentScopeFilter dataFilter) {
     }
 
     private List<RetrievedChunk> bm25Only(Query bm25, List<Query> filters) throws IOException {

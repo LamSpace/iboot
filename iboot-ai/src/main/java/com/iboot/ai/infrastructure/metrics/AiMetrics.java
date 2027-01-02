@@ -96,6 +96,19 @@ public class AiMetrics {
         for (String outcome : new String[]{"success", "failure"}) {
             Counter.builder("iboot.ai.graph.sync").tag("outcome", outcome).register(registry);
         }
+        for (String outcome : new String[]{"completed", "failed"}) {
+            Counter.builder("iboot.ai.wiki.compile.jobs").tag("outcome", outcome).register(registry);
+        }
+        for (String outcome : new String[]{"success", "failure"}) {
+            Timer.builder("iboot.ai.wiki.compile.duration")
+                    .tag("outcome", outcome)
+                    .publishPercentiles(0.5, 0.95)
+                    .register(registry);
+        }
+        for (String outcome : new String[]{"success", "error", "no_hit"}) {
+            Counter.builder("iboot.ai.wiki.query").tag("outcome", outcome).register(registry);
+        }
+        Counter.builder("iboot.ai.wiki.claims.broken").register(registry);
     }
 
     /**
@@ -241,6 +254,59 @@ public class AiMetrics {
      */
     public void quotaRejected(String scope) {
         Counter.builder("iboot.ai.quota.rejected").tag("scope", scope).register(registry).increment();
+    }
+
+    /**
+     * 记录一次 Wiki 编译任务结果。
+     *
+     * @param outcome 结果标签：completed 或 failed
+     */
+    public void wikiCompileJob(String outcome) {
+        Counter.builder("iboot.ai.wiki.compile.jobs").tag("outcome", outcome).register(registry).increment();
+    }
+
+    /**
+     * 记录一次 Wiki 编译耗时。
+     *
+     * @param duration 耗时
+     * @param outcome  结果标签：success 或 failure
+     */
+    public void wikiCompileDuration(Duration duration, String outcome) {
+        Timer.builder("iboot.ai.wiki.compile.duration")
+                .tag("outcome", outcome)
+                .publishPercentiles(0.5, 0.95)
+                .register(registry)
+                .record(duration);
+    }
+
+    /**
+     * 记录一次 Wiki 页面检索结果。
+     *
+     * @param outcome 结果标签：success、error 或 no_hit
+     */
+    public void wikiQuery(String outcome) {
+        Counter.builder("iboot.ai.wiki.query").tag("outcome", outcome).register(registry).increment();
+    }
+
+    /**
+     * 记录一条无有效来源的断链主张。
+     */
+    public void wikiClaimBroken() {
+        Counter.builder("iboot.ai.wiki.claims.broken").register(registry).increment();
+    }
+
+    /**
+     * 注册 Wiki 页面状态数量 gauge。
+     *
+     * @param countsSupplier 各状态页面数量提供者
+     */
+    public void registerWikiPageGauge(java.util.function.Supplier<java.util.Map<String, Integer>> countsSupplier) {
+        for (String state : new String[]{"DRAFT", "PUBLISHED", "STALE"}) {
+            io.micrometer.core.instrument.Gauge.builder("iboot.ai.wiki.pages", countsSupplier,
+                            supplier -> supplier.get().getOrDefault(state, 0))
+                    .tag("state", state)
+                    .register(registry);
+        }
     }
 
     /**
